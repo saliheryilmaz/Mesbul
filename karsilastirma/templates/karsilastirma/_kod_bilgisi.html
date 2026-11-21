@@ -91,13 +91,14 @@ html:has(#sozluk-pencere[open]){overflow:hidden}
   const terimler = Object.values(JSON.parse(document.getElementById('lastik-sozlugu').textContent));
   function guncelle(){
     const sorgu = arama.value.trim().toLowerCase();
+    const bitisikKod = sorgu.replace(/\s+/g, '');
     const endeks = /^(\d{2,3})(?:\/(\d{2,3}))?\s*([a-z])$/i.exec(sorgu);
     const sonuc = document.createDocumentFragment();
     for(const [kod,kategori,kisa,detay] of terimler){
       const birlesik = endeks && (
         (kategori === 'Yük endeksi' && [endeks[1],endeks[2]].includes(kod)) ||
         (kategori === 'Hız endeksi' && kod.toLowerCase() === endeks[3]));
-      if(!birlesik && ![kod,kategori,kisa,detay].some(t => t.toLowerCase().includes(sorgu))) continue;
+      if(!birlesik && kod.toLowerCase().replace(/\s+/g, '') !== bitisikKod && ![kod,kategori,kisa,detay].some(t => t.toLowerCase().includes(sorgu))) continue;
       const baslik = document.createElement('dt');
       baslik.textContent = kod + ' · ' + kategori;
       const aciklama = document.createElement('dd');

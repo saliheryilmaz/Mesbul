@@ -141,6 +141,7 @@ class LastikTerimi(models.Model):
         MEVSIM = "mevsim", "Kış işaretleri"
         YAPI = "yapi", "Lastik teknolojisi"
         ONAY = "onay", "Üretici onayı"
+        YANAK = "yanak", "Yanak ve montaj işaretleri"
 
     kod = models.CharField("Kod", max_length=40)
     kategori = models.CharField("Kategori", max_length=10, choices=Kategori.choices)

@@ -37,7 +37,8 @@ from .ayko_servis        import ayko_ara
 from .halilyilmaz_servis import halilyilmaz_ara
 from .mollaoglu_servis   import mollaoglu_ara
 from .katalog_onbellek import toptanci_sorgula
-from .models import AramaGecmisi, Abonelik, Odeme, Notlar, ToptanciIskonto
+from .sozluk import LastikKodlari
+from .models import LastikTerimi, AramaGecmisi, Abonelik, Odeme, Notlar, ToptanciIskonto
 
 
 logger = logging.getLogger(__name__)
@@ -430,6 +431,18 @@ class AramaView(View):
         })
 
 
+class SozlukView(AbonelikGerekli, View):
+    def get(self, request):
+        terimler = list(LastikTerimi.objects.all())
+        sorgu = request.GET.get("q", "").strip()
+        if sorgu:
+            parcalar = LastikKodlari(terimler).parcala(sorgu)
+            ids = {int(pk) for p in parcalar for pk in p.get("ids", "").split(",") if pk}
+            terimler = [t for t in terimler if t.pk in ids or sorgu.casefold() in
+                        f"{t.kod} {t.get_kategori_display()} {t.kisa_aciklama}".casefold()]
+        return render(request, "karsilastirma/sozluk.html", {"terimler": terimler, "q": sorgu})
+
+
 class SonuclarView(AbonelikGerekli, View):
     template_name = "karsilastirma/sonuclar.html"
 
@@ -501,6 +514,11 @@ class SonuclarView(AbonelikGerekli, View):
             if i.iskonto_metni
         }
 
+        terimler = list(LastikTerimi.objects.all())
+        kodlar = LastikKodlari(terimler)
+        for urun in sonuclar:
+            urun.kod_parcalari = kodlar.parcala(urun.urun_adi or "")
+
         return render(request, self.template_name, {
             "sonuclar":           sonuclar,
             "ebat":               ebat,
@@ -514,6 +532,8 @@ class SonuclarView(AbonelikGerekli, View):
             "b2b_linkler":        B2B_LINKLER,
             "hatali_toptancilar": hatali_toptancilar,
             "iskontolar":         iskontolar,
+            "sozluk": {t.pk: [t.kod, t.get_kategori_display(), t.kisa_aciklama, t.detayli_aciklama]
+                       for t in terimler},
             "demo_mod":           (
                 hasattr(request.user, 'abonelik') and
                 request.user.abonelik.plan == "demo"

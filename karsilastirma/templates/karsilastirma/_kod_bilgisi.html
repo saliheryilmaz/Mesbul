@@ -1,0 +1,125 @@
+{{ sozluk|json_script:"lastik-sozlugu" }}
+<style>
+.lastik-kodu{font:inherit;color:#80401f;background:transparent;border:0;padding:2px 0;text-decoration:underline dotted;text-underline-offset:.2em;cursor:help}
+#kod-bilgisi{position:fixed;z-index:5000;width:min(21rem,calc(100vw - 20px));max-height:48vh;overflow:auto;background:#172332;color:white;padding:1rem;border-radius:12px;box-shadow:0 8px 30px #17233240;font-size:.875rem;line-height:1.45}
+#kod-bilgisi strong,#kod-bilgisi small{display:block}#kod-bilgisi small{color:#d5dde6;margin:.2rem 0 .55rem}
+</style>
+<div id="kod-bilgisi" role="tooltip" hidden></div>
+<script>
+(() => {
+  const terimler = JSON.parse(document.getElementById('lastik-sozlugu').textContent);
+  const kutu = document.getElementById('kod-bilgisi');
+  let aktif, sabit = false, zaman;
+  function kapat(){
+    clearTimeout(zaman);
+    aktif?.removeAttribute('aria-describedby');
+    aktif = null; sabit = false; kutu.hidden = true;
+  }
+  function satir(tag, metin){
+    const el = document.createElement(tag);
+    el.textContent = metin;
+    kutu.append(el);
+  }
+  function goster(dugme){
+    clearTimeout(zaman);
+    if (aktif === dugme) return;
+    kapat();
+    aktif = dugme;
+    kutu.replaceChildren();
+    if (dugme.dataset.olcu) satir('strong', dugme.dataset.olcu);
+    for (const id of dugme.dataset.terimler.split(',')){
+      const [kod,kategori,kisa,detay] = terimler[id];
+      satir('strong', kod + ' · ' + kategori);
+      satir('div', kisa);
+      satir('small', detay);
+    }
+    kutu.hidden = false;
+    const r = dugme.getBoundingClientRect();
+    kutu.style.left = Math.max(10, Math.min(r.left, innerWidth-kutu.offsetWidth-10))+'px';
+    kutu.style.top = (r.bottom+8+kutu.offsetHeight <= innerHeight ? r.bottom+8 : Math.max(8,r.top-kutu.offsetHeight-8))+'px';
+    dugme.setAttribute('aria-describedby',kutu.id);
+  }
+  document.addEventListener('pointerover', e => {
+    const d=e.target.closest('.lastik-kodu');
+    if(e.pointerType==='mouse' && d && !sabit) goster(d);
+    if(kutu.contains(e.target)) clearTimeout(zaman);
+  });
+  document.addEventListener('pointerout', e => {
+    if(!sabit && (e.target===aktif || kutu.contains(e.target))) zaman=setTimeout(kapat,180);
+  });
+  document.addEventListener('focusin', e => {
+    if(e.target.matches('.lastik-kodu')) goster(e.target);
+    else if(aktif) kapat();
+  });
+  document.addEventListener('click', e => {
+    const d=e.target.closest('.lastik-kodu');
+    if(d && !(aktif===d && sabit)){goster(d); sabit=true;}
+    else if(!kutu.contains(e.target)) kapat();
+  });
+  document.addEventListener('keydown', e => {if(e.key==='Escape') kapat();});
+  window.addEventListener('resize',kapat);
+  document.addEventListener('scroll',e=>{if(e.target!==kutu) kapat();},true);
+})();
+</script>
+
+<style>
+html:has(#sozluk-pencere[open]){overflow:hidden}
+#sozluk-pencere{position:fixed;inset:0;margin:auto;width:min(38rem,calc(100% - 1.5rem));max-height:min(82dvh,48rem);padding:0;border:1px solid #dce2e8;border-radius:16px;color:#172332;background:white;box-shadow:0 18px 70px #11182740}
+#sozluk-pencere[open]{display:flex;flex-direction:column}
+#sozluk-pencere::backdrop{background:#17233280}
+.sozluk-ust{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem .6rem}
+.sozluk-ust h2{font-size:1.2rem;margin:0}
+.sozluk-ust button{min-height:44px;padding:0 .75rem;color:#334155;background:#f4f6f8;border:0;border-radius:8px;cursor:pointer}
+#sozluk-ara{font:inherit;margin:.15rem 1.2rem 1rem;border:1px solid #b6c2ce;border-radius:8px;padding:.7rem}
+#sozluk-kayitlar{overflow-y:auto;overscroll-behavior:contain;margin:0;border-top:1px solid #e2e8f0;padding:0 1.2rem}
+#sozluk-kayitlar dt{padding-top:.75rem;font-weight:700}
+#sozluk-kayitlar dd{margin:.25rem 0 0;padding-bottom:.75rem;border-bottom:1px solid #edf0f3;line-height:1.5}
+#sozluk-kayitlar small{display:block;color:#526174;margin-top:.25rem}
+#sozluk-bos{padding:0 1.2rem 1rem}
+</style>
+<dialog id="sozluk-pencere" aria-labelledby="sozluk-adi">
+  <div class="sozluk-ust"><h2 id="sozluk-adi">Lastik sözlüğü</h2><form method="dialog"><button>Kapat</button></form></div>
+  <input id="sozluk-ara" type="search" aria-label="Lastik kodu veya terimi ara" placeholder="Kod veya terim ara (95V, XL, Audi…)" autofocus>
+  <dl id="sozluk-kayitlar"></dl>
+  <p id="sozluk-bos" role="status" hidden>Eşleşen terim bulunamadı.</p>
+</dialog>
+<script>
+(() => {
+  const pencere = document.getElementById('sozluk-pencere');
+  const arama = document.getElementById('sozluk-ara');
+  const liste = document.getElementById('sozluk-kayitlar');
+  const terimler = Object.values(JSON.parse(document.getElementById('lastik-sozlugu').textContent));
+  function guncelle(){
+    const sorgu = arama.value.trim().toLowerCase();
+    const endeks = /^(\d{2,3})(?:\/(\d{2,3}))?\s*([a-z])$/i.exec(sorgu);
+    const sonuc = document.createDocumentFragment();
+    for(const [kod,kategori,kisa,detay] of terimler){
+      const birlesik = endeks && (
+        (kategori === 'Yük endeksi' && [endeks[1],endeks[2]].includes(kod)) ||
+        (kategori === 'Hız endeksi' && kod.toLowerCase() === endeks[3]));
+      if(!birlesik && ![kod,kategori,kisa,detay].some(t => t.toLowerCase().includes(sorgu))) continue;
+      const baslik = document.createElement('dt');
+      baslik.textContent = kod + ' · ' + kategori;
+      const aciklama = document.createElement('dd');
+      const ayrinti = document.createElement('small');
+      ayrinti.textContent = detay;
+      aciklama.append(kisa, ayrinti);
+      sonuc.append(baslik, aciklama);
+    }
+    liste.replaceChildren(sonuc);
+    liste.scrollTop = 0;
+    document.getElementById('sozluk-bos').hidden = !!liste.childElementCount;
+  }
+  document.getElementById('sozluk-ac').addEventListener('click', () => {
+    arama.value = '';
+    guncelle();
+    pencere.showModal();
+  });
+  arama.addEventListener('input', guncelle);
+  pencere.addEventListener('click', e => {
+    if(e.target !== pencere) return;
+    const r = pencere.getBoundingClientRect();
+    if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) pencere.close();
+  });
+})();
+</script>

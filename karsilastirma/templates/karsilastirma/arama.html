@@ -770,6 +770,7 @@
   .main { padding: 1.5rem 1rem; }
 }
 </style>
+<style>.sozluk-baslik{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}.sozluk-baslik a{color:#944016;font-size:.875rem}</style>
 </head>
 <body>
 
@@ -826,7 +827,7 @@
   {% endif %}
 
   <div class="card">
-    <h1 class="search-title">Lastik fiyatı ara</h1>
+    <div class="sozluk-baslik"><h1 class="search-title">Lastik fiyatı ara</h1><a href="{% url 'lastik_sozlugu' %}">Lastik sözlüğü</a></div>
     {% if hata %}
       <div class="error">⚠️ {{ hata }}</div>
     {% endif %}

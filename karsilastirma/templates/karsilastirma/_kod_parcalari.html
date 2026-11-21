@@ -1,0 +1,1 @@
+{% for p in parcalar %}{% if p.ids %}<button type="button" class="lastik-kodu" data-terimler="{{ p.ids }}"{% if p.olcu %} data-olcu="{{ p.olcu }}"{% endif %}>{{ p.metin }}</button>{% else %}{{ p.metin }}{% endif %}{% endfor %}

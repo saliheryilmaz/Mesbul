@@ -156,3 +156,30 @@ class AramaSonuclariTestleri(TestCase):
         self.assertEqual(decompress(gzip.content).count(b'class="data-row'), 170)
         self.assertLess(len(gzip.content), len(duz.content) // 4)
         uspa.assert_called_once_with("205/55R16")
+
+
+class LastikSozluguTestleri(TestCase):
+    def test_urun_adinda_kodlar_ve_normal_metin(self):
+        from .models import LastikTerimi
+        from .sozluk import LastikKodlari
+
+        parser = LastikKodlari(list(LastikTerimi.objects.all()))
+        ad = "MODEL95V 205/55R16 95V XL M+S/3PMSF RunFlat AO ★ 2025"
+        parcalar = parser.parcala(ad)
+        self.assertEqual("".join(p["metin"] for p in parcalar), ad)
+        kodlar = [p for p in parcalar if "ids" in p]
+        self.assertEqual([p["metin"] for p in kodlar],
+                         ["205/55R16", "95V", "XL", "M+S", "3PMSF", "RunFlat", "AO", "★"])
+        self.assertIn("16 inç", kodlar[0]["olcu"])
+        self.assertEqual(len(kodlar[1]["ids"].split(",")), 2)
+
+    def test_birlesik_kod_aramasi_admin_duzenlemesini_gosterir(self):
+        from .models import LastikTerimi
+
+        self.client.force_login(get_user_model().objects.create_user(username="sozluk", is_staff=True))
+        LastikTerimi.objects.filter(kategori="hiz", kod="V").update(detayli_aciklama="Güncel açıklama.")
+        yanit = self.client.get("/sozluk/", {"q": "95V"})
+        self.assertContains(yanit, "690 kg")
+        self.assertContains(yanit, "240 km/sa")
+        self.assertContains(yanit, "Güncel açıklama.")
+        self.assertEqual(len(yanit.context["terimler"]), 2)

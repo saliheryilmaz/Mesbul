@@ -294,6 +294,7 @@ button.m-card-fiyat{
   .gizle{display:none}
 }
 </style>
+<style>.sozluk-baslik{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}.sozluk-baslik button{background:white;border:1px solid #e1d6cf;color:#843a17;border-radius:8px;padding:.65rem .9rem;font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer}</style>
 </head>
 <body>
 
@@ -435,9 +436,8 @@ button.m-card-fiyat{
   </div>
   {% endif %}
 
+  <div class="sozluk-baslik"><h1 class="results-title">Lastik teklifleri</h1><button type="button" id="sozluk-ac" aria-haspopup="dialog" aria-controls="sozluk-pencere">Lastik sözlüğü</button></div>
   {% if sonuclar %}
-
-  <h1 class="results-title">Lastik teklifleri</h1>
   <div class="table-toolbar">
     <input type="text" class="model-search" aria-label="Tekliflerde model ara" placeholder="Model ara…" oninput="applyFilters()" id="model-search">
     <button class="filter-fab" id="filter-fab" onclick="openFilters()">Filtreler</button>
@@ -487,7 +487,7 @@ button.m-card-fiyat{
             </a></td>
           {% endif %}
           <td><div class="marka-name">{{ u.marka }}</div></td>
-          <td><div class="model-name">{{ u.urun_adi }}</div></td>
+          <td><div class="model-name">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div></td>
 
           <td class="gizle">
             {% if "kış" in u.mevsim|lower or "kis" in u.mevsim|lower %}
@@ -574,7 +574,7 @@ button.m-card-fiyat{
       </div>
 
       <!-- Orta satır: Model -->
-      <div class="m-card-model">{{ u.urun_adi }}</div>
+      <div class="m-card-model">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
 
       <div class="m-card-details">
         {% if not demo_mod %}
@@ -902,5 +902,6 @@ function satirNotAc(toptanci, marka, model, dot) {
 {% include "karsilastirma/_not_widget.html" %}
 {% if demo_mod %}{% include "karsilastirma/_uyelik_modal.html" %}{% endif %}
 {% include "karsilastirma/_arama_durumu.html" %}
+{% include "karsilastirma/_kod_bilgisi.html" %}
 </body>
 </html>

@@ -131,3 +131,27 @@ class ToptanciIskonto(models.Model):
     def __str__(self):
         kim = self.kullanici.username if self.kullanici else "global"
         return f"{kim} / {self.toptanci_adi}: {self.iskonto_metni[:40]}"
+
+
+class LastikTerimi(models.Model):
+    class Kategori(models.TextChoices):
+        EBAT = "ebat", "Ebat ve yapı"
+        YUK = "yuk", "Yük endeksi"
+        HIZ = "hiz", "Hız endeksi"
+        MEVSIM = "mevsim", "Kış işaretleri"
+        YAPI = "yapi", "Lastik teknolojisi"
+        ONAY = "onay", "Üretici onayı"
+
+    kod = models.CharField("Kod", max_length=40)
+    kategori = models.CharField("Kategori", max_length=10, choices=Kategori.choices)
+    kisa_aciklama = models.CharField("Kısa açıklama", max_length=180)
+    detayli_aciklama = models.TextField("Detaylı açıklama")
+
+    class Meta:
+        verbose_name = "Lastik terimi"
+        verbose_name_plural = "Lastik sözlüğü"
+        ordering = ["kategori", "kod"]
+        unique_together = [("kategori", "kod")]
+
+    def __str__(self):
+        return self.kod

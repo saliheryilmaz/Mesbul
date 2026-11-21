@@ -1,11 +1,12 @@
 from django.urls import path
-from .views import (AramaView, SonuclarView, GirisView, CikisView,
+from .views import (SozlukView, AramaView, SonuclarView, GirisView, CikisView,
                     AbonelikYonetimView, AbonelikKaydetView,
                     KullaniciEkleView, OdemeGecmisiView, OdemeEkleView,
                     NotlarView, NotEkleView, NotSilView, UyelikTalepView,
                     IskontoYonetimView)
 
 urlpatterns = [
+    path("sozluk/", SozlukView.as_view(), name="lastik_sozlugu"),
     path("",                              AramaView.as_view(),           name="arama"),
     path("sonuclar/",                     SonuclarView.as_view(),        name="sonuclar"),
     path("giris/",                        GirisView.as_view(),           name="giris"),

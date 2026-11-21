@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 from django.utils.html import format_html, mark_safe
 
-from .models import Abonelik, AramaGecmisi, Odeme, Notlar
+from .models import Abonelik, AramaGecmisi, Odeme, Notlar, LastikTerimi
 
 
 # ── Abonelik inline — User admin içinde görünür ──────────────────────────────
@@ -100,3 +100,10 @@ class NotlarAdmin(admin.ModelAdmin):
     def kisa_icerik(self, obj):
         return obj.icerik[:60] + ("…" if len(obj.icerik) > 60 else "")
     kisa_icerik.short_description = "Not"
+
+
+@admin.register(LastikTerimi)
+class LastikTerimiAdmin(admin.ModelAdmin):
+    list_display = ("kod", "kategori", "kisa_aciklama")
+    list_filter = ("kategori",)
+    search_fields = ("kod", "kisa_aciklama", "detayli_aciklama")

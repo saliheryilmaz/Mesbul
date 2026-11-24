@@ -293,6 +293,45 @@ button.m-card-fiyat{
   .main{padding:.75rem}
   .gizle{display:none}
 }
+.meslas-stock {
+  margin-bottom:1.25rem;
+  overflow:hidden;
+  border:1px solid #b6d7cc;
+  border-radius:16px;
+  background:var(--white);
+  box-shadow:0 4px 16px rgba(15, 74, 58, .08);
+}
+.meslas-stock-header {
+  padding:1rem clamp(.85rem, 3vw, 1.5rem);
+  background:#123f35;
+  color:#fff;
+}
+.meslas-stock-header h1 { font-size:clamp(1.15rem, 3vw, 1.45rem); }
+.meslas-stock-header p { font-size:.84rem; color:#d1e7df; margin-top:.2rem; }
+.meslas-stock-list { list-style:none; }
+.meslas-stock-row {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto minmax(8rem, auto);
+  gap:.5rem 1.25rem;
+  align-items:center;
+  padding:.85rem clamp(.85rem, 3vw, 1.5rem);
+  border-top:1px solid #dce8e3;
+}
+.meslas-stock-product { overflow-wrap:anywhere; }
+.meslas-stock-row small { display:block; margin-top:.2rem; color:#475569; }
+.meslas-stock-qty {
+  justify-self:start;
+  padding:.25rem .5rem;
+  border-radius:6px;
+  background:#e2f3eb;
+  color:#164e3d;
+  white-space:nowrap;
+}
+.meslas-stock-price { text-align:right; font-variant-numeric:tabular-nums; }
+@media (max-width:600px) {
+  .meslas-stock-row { grid-template-columns:auto minmax(0, 1fr); }
+  .meslas-stock-product { grid-column:1 / -1; }
+}
 </style>
 <style>.sozluk-baslik{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}.sozluk-baslik button{background:white;border:1px solid #e1d6cf;color:#843a17;border-radius:8px;padding:.65rem .9rem;font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer}</style>
 </head>
@@ -428,6 +467,37 @@ button.m-card-fiyat{
 
 <!-- MAIN -->
 <main class="main">
+  {% if yerel_stok %}
+  <section class="meslas-stock" aria-labelledby="meslas-stock-title">
+    <header class="meslas-stock-header">
+      <h1 id="meslas-stock-title">Meslas Otomotiv</h1>
+      <p>{{ ebat }} · Mağazada hazır</p>
+    </header>
+    <ul class="meslas-stock-list">
+      {% for u in yerel_stok %}
+      <li class="meslas-stock-row">
+        <div class="meslas-stock-product">
+          <strong>{{ u.model }}</strong>
+          {% if u.mevsim or u.dot %}
+          <small>{{ u.mevsim }}{% if u.mevsim and u.dot %} · {% endif %}{% if u.dot %}DOT {{ u.dot }}{% endif %}</small>
+          {% endif %}
+        </div>
+        <strong class="meslas-stock-qty">{{ u.adet|floatformat:"-4" }} adet</strong>
+        <div class="meslas-stock-price">
+          {% if u.satis_fiyati %}
+          <strong>{{ u.satis_fiyati|floatformat:"2g" }} ₺</strong>
+          <small>Adet başına nakit fiyat</small>
+          {% else %}
+          <small>Fiyat girilmemiş</small>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% elif stok_hatasi %}
+  <p role="status">Meslas Otomotiv stok bilgisi şu anda alınamadı.</p>
+  {% endif %}
 
   {% if hatali_toptancilar and not demo_mod %}
   <div class="hata-banner">
@@ -436,7 +506,7 @@ button.m-card-fiyat{
   </div>
   {% endif %}
 
-  <div class="sozluk-baslik"><h1 class="results-title">Lastik teklifleri</h1><button type="button" id="sozluk-ac" aria-haspopup="dialog" aria-controls="sozluk-pencere">Lastik sözlüğü</button></div>
+  <div class="sozluk-baslik">{% if yerel_stok %}<h2 class="results-title">Toptancı teklifleri</h2>{% else %}<h1 class="results-title">Toptancı teklifleri</h1>{% endif %}<button type="button" id="sozluk-ac" aria-haspopup="dialog" aria-controls="sozluk-pencere">Lastik sözlüğü</button></div>
   {% if sonuclar %}
   <div class="table-toolbar">
     <input type="text" class="model-search" aria-label="Tekliflerde model ara" placeholder="Model ara…" oninput="applyFilters()" id="model-search">
@@ -640,7 +710,7 @@ button.m-card-fiyat{
   {% else %}
   <div class="empty">
     <div class="icon">🔍</div>
-    <p>{{ ebat }} için sonuç bulunamadı</p>
+    <p>{{ ebat }} için toptancı teklifi bulunamadı</p>
     <a href="{% url 'arama' %}" style="display:inline-block;margin-top:1.5rem;background:var(--accent);border-radius:8px;padding:.65rem 1.25rem;color:#fff;font-weight:600;text-decoration:none;font-size:.875rem">← Tekrar Ara</a>
   </div>
   {% endif %}

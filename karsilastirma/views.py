@@ -1,5 +1,8 @@
 import json
 import logging
+import os
+import requests
+from decimal import Decimal, InvalidOperation
 import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -341,6 +344,29 @@ TOPTANCI_ARAMALARI = {
 }
 
 
+def _meslas_stok(ebat, marka, mevsim, min_dot):
+    token = os.getenv("MESBUL_STOK_TOKEN", "").strip()
+    if not token:
+        return [], False
+    try:
+        response = requests.get(
+            "https://mesdia.com.tr/mesbul/api/stok/",
+            headers={"Authorization": f"Bearer {token}"},
+            params={"ebat": ebat, "marka": marka, "mevsim": mevsim, "min_dot": min_dot},
+            timeout=(2, 4), allow_redirects=False,
+        )
+        response.raise_for_status()
+        urunler = response.json()["urunler"]
+        for urun in urunler:
+            urun["adet"] = Decimal(urun["adet"])
+            if urun["satis_fiyati"] is not None:
+                urun["satis_fiyati"] = Decimal(urun["satis_fiyati"])
+        return urunler, False
+    except (requests.RequestException, ValueError, KeyError, TypeError, InvalidOperation):
+        logger.warning("MesDia stok sorgusu tamamlanamadı")
+        return [], True
+
+
 def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
     anahtarlar = {
         isim: f"arama:v1:{sha256(f'{isim}:{ebat}'.encode()).hexdigest()}"
@@ -519,8 +545,11 @@ class SonuclarView(AbonelikGerekli, View):
         for urun in sonuclar:
             urun.kod_parcalari = kodlar.parcala(urun.urun_adi or "")
 
+        yerel_stok, stok_hatasi = _meslas_stok(ebat, marka, mevsim, min_dot)
         return render(request, self.template_name, {
             "sonuclar":           sonuclar,
+            "yerel_stok": yerel_stok,
+            "stok_hatasi": stok_hatasi,
             "ebat":               ebat,
             "marka":              marka,
             "mevsim":             mevsim,

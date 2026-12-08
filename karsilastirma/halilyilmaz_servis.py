@@ -34,8 +34,8 @@ HALILYILMAZ_XML_URL = (
     "https://next.paflima.com/gw/StokXml.php"
     "?t=halilyilmaz&k=8c1ae945a8e840e6aeb33bb1895d3db4"
 )
-CACHE_KEY       = "halilyilmaz_tum_urunler"
-CACHE_KEY_STALE = "halilyilmaz_tum_urunler_stale"
+CACHE_KEY       = "halilyilmaz_tum_urunler_v2"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
 
@@ -108,8 +108,6 @@ def halilyilmaz_verileri_getir() -> list[LastikUrun]:
             fiyat = float(urun.findtext("Fiyat", "0") or "0")
             if fiyat < 100:
                 continue
-            # Liste fiyatına %30 iskonto uygula
-            fiyat = round(fiyat * 0.70, 2)
 
             urun_adi   = (urun.findtext("UrunAdi", "") or "").strip()
             mevsim_raw = (urun.findtext("Mevsim", "") or "").strip()

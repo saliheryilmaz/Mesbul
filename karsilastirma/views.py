@@ -37,6 +37,7 @@ from .asoto_servis       import asoto_ara
 from .karaoglu_servis    import karaoglu_ara
 from .cakiroglu_servis   import cakiroglu_ara
 from .ayko_servis        import ayko_ara
+from .halilyilmaz_servis import CACHE_KEY as HALILYILMAZ_KATALOG_KEY
 from .halilyilmaz_servis import halilyilmaz_ara
 from .mollaoglu_servis   import mollaoglu_ara
 from .katalog_onbellek import toptanci_sorgula
@@ -372,6 +373,8 @@ def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
         isim: f"arama:v1:{sha256(f'{isim}:{ebat}'.encode()).hexdigest()}"
         for isim in TOPTANCI_ARAMALARI
     }
+    if "Halil Yılmaz" in anahtarlar:
+        anahtarlar["Halil Yılmaz"] += f":{HALILYILMAZ_KATALOG_KEY}"
     arama_cache = caches["arama_sonuclari"]
     gruplar = arama_cache.get_many(anahtarlar.values())
     eksikler = [isim for isim, anahtar in anahtarlar.items() if anahtar not in gruplar]

@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+WHEEL_SIZE_API_KEY = os.getenv("WHEEL_SIZE_API_KEY", "").strip()
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-me')
 DEBUG = os.getenv('DEBUG', 'False') in ('True', 'true', '1')
@@ -75,6 +76,7 @@ DATABASES = {
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = []
+WHITENOISE_ROOT = BASE_DIR / 'public'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LANGUAGE_CODE = 'tr'
 TIME_ZONE = 'Europe/Istanbul'

@@ -1,0 +1,19 @@
+<div class="fit-fields">
+{% for field in fields %}
+  <label>{{ field.label }}
+    <select name="{{ field.key }}" class="field-input">
+      <option value="">{% if field.options %}Seçin{% else %}Kayıt bulunamadı{% endif %}</option>
+      {% for value, label in field.options %}<option value="{{ value }}" {% if value == field.value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+{% endfor %}
+</div>
+{% if error %}<p role="status">{{ error }}</p><button type="button" data-retry>Tekrar dene</button>
+{% elif searched %}
+  {% for stock, front, rear in pairs %}
+    <div class="fit-pair"><strong>{% if stock %}Orijinal ekipman{% else %}Alternatif ebat{% endif %}</strong>
+    {% if front %}<button type="button" data-size="{{ front }}">{% if rear and rear != front %}Ön · {% elif rear %}Ön ve arka · {% endif %}{{ front }}</button>{% endif %}
+    {% if rear and rear != front %}<button type="button" data-size="{{ rear }}">Arka · {{ rear }}</button>{% endif %}
+    </div>
+  {% empty %}<p>Bu versiyon için lastik ebadı bulunamadı.</p>{% endfor %}
+{% endif %}

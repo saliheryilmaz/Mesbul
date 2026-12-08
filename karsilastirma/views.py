@@ -423,6 +423,7 @@ class AramaView(View):
         if not request.user.is_authenticated:
             login_hata = request.GET.get("login_hata", "")
             return render(request, self.landing_template, {
+                "toptancilar": sorted(TOPTANCI_ARAMALARI, key=str.casefold),
                 "login_hata": login_hata,
                 "login_u":    request.GET.get("u", ""),
             })
@@ -447,6 +448,7 @@ class AramaView(View):
 
         return render(request, self.template_name, {
             "gecmis":      gecmis,
+            "toptancilar": sorted(TOPTANCI_ARAMALARI, key=str.casefold),
             "b2b_linkler": B2B_LINKLER,
             "modal_acik":  bool(login_hata),
             "login_hata":  login_hata,
@@ -484,7 +486,7 @@ class SonuclarView(AbonelikGerekli, View):
 
         if not ebat:
             return render(request, "karsilastirma/arama.html",
-                          {"hata": "Lütfen lastik ebatını girin."})
+                          {"hata": "Lütfen lastik ebatını girin.", "toptancilar": sorted(TOPTANCI_ARAMALARI, key=str.casefold)})
 
         # Marka, mevsim ve DOT seçimleri ham toptancı sonuçlarından uygulanır.
         sonuclar, hatali_toptancilar = _tum_toptancilarda_ara(ebat)

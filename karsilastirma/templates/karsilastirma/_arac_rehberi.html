@@ -1,0 +1,76 @@
+<style>
+.fit-guide {margin:1rem 0 1.5rem;border:1px solid #dce3ea;border-radius:12px;background:#f8fafc;padding:.85rem 1rem;color:#27354a}
+.fit-guide summary {cursor:pointer;font-weight:700;padding:.25rem 0}
+.fit-guide p,.fit-guide small {display:block;font-size:.85rem;margin:.6rem 0}
+.fit-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem}
+.fit-fields label {font-size:.82rem;font-weight:650;min-width:0}
+.fit-fields select {display:block;width:100%;margin-top:.3rem;font:inherit;min-height:44px}
+.fit-pair {display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;border-top:1px solid #dce3ea;padding-top:.75rem;margin-top:.75rem}
+.fit-pair strong {font-size:.8rem;margin-right:auto}
+.fit-guide button {cursor:pointer;min-height:44px;border-radius:8px;padding:.4rem .7rem;background:white;color:#944016;border:1px solid #e8baa6;font:inherit;font-weight:650}
+</style>
+<details class="fit-guide" id="fit-guide" data-url="{% url 'arac_ebat' %}">
+  <summary>Araca göre ebat bul</summary>
+  <small>Wheel-Size Avrupa kataloğundan aracınızı seçin. Ebada dokunarak fiyat aramasına aktarabilirsiniz.</small>
+  <div data-fields></div><p role="status" data-status></p>
+</details>
+<script>
+(() => {
+  const guide = document.getElementById('fit-guide');
+  const fields = guide.querySelector('[data-fields]');
+  const status = guide.querySelector('[data-status]');
+  let pending;
+  let lastQuery = '';
+  async function load(query) {
+    pending?.abort();
+    const controller = new AbortController();
+    pending = controller;
+    lastQuery = query;
+    status.textContent = 'Katalog yükleniyor…';
+    try {
+      const response = await fetch(guide.dataset.url + '?' + query, {signal: controller.signal});
+      if (!response.ok || response.redirected) throw new Error();
+      const html = await response.text();
+      if (controller.signal.aborted) return;
+      fields.innerHTML = html;
+      status.textContent = '';
+      const selects = fields.querySelectorAll('select');
+      (fields.querySelector('[data-size]') || selects[selects.length - 1])?.focus();
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      status.textContent = 'Katalog yüklenemedi. ';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Tekrar dene';
+      retry.dataset.retry = '';
+      status.append(retry);
+    }
+  }
+  guide.addEventListener('toggle', () => {
+    if (guide.open && !fields.children.length) load('');
+  });
+  fields.addEventListener('change', event => {
+    const query = new URLSearchParams();
+    for (const select of fields.querySelectorAll('select')) {
+      if (select.value) query.set(select.name, select.value);
+      if (select === event.target) break;
+    }
+    let after = false;
+    for (const select of fields.querySelectorAll('select')) {
+      if (after) select.closest('label').remove();
+      if (select === event.target) after = true;
+    }
+    fields.querySelectorAll('.fit-pair,p,[data-retry]').forEach(el => el.remove());
+    load(query.toString());
+  });
+  guide.addEventListener('click', event => {
+    if (event.target.closest('[data-retry]')) load(lastQuery);
+    const size = event.target.closest('[data-size]');
+    if (!size) return;
+    const input = document.querySelector('#arama-form [name=ebat]');
+    input.value = size.dataset.size;
+    guide.open = false;
+    input.focus();
+  });
+})();
+</script>

@@ -1,0 +1,6 @@
+{% if toptancilar %}
+<details class="supplier-list" {% if acik %}open{% endif %}>
+  <summary>Karşılaştırılan toptancılar <span>{{ toptancilar|length }}</span></summary>
+  <ul>{% for isim in toptancilar %}<li>{{ isim }}</li>{% endfor %}</ul>
+</details>
+{% endif %}

@@ -5,7 +5,10 @@ from .views import (SozlukView, AramaView, SonuclarView, GirisView, CikisView,
                     NotlarView, NotEkleView, NotSilView, UyelikTalepView,
                     IskontoYonetimView)
 
+from .wheel_size import AracEbatView
+
 urlpatterns = [
+    path("arac-ebat/", AracEbatView.as_view(), name="arac_ebat"),
     path("sozluk/", SozlukView.as_view(), name="lastik_sozlugu"),
     path("",                              AramaView.as_view(),           name="arama"),
     path("sonuclar/",                     SonuclarView.as_view(),        name="sonuclar"),

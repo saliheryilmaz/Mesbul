@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+{% include "karsilastirma/_app_icons.html" %}
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MesBul — Lastik Fiyat Karşılaştırma</title>
 {% load static %}
@@ -657,79 +658,6 @@
     box-shadow: 0 2px 8px rgba(232,93,38,.12);
   }
 
-  /* PARTNERS SECTION */
-  .partners-section {
-    margin-top: 3rem;
-    border-top: 1px solid #E2E8F0;
-    border-bottom: 1px solid #E2E8F0;
-    background: #fff;
-    padding: 2rem 0;
-    overflow: hidden;
-  }
-  .partners-inner { display: none; }
-  .carousel-wrap {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  }
-  .carousel-wrap::before,
-  .carousel-wrap::after { display: none; }
-  .carousel-track {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    width: max-content;
-    animation: marquee 40s linear infinite;
-  }
-  .carousel-track:hover { animation-play-state: paused; }
-  .partner-card {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    text-decoration: none;
-    padding: .75rem 1.5rem;
-    height: 60px;
-    min-width: 120px;
-    border: 1.5px solid #E2E8F0;
-    border-radius: 12px;
-    background: #FAFAFA;
-    opacity: .6;
-    filter: grayscale(1);
-    box-shadow: 0 1px 3px rgba(0,0,0,.04);
-    transition: opacity .25s, filter .25s, border-color .25s, box-shadow .25s, transform .22s, background .22s;
-  }
-  .partner-card:hover {
-    opacity: 1;
-    filter: grayscale(0);
-    border-color: #FDDCC9;
-    background: #fff;
-    box-shadow: 0 6px 20px rgba(232,93,38,.12);
-    transform: translateY(-3px);
-  }
-  .partner-card img {
-    width: auto;
-    max-width: 110px;
-    height: auto;
-    max-height: 28px;
-    object-fit: contain;
-    display: block;
-  }
-  .partner-card .partner-text {
-    font-size: .8125rem;
-    font-weight: 700;
-    color: #64748B;
-    letter-spacing: -.02em;
-    white-space: nowrap;
-  }
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
-  }
-
   @media (max-width: 768px) {
   .sources {
     gap: 0.375rem;
@@ -771,6 +699,8 @@
 }
 </style>
 <style>.sozluk-baslik{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}.sozluk-baslik a{color:#944016;font-size:.875rem}</style>
+<link rel="stylesheet" href="{% static 'karsilastirma/toptanci-listesi.css' %}">
+<style>.main > .supplier-list {margin-top:1.25rem}</style>
 </head>
 <body>
 
@@ -821,7 +751,7 @@
   {% if demo_mod %}
   <div class="sources">
     <span class="source-chip" style="background:#FFF7F4;border-color:#FECACA;color:#E85D26;cursor:pointer" onclick="uyelikModalAc()">
-      🔒 Toptancıları görmek için üyelik alın
+      🔒 Tekliflerin hangi toptancıya ait olduğunu görmek için üyelik alın
     </span>
   </div>
   {% endif %}
@@ -832,6 +762,7 @@
       <div class="error">⚠️ {{ hata }}</div>
     {% endif %}
 
+    {% include "karsilastirma/_arac_rehberi.html" %}
     <form method="POST" action="{% url 'sonuclar' %}" data-ebat-arama id="arama-form">
       {% csrf_token %}
 
@@ -907,51 +838,8 @@
   </div>
   {% endif %}
 
-  <!-- İŞ ORTAKLARIMIZ -->
+{% include "karsilastirma/_toptanci_listesi.html" %}
 </main>
-
-<div class="partners-section">
-    <div class="partners-inner">
-      <div class="partners-title">İş Ortaklarımız</div>
-    </div>
-    <div class="carousel-wrap">
-      <div class="carousel-track" id="partnerTrack">
-        <a class="partner-card" href="https://www.uspalastik.com" target="_blank"><img src="{% static 'karsilastirma/toptancilar/uspa1.png' %}" alt="USPA Lastik" data-name="USPA Lastik"></a>
-        <a class="partner-card" href="https://keskinlastik.com" target="_blank"><img src="{% static 'karsilastirma/toptancilar/keskin0.png' %}" alt="Keskin Lastik" data-name="Keskin Lastik"></a>
-        <a class="partner-card" href="https://www.otosemih.com.tr" target="_blank"><img src="{% static 'karsilastirma/toptancilar/otosemih.png' %}" alt="OtoSemih" data-name="OtoSemih"></a>
-        <a class="partner-card" href="https://www.netlastik.com" target="_blank"><img src="{% static 'karsilastirma/toptancilar/eksililogo.avif' %}" alt="NetLastik" data-name="NetLastik"></a>
-        <a class="partner-card" href="https://panel.lastsis.com" target="_blank"><img src="{% static 'karsilastirma/toptancilar/yocar0.png' %}" alt="Lastsis" data-name="Lastsis"></a>
-        <a class="partner-card" href="http://95.13.23.154:9015" target="_blank"><img src="{% static 'karsilastirma/toptancilar/dincbaylogo.png' %}" alt="Dinçbay" data-name="Dinçbay"></a>
-        <a class="partner-card" href="https://netclick-apis.degeras.com" target="_blank"><img src="{% static 'karsilastirma/toptancilar/degeras.png' %}" alt="Degeras" data-name="Degeras"></a>
-        <a class="partner-card" href="https://xml1.xmlbankasi.com" target="_blank"><img src="{% static 'karsilastirma/toptancilar/art4.png' %}" alt="Art4" data-name="Art Jant Lastik"></a>
-        <a class="partner-card" href="https://simetrilastik.com.tr/" target="_blank"><img src="{% static 'karsilastirma/toptancilar/simetri.png' %}" alt="Simetri" data-name="Simetri"></a>
-        <a class="partner-card" href="https://b2b.yilkarlas.com/tr/giris" target="_blank"><img src="{% static 'karsilastirma/toptancilar/yilkarlas.jpeg' %}" alt="Yılkarlas" data-name="Yılkarlas"></a>
-        <a class="partner-card" href="https://www.oltaylastik.com" target="_blank"><img src="{% static 'karsilastirma/toptancilar/oltayfoto.jpg' %}" alt="Oltay" data-name="Oltay"></a>
-        <a class="partner-card" href="https://www.asotolastik.com/" target="_blank"><img src="{% static 'karsilastirma/toptancilar/asoto.jpg' %}" alt="AS Oto" data-name="AS Oto"></a>
-        <a class="partner-card" href="https://www.b2bkaraoglulastik.com/auth/login" target="_blank"><img src="{% static 'karsilastirma/toptancilar/karaoglu-logo.png' %}" alt="Karaoğlu" data-name="Karaoğlu"></a>
-        <a class="partner-card" href="https://b2b.cakirogluotomotiv.com/B2B_Stoklar.asp" target="_blank"><img src="{% static 'karsilastirma/toptancilar/cakiroglu.png' %}" alt="Çakıroğlu" data-name="Çakıroğlu"></a>
-        <a class="partner-card" href="https://b2b.ayko.com.tr/index.asp#orta" target="_blank"><img src="{% static 'karsilastirma/toptancilar/ayko.png' %}" alt="Ayko" data-name="Ayko"></a>
-        <a class="partner-card" href="https://bayi.mollaoglu.com.tr/tr/urunler" target="_blank"><img src="{% static 'karsilastirma/toptancilar/mollaoglu.png' %}" alt="Mollaoğlu" data-name="Mollaoğlu"></a>
-      </div>
-    </div>
-  </div>
-  <script>
-  (function() {
-    var track = document.getElementById('partnerTrack');
-    if (!track) return;
-    track.querySelectorAll('img').forEach(function(img) {
-      img.addEventListener('error', function() {
-        var name = this.dataset.name || this.alt;
-        this.style.display = 'none';
-        var span = document.createElement('span');
-        span.className = 'partner-text';
-        span.textContent = name;
-        this.parentNode.appendChild(span);
-      });
-    });
-    track.innerHTML += track.innerHTML;
-  })();
-  </script>
 
 <!-- ========== GİRİŞ MODALİ ========== -->
 <div class="modal-overlay {% if modal_acik %}active{% endif %}" id="giris-modal">
@@ -1105,7 +993,7 @@ function ebatNormalize(raw) {
   const s = raw.trim().toUpperCase();
 
   // Zaten doğru format: 205/55R16 veya 205/55R16C
-  if (/^\d{3}\/\d{2}R\d{2}[A-Z]?$/.test(s)) return s;
+  if (/^\d{3}\/\d{2}Z?R\d{2}(?:\.5)?[A-Z]?$/.test(s)) return s;
 
   // Sadece rakam: 2055516 veya 20555160 (8 rakam, son 2 = çap)
   // 7 rakam: GGGPPRç → 205/55R16

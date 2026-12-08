@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+{% include "karsilastirma/_app_icons.html" %}
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MesBul — Lastik Fiyat Karşılaştırma</title>
 {% load static %}
@@ -17,7 +18,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  flex-direction: column;
+  padding: 1rem;
 }
 
 /* Tam ekran arka plan */
@@ -258,24 +260,30 @@ body {
 
 /* Alt copyright */
 .page-footer {
-  position: fixed;
-  bottom: 1rem;
-  left: 0; right: 0;
+  position: relative;
+  margin-top: 1rem;
   text-align: center;
   font-size: .6875rem;
   color: rgba(255,255,255,.3);
   z-index: 1;
 }
 
+.welcome-layout { position:relative; z-index:1; width:100%; max-width:920px; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:1.25rem; }
+.welcome-layout .auth-card { margin:0; }
+@media (max-width: 760px) {
+  .welcome-layout { max-width:460px; grid-template-columns:minmax(0,1fr); }
+}
 @media (max-width: 480px) {
   .auth-card { padding: 2rem 1.25rem 1.75rem; border-radius: 16px; }
 }
 </style>
+<link rel="stylesheet" href="{% static 'karsilastirma/toptanci-listesi.css' %}">
 </head>
 <body>
 
 <div class="bg"></div>
 
+<main class="welcome-layout">
 <div class="auth-card">
 
   <div class="auth-logo">
@@ -351,6 +359,8 @@ body {
 
 </div>
 
+{% include "karsilastirma/_toptanci_listesi.html" with acik=True %}
+</main>
 <div class="page-footer">© 2026 MesBul. Tüm hakları saklıdır.</div>
 
 {% include "karsilastirma/_uyelik_modal.html" %}

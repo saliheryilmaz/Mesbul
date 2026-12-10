@@ -24,6 +24,7 @@ NOT: price = 0 veya quantity = 0 olanlar atlanır.
      Django DB cache kullanılır.
 """
 
+import logging
 import re
 import os
 import requests
@@ -34,11 +35,31 @@ from django.core.cache import cache
 
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-SIMETRI_XML_URL = (
-    "https://xml.continentaldas.com/Service.asmx/UrunListesi"
-    f"?kullaniciAdi={os.environ.get('SIMETRI_KULLANICI', 'Simetri-Lastikcim')}"
-    f"&sifre={os.environ.get('SIMETRI_SIFRE', 'Smt123')}"
-)
+logger = logging.getLogger(__name__)
+
+SIMETRI_XML_URL = "https://xml.continentaldas.com/Service.asmx/UrunListesi"
+
+
+def _xml_indir():
+    params = {
+        "kullaniciAdi": os.getenv("SIMETRI_KULLANICI", "").strip() or 'Simetri-Lastikcim',
+        "sifre": os.getenv("SIMETRI_SIFRE", "").strip() or 'Smt123',
+    }
+    for attempt in range(2):
+        try:
+            response = requests.get(SIMETRI_XML_URL, params=params, timeout=(5, 40))
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            if attempt == 0:
+                continue
+            raise ToptanciAramaHatasi(f"Simetri bağlantısı: {type(exc).__name__}") from None
+        except requests.RequestException:
+            raise ToptanciAramaHatasi("Simetri isteği tamamlanamadı") from None
+        if response.status_code == 200:
+            return response.content
+        if attempt == 0 and response.status_code in (502, 503, 504):
+            continue
+        raise ToptanciAramaHatasi(f"Simetri HTTP {response.status_code}")
+
 
 CACHE_KEY       = "simetri_tum_urunler_v2"
 CACHE_KEY_STALE = "simetri_tum_urunler_stale_v2"
@@ -99,28 +120,23 @@ def _dot_cikar(dot_alan: str, name: str) -> str:
 def simetri_verileri_getir() -> list[LastikUrun]:
     """Simetri XML'ini çekip tüm ürün listesini döner. Cache'e yazar."""
     try:
-        resp = requests.get(SIMETRI_XML_URL, timeout=40)
-        resp.raise_for_status()
-        root = ET.fromstring(resp.content)
-    except requests.RequestException as e:
-        raise ToptanciAramaHatasi("Bağlantı hatası") from e
+        root = ET.fromstring(_xml_indir())
+    except ToptanciAramaHatasi as hata:
+        logger.warning("%s", hata)
+        raise
     except ET.ParseError as e:
+        logger.warning("Simetri geçerli XML döndürmedi")
         raise ToptanciAramaHatasi("XML parse hatası") from e
 
     urunler = []
 
-    # Namespace tespiti
-    ns_match = re.search(r'xmlns=["\']([^"\']+)["\']', resp.text)
-    ns = ns_match.group(1) if ns_match else ""
-    prefix = f"{{{ns}}}" if ns else ""
-
-    products = root.findall(f"{prefix}product")
-    if not products:
-        products = root.findall(".//{*}product")
+    products = root.findall(".//{*}product")
+    if not products and root.tag.split("}")[-1] != "ArrayOfProduct":
+        raise ToptanciAramaHatasi("Simetri yanıtında ürün kataloğu bulunamadı")
 
     for urun in products:
         def txt(tag, default=""):
-            val = urun.findtext(f"{prefix}{tag}", default)
+            val = urun.findtext(f"{{*}}{tag}", default)
             return (val or default).strip()
 
         try:

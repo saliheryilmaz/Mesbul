@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import requests
 from django.contrib.auth import get_user_model
 from django.core.cache import cache, caches
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 
 from . import netlastik_servis, uspa_servis, views
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
@@ -79,7 +79,7 @@ class KatalogOnbellekTestleri(SimpleTestCase):
                     netlastik_servis.netlastik_ara("205/55R16")
 
 
-class AramaSonuclariTestleri(TestCase):
+class AramaSonuclariTestleri(TransactionTestCase):
     def setUp(self):
         caches["arama_sonuclari"].clear()
         self.client.force_login(get_user_model().objects.create_user(username="arama-test", is_staff=True))
@@ -137,6 +137,27 @@ class AramaSonuclariTestleri(TestCase):
 
         self.assertEqual(ilk.call_count, 2)
         self.assertEqual(ikinci.call_count, 2)
+
+    def test_yavas_kaynak_hazir_teklifleri_bekletmez(self):
+        devam = Event()
+        urun = uspa_servis.LastikUrun("Hızlı", "1", "Test", "Model", 1000, 2, "2026", "Yaz")
+        def yavas(ebat):
+            devam.wait(3)
+            return []
+
+        kaynaklar = {"Hızlı": Mock(return_value=[urun]), "Yavaş": Mock(side_effect=yavas)}
+        with patch.dict(views.TOPTANCI_ARAMALARI, kaynaklar, clear=True), patch.object(views, "ARAMA_BEKLEME", .1):
+            try:
+                ilk, eksik = views._tum_toptancilarda_ara("205/55R16")
+                self.assertEqual(ilk, [urun])
+                self.assertEqual(eksik, ["Yavaş"])
+                views._tum_toptancilarda_ara("205/55R16")
+            finally:
+                devam.set()
+            self.assertEqual(views._tum_toptancilarda_ara("205/55R16")[1], [])
+            self.assertEqual(views._tum_toptancilarda_ara("205/55R16")[1], [])
+            kaynaklar["Yavaş"].assert_called_once()
+            kaynaklar["Hızlı"].assert_called_once()
 
     def test_170_urunluk_sonuc_sayfasi_gzip_ile_gonderilebilir(self):
         urunler = [

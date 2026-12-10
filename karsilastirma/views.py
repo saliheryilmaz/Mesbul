@@ -5,8 +5,10 @@ import requests
 from decimal import Decimal, InvalidOperation
 import re
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, wait
 from hashlib import sha256
+from threading import Lock
+from django.db import DatabaseError, connections
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
@@ -368,6 +370,32 @@ def _meslas_stok(ebat, marka, mevsim, min_dot):
         return [], True
 
 
+# Her Gunicorn worker'ında aynı ebat/kaynak için tek istek çalıştır.
+_ARAMA_HAVUZU = ThreadPoolExecutor(max_workers=24, thread_name_prefix="fiyat")
+_ARAMA_KILIDI = Lock()
+_devam_eden_aramalar = {}
+ARAMA_BEKLEME = 4
+
+
+def _kaynak_sorgula(isim, ebat, anahtar):
+    try:
+        arama_cache = caches["arama_sonuclari"]
+        onceki = arama_cache.get(anahtar)
+        if onceki is not None:
+            return onceki
+        urunler, yedek = toptanci_sorgula(TOPTANCI_ARAMALARI[isim], ebat)
+        if not yedek:
+            try:
+                arama_cache.add(anahtar, urunler, timeout=ARAMA_CACHE_TTL)
+            except DatabaseError:
+                logger.warning("%s arama sonucu önbelleğe yazılamadı", isim)
+        return urunler
+    finally:
+        connections.close_all()
+        with _ARAMA_KILIDI:
+            _devam_eden_aramalar.pop(anahtar, None)
+
+
 def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
     anahtarlar = {
         isim: f"arama:v1:{sha256(f'{isim}:{ebat}'.encode()).hexdigest()}"
@@ -380,30 +408,30 @@ def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
     eksikler = [isim for isim, anahtar in anahtarlar.items() if anahtar not in gruplar]
     hatali_toptancilar = []
 
-    if eksikler:
-        guncel_gruplar = {}
-        with ThreadPoolExecutor(max_workers=len(eksikler)) as executor:
-            futures = {
-                executor.submit(toptanci_sorgula, TOPTANCI_ARAMALARI[isim], ebat): isim
-                for isim in eksikler
-            }
-            for future in as_completed(futures):
-                isim = futures[future]
-                try:
-                    urunler, yedek_kullanildi = future.result()
-                except Exception as hata:
-                    logger.warning("%s araması başarısız: %s", isim, type(hata).__name__)
+    futures = {}
+    with _ARAMA_KILIDI:
+        for isim in eksikler:
+            anahtar = anahtarlar[isim]
+            future = _devam_eden_aramalar.get(anahtar)
+            if future is None:
+                if len(_devam_eden_aramalar) >= 48:
                     hatali_toptancilar.append(isim)
                     continue
+                future = _ARAMA_HAVUZU.submit(_kaynak_sorgula, isim, ebat, anahtar)
+                _devam_eden_aramalar[anahtar] = future
+            futures[future] = isim
 
-                anahtar = anahtarlar[isim]
-                gruplar[anahtar] = urunler
-                if not yedek_kullanildi:
-                    guncel_gruplar[anahtar] = urunler
-
-        # Eksikleri eklerken başarılı kaynakların önceki süresini uzatma.
-        for anahtar, urunler in guncel_gruplar.items():
-            arama_cache.add(anahtar, urunler, timeout=ARAMA_CACHE_TTL)
+    # Geç gelen teklifler arka planda önbelleğe yazılır.
+    bekleme = min(ARAMA_BEKLEME, 0.5) if gruplar else ARAMA_BEKLEME
+    hazir, bekleyen = wait(futures, timeout=bekleme)
+    hatali_toptancilar.extend(futures[f] for f in bekleyen)
+    for future in hazir:
+        isim = futures[future]
+        try:
+            gruplar[anahtarlar[isim]] = future.result()
+        except Exception as hata:
+            logger.warning("%s araması başarısız: %s", isim, type(hata).__name__)
+            hatali_toptancilar.append(isim)
 
     tum_sonuclar = [urun for grup in gruplar.values() for urun in grup]
     tum_sonuclar.sort(key=lambda urun: urun.fiyat)

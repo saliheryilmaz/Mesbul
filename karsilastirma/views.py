@@ -26,11 +26,9 @@ from .uspa_servis        import uspa_ara
 from .keskin_servis      import keskin_ara
 from .otosemih_servis    import otosemih_ara
 from .netlastik_servis   import netlastik_ara
-from .lastsis_servis     import lastsis_ara
 from .dincbay_servis     import dincbay_ara
 from .degeras_servis     import degeras_ara
 from .art4_servis        import art4_ara
-from .simetri_servis     import simetri_ara
 from .yilkarlas_servis   import yilkarlas_ara
 from .oltay_servis       import oltay_ara
 from .asoto_servis       import asoto_ara
@@ -329,11 +327,9 @@ TOPTANCI_ARAMALARI = {
     "Keskin Lastik": keskin_ara,
     "OtoSemih": otosemih_ara,
     "NetLastik": netlastik_ara,
-    "Lastsis": lastsis_ara,
     "Dinçbay": dincbay_ara,
     "Degeras": degeras_ara,
     "Art4": art4_ara,
-    "Simetri": simetri_ara,
     "Yılkarlas": yilkarlas_ara,
     "Oltay": oltay_ara,
     "AS Oto": asoto_ara,

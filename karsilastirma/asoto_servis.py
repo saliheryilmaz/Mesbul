@@ -1,7 +1,5 @@
 """
 AS Otomotiv XML Servisi (b2bstore.com)
-URL: https://connect.b2bstore.com/Export/xml/Export.asmx/ExportProduct
-     ?Token=c5e75ee4-4463-4714-83fa-cadd503cb8a2=279b78ab-659c-4702-9ae5-4e87225f4db4&type=0
 
 XML yapısı:
     <Node>
@@ -28,20 +26,15 @@ NOT: StockNumber = 0 olanlar atlanır.
 """
 
 import re
-import os
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-ASOTO_XML_URL = os.environ.get(
-    'ASOTO_XML_URL',
-    'https://connect.b2bstore.com/Export/xml/Export.asmx/ExportProduct'
-    '?Token=c5e75ee4-4463-4714-83fa-cadd503cb8a2=279b78ab-659c-4702-9ae5-4e87225f4db4&type=0'
-)
 
 CACHE_KEY       = "asoto_tum_urunler_v4"
 CACHE_KEY_STALE = "asoto_tum_urunler_stale_v4"
@@ -122,7 +115,7 @@ def _mevsim_cikar(season: str, name: str, category: str) -> str:
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def asoto_verileri_getir() -> list[LastikUrun]:
     try:
-        resp = requests.get(ASOTO_XML_URL, timeout=40)
+        resp = requests.get(tedarikci_ayari("ASOTO_XML_URL"), timeout=40)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:

@@ -1,6 +1,5 @@
 """
 Art4 XML Servisi (xmlbankasi.com)
-URL: https://xml1.xmlbankasi.com/p1/uizeabactjye/image/data/xml/art4.xml
 
 XML yapısı:
     <Products>
@@ -28,9 +27,9 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-ART4_XML_URL    = "https://xml1.xmlbankasi.com/p1/uizeabactjye/image/data/xml/art4.xml"
 CACHE_KEY       = "art4_tum_urunler"
 CACHE_KEY_STALE = "art4_tum_urunler_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
@@ -103,7 +102,7 @@ def art4_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar.
     """
     try:
-        resp = requests.get(ART4_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("ART4_XML_URL"), timeout=20)
         resp.raise_for_status()
         # XML encoding sorunu olmaması için bytes üzerinden parse
         root = ET.fromstring(resp.content)

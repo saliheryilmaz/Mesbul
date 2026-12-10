@@ -1,6 +1,5 @@
 """
 Oltay Lastik XML Servisi
-URL: https://www.oltaylastik.com/genel/xml/135F47A8-442E-4C19-8850-4F7809E6C907
 
 XML yapısı:
     <Stoklar>
@@ -22,19 +21,15 @@ NOT: Adet = 0 veya Aktiflik_Durumu = 0 olanlar atlanır.
 """
 
 import re
-import os
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-OLTAY_XML_URL   = os.environ.get(
-    'OLTAY_XML_URL',
-    'https://www.oltaylastik.com/genel/xml/135F47A8-442E-4C19-8850-4F7809E6C907'
-)
 
 CACHE_KEY       = "oltay_tum_urunler"
 CACHE_KEY_STALE = "oltay_tum_urunler_stale"
@@ -94,7 +89,7 @@ def _mevsim_cikar(name: str) -> str:
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def oltay_verileri_getir() -> list[LastikUrun]:
     try:
-        resp = requests.get(OLTAY_XML_URL, timeout=30)
+        resp = requests.get(tedarikci_ayari("OLTAY_XML_URL"), timeout=30)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:

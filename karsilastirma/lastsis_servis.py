@@ -1,6 +1,5 @@
 """
 Lastsis XML Servisi
-URL: https://panel.lastsis.com/xml/product/lWCZpIu2fCUEvWtJ9vZXyo
 
 XML yapısı:
     <product>
@@ -29,9 +28,9 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-LASTSIS_XML_URL  = "https://panel.lastsis.com/xml/product/lWCZpIu2fCUEvWtJ9vZX"
 CACHE_KEY        = "lastsis_tum_urunler"
 CACHE_KEY_STALE  = "lastsis_tum_urunler_stale"
 CACHE_TTL        = 55 * 60       # 55 dakika
@@ -85,7 +84,7 @@ def lastsis_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar — tüm worker'lar aynı cache'i paylaşır.
     """
     try:
-        resp = requests.get(LASTSIS_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("LASTSIS_XML_URL"), timeout=20)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:

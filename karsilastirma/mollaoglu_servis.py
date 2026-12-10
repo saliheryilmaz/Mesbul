@@ -1,6 +1,5 @@
 """
 Mollaoğlu XML Servisi (b2bstore.com)
-URL: https://connect.b2bstore.com/Export/xml/Export.asmx/ExportProductXmlV2?Token=...&type=0
 
 XML yapısı:
     <GetProductSharedQueryResult>
@@ -29,12 +28,9 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-MOLLAOGLU_XML_URL = (
-    "https://connect.b2bstore.com/Export/xml/Export.asmx/ExportProductXmlV2"
-    "?Token=af8c883a-aa96-48ed-8341-7a776ccb37e1=eb8ea6de-6ae8-4529-8d9a-97533ebbce5c&type=1"
-)
 CACHE_KEY       = "mollaoglu_tum_urunler"
 CACHE_KEY_STALE = "mollaoglu_tum_urunler_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
@@ -93,7 +89,7 @@ def mollaoglu_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar — tüm worker'lar aynı cache'i paylaşır.
     """
     try:
-        resp = requests.get(MOLLAOGLU_XML_URL, timeout=30)
+        resp = requests.get(tedarikci_ayari("MOLLAOGLU_XML_URL"), timeout=30)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:

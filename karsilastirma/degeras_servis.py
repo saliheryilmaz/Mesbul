@@ -1,6 +1,5 @@
 """
 Degeras Lastik JSON API Servisi
-URL: https://netclick-apis.degeras.com/api/Product/{firmaId}/{apiKey1}/{apiKey2}
 
 Response: { "data": [ { "title": "205/55R16 91H ...", "brandTitle": "...", ... } ] }
 """
@@ -10,16 +9,16 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-import os
 
-DEGERAS_API_URL  = (
-    "https://netclick-apis.degeras.com/api/Product/"
-    + os.environ.get("DEGERAS_FIRMA_ID",  "2866") + "/"
-    + os.environ.get("DEGERAS_API_KEY1",  "a3922e85-f54f-4a4e-9688-3323ffd6838d") + "/"
-    + os.environ.get("DEGERAS_API_KEY2",  "f91b12e7-0ac3-4e3b-8564-daee7a049647")
-)
+def degeras_adresi():
+    return tedarikci_ayari("DEGERAS_API_BASE_URL").rstrip("/") + "/" + "/".join((
+        tedarikci_ayari("DEGERAS_FIRMA_ID"),
+        tedarikci_ayari("DEGERAS_API_KEY1"),
+        tedarikci_ayari("DEGERAS_API_KEY2"),
+    ))
 
 CACHE_KEY       = "degeras_tum_urunler_v2"
 CACHE_KEY_STALE = "degeras_tum_urunler_stale_v2"
@@ -81,7 +80,7 @@ def degeras_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar — tüm worker'lar aynı cache'i paylaşır.
     """
     try:
-        resp = requests.get(DEGERAS_API_URL, timeout=20)
+        resp = requests.get(degeras_adresi(), timeout=20)
         resp.raise_for_status()
         json_data = resp.json()
     except requests.RequestException as e:

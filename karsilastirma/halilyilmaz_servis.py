@@ -1,6 +1,5 @@
 """
 Halil Yılmaz XML Servisi
-URL: https://next.paflima.com/gw/StokXml.php?t=halilyilmaz&k=8076548d0b0b4e8682881e488336eaf9
 
 XML yapısı:
     <Urunler>
@@ -28,12 +27,9 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-HALILYILMAZ_XML_URL = (
-    "https://next.paflima.com/gw/StokXml.php"
-    "?t=halilyilmaz&k=8c1ae945a8e840e6aeb33bb1895d3db4"
-)
 CACHE_KEY       = "halilyilmaz_tum_urunler_v2"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
@@ -88,7 +84,7 @@ def halilyilmaz_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar — tüm worker'lar aynı cache'i paylaşır.
     """
     try:
-        resp = requests.get(HALILYILMAZ_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("HALILYILMAZ_XML_URL"), timeout=20)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:

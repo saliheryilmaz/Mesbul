@@ -1,7 +1,5 @@
 """
 Simetri Lastik XML Servisi (continentaldas.com)
-URL: https://xml.continentaldas.com/Service.asmx/UrunListesi
-     ?kullaniciAdi=...&sifre=...
 
 XML yapısı:
     <ArrayOfProduct>
@@ -26,28 +24,27 @@ NOT: price = 0 veya quantity = 0 olanlar atlanır.
 
 import logging
 import re
-import os
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
 logger = logging.getLogger(__name__)
 
-SIMETRI_XML_URL = "https://xml.continentaldas.com/Service.asmx/UrunListesi"
 
 
 def _xml_indir():
     params = {
-        "kullaniciAdi": os.getenv("SIMETRI_KULLANICI", "").strip() or 'Simetri-Lastikcim',
-        "sifre": os.getenv("SIMETRI_SIFRE", "").strip() or 'Smt123',
+        "kullaniciAdi": tedarikci_ayari("SIMETRI_KULLANICI"),
+        "sifre": tedarikci_ayari("SIMETRI_SIFRE"),
     }
     for attempt in range(2):
         try:
-            response = requests.get(SIMETRI_XML_URL, params=params, timeout=(5, 40))
+            response = requests.get(tedarikci_ayari("SIMETRI_XML_URL"), params=params, timeout=(5, 40))
         except (requests.Timeout, requests.ConnectionError) as exc:
             if attempt == 0:
                 continue

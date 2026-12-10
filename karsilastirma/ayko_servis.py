@@ -1,6 +1,5 @@
 """
 Ayko XML Servisi
-URL: https://next.paflima.com/gw/StokXml.php?t=ayko&k=2744f0352c89416d82f9fb732ee304ab
 
 XML yapısı:
     <Urunler>
@@ -28,12 +27,9 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-AYKO_XML_URL = (
-    "https://next.paflima.com/gw/StokXml.php"
-    "?t=ayko&k=2744f0352c89416d82f9fb732ee304ab"
-)
 CACHE_KEY       = "ayko_tum_urunler"
 CACHE_KEY_STALE = "ayko_tum_urunler_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
@@ -80,7 +76,7 @@ def ayko_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar — tüm worker'lar aynı cache'i paylaşır.
     """
     try:
-        resp = requests.get(AYKO_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("AYKO_XML_URL"), timeout=20)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:

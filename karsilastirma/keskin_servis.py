@@ -1,6 +1,5 @@
 """
 Keskin Lastik XML Servisi
-URL: https://keskinlastik.com/genel/xml/1F3821F1-D8E4-452A-9E4B-9EFA312C6202
 
 XML 60 dakikada bir çekilebilir (rate limit).
 Django DB cache kullanılır — tüm worker'lar aynı cache'i paylaşır.
@@ -30,12 +29,9 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-KESKIN_XML_URL = (
-    "https://keskinlastik.com/genel/xml/"
-    "1F3821F1-D8E4-452A-9E4B-9EFA312C6202"
-)
 
 CACHE_KEY       = "keskin_tum_urunler"
 CACHE_KEY_STALE = "keskin_tum_urunler_stale"
@@ -106,7 +102,7 @@ def _ebat_normalize(ebat: str) -> tuple[str, str]:
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def keskin_verileri_getir() -> list[LastikUrun]:
     try:
-        resp = requests.get(KESKIN_XML_URL, timeout=60)
+        resp = requests.get(tedarikci_ayari("KESKIN_XML_URL"), timeout=60)
         resp.raise_for_status()
         content = resp.content.lstrip(b'\xef\xbb\xbf')
         root = ET.fromstring(content)

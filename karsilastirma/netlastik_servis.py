@@ -1,7 +1,5 @@
 """
 NetLastik Partner API Servisi
-Docs: https://docs.netlastik.com/scalar/nlb2b_...
-Base: https://api.netlastik.com
 
 Kimlik doğrulama: EKS header'ı
 Endpoint: GET /api/v1/partner/products
@@ -16,21 +14,18 @@ Yanıt alanları:
   dotYear, price, stock, currency, tax
 """
 
-import os
 import logging
 import requests
 from dataclasses import dataclass
 from dotenv import load_dotenv
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi
 
 load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-NETLASTIK_API_URL = "https://api.netlastik.com/api/v1/partner/products"
-NETLASTIK_API_KEY = os.getenv("NETLASTIK_API_KEY", "")
-NETLASTIK_SITE_URL = "https://www.netlastik.com"
 
 # Mevsim dönüşüm tabloları
 _MEVSIM_TO_API = {
@@ -88,10 +83,6 @@ def netlastik_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUr
     marka:  "Continental"
     mevsim: "Yaz" / "Kış" / "4 Mevsim"
     """
-    if not NETLASTIK_API_KEY:
-        logger.warning("[NetLastik] API key eksik — NETLASTIK_API_KEY .env'de tanımlı değil")
-        return []
-
     season_api = _mevsim_api_kodu(mevsim)
 
     params = {
@@ -105,13 +96,13 @@ def netlastik_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUr
     if season_api:
         params["season"] = season_api
 
-    headers = {"EKS": NETLASTIK_API_KEY}
+    headers = {"EKS": tedarikci_ayari("NETLASTIK_API_KEY")}
 
     tum_urunler: list[LastikUrun] = []
 
     try:
         while True:
-            resp = requests.get(NETLASTIK_API_URL, params=params, headers=headers, timeout=20)
+            resp = requests.get(tedarikci_ayari("NETLASTIK_API_URL"), params=params, headers=headers, timeout=20)
 
             resp.raise_for_status()
 

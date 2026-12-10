@@ -1,6 +1,5 @@
 """
 OtoSemih XML Servisi
-URL: https://www.otosemih.com.tr/outputxml/index.php?xml_service_id=4
 
 XML yapısı:
     <urun>
@@ -27,9 +26,9 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-OTOSEMIH_XML_URL = "https://www.otosemih.com.tr/outputxml/index.php?xml_service_id=4"
 CACHE_KEY        = "otosemih_tum_urunler"
 CACHE_KEY_STALE  = "otosemih_tum_urunler_stale"
 CACHE_TTL        = 55 * 60
@@ -120,7 +119,7 @@ def _mevsim_cikar(urun_adi: str, aciklama: str) -> str:
 def otosemih_verileri_getir() -> list[LastikUrun]:
     """OtoSemih XML'ini çekip tüm ürün listesini döner. Django DB cache kullanır."""
     try:
-        resp = requests.get(OTOSEMIH_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("OTOSEMIH_XML_URL"), timeout=20)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:

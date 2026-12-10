@@ -1,6 +1,5 @@
 """
 Dinçbay B2B XML Servisi
-URL: http://95.13.23.154:9015/api/Product/40bf1a33-72c3-4c69-bff3-4504e35cab33
 
 XML yapısı:
     <Product>
@@ -29,9 +28,9 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-DINCBAY_XML_URL  = "http://95.13.23.154:9015/api/Product/a1fd1a49-5123-44c2-b84a-0d3550fc26ba"
 CACHE_KEY        = "dincbay_tum_urunler"
 CACHE_KEY_STALE  = "dincbay_tum_urunler_stale"
 CACHE_TTL        = 55 * 60       # 55 dakika
@@ -81,7 +80,7 @@ def dincbay_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar — tüm worker'lar aynı cache'i paylaşır.
     """
     try:
-        resp = requests.get(DINCBAY_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("DINCBAY_XML_URL"), timeout=20)
         resp.raise_for_status()
         # BOM karakterini temizle
         content = resp.content.lstrip(b'\xef\xbb\xbf')

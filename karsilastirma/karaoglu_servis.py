@@ -1,6 +1,5 @@
 """
 Karaoğlu Lastik XML Servisi
-URL: https://www.b2bkaraoglulastik.com/TWVyaGFiYSBEw7Z5YQ==
 
 XML yapısı:
     <Products>
@@ -27,19 +26,15 @@ NOT: InitialStockAmount = 0 olanlar atlanır.
 """
 
 import re
-import os
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-KARAOGLU_XML_URL = os.environ.get(
-    'KARAOGLU_XML_URL',
-    'https://www.b2bkaraoglulastik.com/TWVyaGFiYSBEw7ZueWE'
-)
 
 CACHE_KEY       = "karaoglu_tum_urunler_v3"
 CACHE_KEY_STALE = "karaoglu_tum_urunler_stale_v3"
@@ -109,7 +104,7 @@ class LastikUrun:
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def karaoglu_verileri_getir() -> list[LastikUrun]:
     try:
-        resp = requests.get(KARAOGLU_XML_URL, timeout=30)
+        resp = requests.get(tedarikci_ayari("KARAOGLU_XML_URL"), timeout=30)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:

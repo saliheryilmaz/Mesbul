@@ -308,7 +308,7 @@ B2B_LINKLER = {
     "Keskin Lastik": {"url": "https://keskinlastik.com",    "logo": "toptancilar/keskin0.png"},
     "OtoSemih":      {"url": "https://www.otosemih.com.tr", "logo": "toptancilar/otosemih.png"},
     "NetLastik":     {"url": "https://www.netlastik.com",   "logo": "toptancilar/eksililogo.avif"},
-    "Lastsis":       {"url": "https://panel.lastsis.com",   "logo": "toptancilar/yocar0.png"},
+    "Yocar":         {"url": "https://panel.yocar.com.tr",   "logo": "toptancilar/yocar0.png"},
     "Dinçbay":       {"url": "http://95.13.23.154:9015",    "logo": "toptancilar/dincbaylogo.png"},
     "Degeras":       {"url": "https://netclick-apis.degeras.com", "logo": "toptancilar/degeras.png"},
     "Art4":          {"url": "https://xml1.xmlbankasi.com",  "logo": "toptancilar/art4.png"},
@@ -329,7 +329,7 @@ TOPTANCI_ARAMALARI = {
     "Keskin Lastik": keskin_ara,
     "OtoSemih": otosemih_ara,
     "NetLastik": netlastik_ara,
-    "Lastsis": lastsis_ara,
+    "Yocar": lastsis_ara,
     "Dinçbay": dincbay_ara,
     "Degeras": degeras_ara,
     "Art4": art4_ara,
@@ -545,6 +545,9 @@ class SonuclarView(AbonelikGerekli, View):
             if i.iskonto_metni
         }
 
+        if "Lastsis" in iskontolar:
+            iskontolar["Yocar"] = iskontolar.pop("Lastsis")
+
         terimler = list(LastikTerimi.objects.all())
         kodlar = LastikKodlari(terimler)
         for urun in sonuclar:
@@ -747,6 +750,9 @@ class IskontoYonetimView(View):
             ToptanciIskonto.objects.filter(kullanici=request.user)
             .values('toptanci_adi', 'iskonto_metni')
         )
+        for kayit in iskontolar:
+            if kayit["toptanci_adi"] == "Lastsis":
+                kayit["toptanci_adi"] = "Yocar"
         return JsonResponse({"iskontolar": iskontolar})
 
     def post(self, request):
@@ -763,7 +769,7 @@ class IskontoYonetimView(View):
 
         obj, _ = ToptanciIskonto.objects.update_or_create(
             kullanici=request.user,
-            toptanci_adi=toptanci_adi,
+            toptanci_adi="Lastsis" if toptanci_adi == "Yocar" else toptanci_adi,
             defaults={"iskonto_metni": iskonto_metni},
         )
         return JsonResponse({"ok": True, "toptanci_adi": obj.toptanci_adi})

@@ -1,3 +1,4 @@
+import os
 from gzip import decompress
 from threading import Event
 from unittest.mock import Mock, patch
@@ -62,6 +63,18 @@ class KatalogOnbellekTestleri(SimpleTestCase):
             self.assertTrue(tamamlandi.wait(5))
 
         self.assertEqual(getir(), ["yeni katalog"])
+
+    @patch.dict(os.environ, LASTSIS_XML_URL="https://example.invalid/yocar")
+    def test_yocar_ebat_stok_ve_kdv_dahil_fiyat(self):
+        yanit = Mock(content="""<Urunler><Urun>
+            <StokNo>001</StokNo><UrunAdi>Test</UrunAdi><Ebat>205/55 R16</Ebat>
+            <Marka>BARUM</Marka><Mevsim>Kış</Mevsim><DOT>2026</DOT><Stok>4</Stok>
+            <Fiyat>1000</Fiyat><KdvDahilFiyat>1200.00</KdvDahilFiyat><ParaBirimi>TRY</ParaBirimi>
+        </Urun></Urunler>""".encode())
+        with patch("karsilastirma.lastsis_servis.requests.get", return_value=yanit):
+            teklif, = views.TOPTANCI_ARAMALARI["Yocar"]("205/55R16", "Barum", "Kış")
+            self.assertEqual((teklif.stok_kodu, teklif.fiyat, teklif.miktar, teklif.dot), ("001", 1200, 4, "2026"))
+            self.assertEqual(views.TOPTANCI_ARAMALARI["Yocar"]("205/55R17"), [])
 
     def test_katalog_indirme_hatasi_bos_sonuc_sayilmaz(self):
         with patch.object(uspa_servis.requests, "get", side_effect=requests.Timeout):

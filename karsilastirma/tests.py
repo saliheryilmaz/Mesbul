@@ -76,6 +76,7 @@ class KatalogOnbellekTestleri(SimpleTestCase):
             self.assertEqual((teklif.stok_kodu, teklif.fiyat, teklif.miktar, teklif.dot), ("001", 1200, 4, "2026"))
             self.assertEqual(views.TOPTANCI_ARAMALARI["Yocar"]("205/55R17"), [])
 
+    @patch.dict(os.environ, USPA_XML_URL="https://example.invalid/products")
     def test_katalog_indirme_hatasi_bos_sonuc_sayilmaz(self):
         with patch.object(uspa_servis.requests, "get", side_effect=requests.Timeout):
             with self.assertRaises(ToptanciAramaHatasi):
@@ -84,7 +85,7 @@ class KatalogOnbellekTestleri(SimpleTestCase):
     def test_netlastik_hatasi_bos_sonuc_sayilmaz(self):
         response = requests.Response()
         response.status_code = 429
-        with patch.object(netlastik_servis, "NETLASTIK_API_KEY", "test"):
+        with patch.dict(os.environ, NETLASTIK_API_KEY="test", NETLASTIK_API_URL="https://example.invalid/products"):
             with patch.object(netlastik_servis.requests, "get", return_value=response):
                 with self.assertRaises(ToptanciAramaHatasi):
                     netlastik_servis.netlastik_ara("205/55R16")

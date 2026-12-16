@@ -1,6 +1,5 @@
 """
 Karaoğlu Lastik XML Servisi
-URL: https://www.b2bkaraoglulastik.com/TWVyaGFiYSBEw7Z5YQ==
 
 XML yapısı:
     <Products>
@@ -27,22 +26,19 @@ NOT: InitialStockAmount = 0 olanlar atlanır.
 """
 
 import re
-import os
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-KARAOGLU_XML_URL = os.environ.get(
-    'KARAOGLU_XML_URL',
-    'https://www.b2bkaraoglulastik.com/TWVyaGFiYSBEw7ZueWE'
-)
 
-CACHE_KEY       = "karaoglu_tum_urunler_v3"
-CACHE_KEY_STALE = "karaoglu_tum_urunler_stale_v3"
+CACHE_KEY       = "karaoglu_tum_urunler_v3_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60
 CACHE_TTL_STALE = 24 * 60 * 60
 
@@ -62,15 +58,6 @@ def _ebat_normalize(desc: str) -> str:
         return f"{m.group(1)}/{m.group(2)}R{m.group(3)}"
     m2 = _EBAT_STD_RE.search(desc)
     return m2.group() if m2 else ""
-
-
-def _mevsim_cikar(desc: str) -> str:
-    k = desc.lower().translate(_TR_MAP)
-    if "kis" in k or "winter" in k or "wint" in k:
-        return "Kış"
-    if "4 mevsim" in k or "allseason" in k or "all season" in k or "m+s" in k:
-        return "4 Mevsim"
-    return "Yaz"
 
 
 def _marka_normalize(marka: str) -> str:
@@ -109,7 +96,7 @@ class LastikUrun:
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def karaoglu_verileri_getir() -> list[LastikUrun]:
     try:
-        resp = requests.get(KARAOGLU_XML_URL, timeout=30)
+        resp = requests.get(tedarikci_ayari("KARAOGLU_XML_URL"), timeout=30)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:
@@ -165,7 +152,7 @@ def karaoglu_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _DOT_RE.search(dot).group() if _DOT_RE.search(dot) else "",
-                mevsim    = _mevsim_cikar(desc),
+                mevsim    = mevsim_bul(desc),
             ))
         except (ValueError, TypeError):
             continue

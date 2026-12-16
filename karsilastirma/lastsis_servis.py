@@ -7,11 +7,12 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-CACHE_KEY        = "yocar_tum_urunler_v1"
-CACHE_KEY_STALE  = "yocar_tum_urunler_v1_stale"
+CACHE_KEY        = "yocar_tum_urunler_v1_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL        = 55 * 60       # 55 dakika
 CACHE_TTL_STALE  = 24 * 60 * 60  # 24 saat fallback
 
@@ -45,16 +46,6 @@ class LastikUrun:
 def _fiyat_parse(raw: str) -> float:
     """'6184,8' veya '6184.8' → 6184.8"""
     return float(raw.strip().replace(",", "."))
-
-
-def _mevsim_cikar(title: str) -> str:
-    """Title'dan mevsim bilgisini çıkarır."""
-    t = title.upper().replace("İ", "I")
-    if any(kod in t for kod in ("4 MEVSIM", "4MEVSIM", "ALL SEASON", "ALLSEASON", "ALL-SEASON", "ALL WEATHER")):
-        return "4 Mevsim"
-    if any(kod in t for kod in ("KISLIK", "WINTER", "KISH", "KIŞ", "ULTRAGRIP")):
-        return "Kış"
-    return "Yaz"
 
 
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
@@ -102,7 +93,7 @@ def lastsis_verileri_getir() -> list[LastikUrun]:
                 fiyat=fiyat,
                 miktar=miktar,
                 dot=urun.findtext("DOT" if yocar else "dot", "").strip(),
-                mevsim=mevsim or _mevsim_cikar(title),
+                mevsim=mevsim_bul(mevsim, title),
                 kategori=urun.findtext("category_name", ""),
                 ebat=ebat,
             ))

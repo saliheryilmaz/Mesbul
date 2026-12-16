@@ -1,6 +1,5 @@
 """
 Halil Yılmaz XML Servisi
-URL: https://next.paflima.com/gw/StokXml.php?t=halilyilmaz&k=8076548d0b0b4e8682881e488336eaf9
 
 XML yapısı:
     <Urunler>
@@ -28,13 +27,11 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-HALILYILMAZ_XML_URL = (
-    "https://next.paflima.com/gw/StokXml.php"
-    "?t=halilyilmaz&k=8c1ae945a8e840e6aeb33bb1895d3db4"
-)
-CACHE_KEY       = "halilyilmaz_tum_urunler_v2"
+CACHE_KEY       = "halilyilmaz_tum_urunler_v2_m1"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
@@ -64,23 +61,6 @@ class LastikUrun:
         return f"{self.miktar} adet"
 
 
-def _mevsim_cikar(mevsim_alan: str, urun_adi: str) -> str:
-    """
-    Önce Mevsim alanına bak, boşsa UrunAdi'ndan çıkar.
-    Döndürülen değer: "Yaz" | "Kış" | "4 Mevsim"
-    """
-    kaynak = mevsim_alan.strip() if mevsim_alan else ""
-    if not kaynak:
-        kaynak = urun_adi
-
-    k = kaynak.lower()
-    if "kış" in k or "kis" in k or "winter" in k or "ice" in k or "snow" in k or "blizzak" in k:
-        return "Kış"
-    if "4 mevsim" in k or "4mevsim" in k or "all season" in k or "allseason" in k or "all-season" in k or "multiways" in k or "m+s" in k:
-        return "4 Mevsim"
-    return "Yaz"
-
-
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def halilyilmaz_verileri_getir() -> list[LastikUrun]:
     """
@@ -88,7 +68,7 @@ def halilyilmaz_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar — tüm worker'lar aynı cache'i paylaşır.
     """
     try:
-        resp = requests.get(HALILYILMAZ_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("HALILYILMAZ_XML_URL"), timeout=20)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:
@@ -123,7 +103,7 @@ def halilyilmaz_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = dot,
-                mevsim    = _mevsim_cikar(mevsim_raw, urun_adi),
+                mevsim    = mevsim_bul(mevsim_raw, urun_adi),
             ))
         except (ValueError, TypeError):
             continue

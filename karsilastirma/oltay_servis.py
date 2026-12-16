@@ -1,6 +1,5 @@
 """
 Oltay Lastik XML Servisi
-URL: https://www.oltaylastik.com/genel/xml/135F47A8-442E-4C19-8850-4F7809E6C907
 
 XML yapısı:
     <Stoklar>
@@ -22,26 +21,23 @@ NOT: Adet = 0 veya Aktiflik_Durumu = 0 olanlar atlanır.
 """
 
 import re
-import os
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-OLTAY_XML_URL   = os.environ.get(
-    'OLTAY_XML_URL',
-    'https://www.oltaylastik.com/genel/xml/135F47A8-442E-4C19-8850-4F7809E6C907'
-)
 
-CACHE_KEY       = "oltay_tum_urunler"
-CACHE_KEY_STALE = "oltay_tum_urunler_stale"
+CACHE_KEY       = "oltay_tum_urunler_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60
 CACHE_TTL_STALE = 24 * 60 * 60
 
-_EBAT_RE = re.compile(r'\d{3}/\d{2}R\d{2}', re.IGNORECASE)
+_EBAT_RE = re.compile(r'\d{3}/\d{2}\s*Z?R\s*\d{2}', re.IGNORECASE)
 _DOT_RE  = re.compile(r'20\d{2}')
 
 
@@ -71,7 +67,8 @@ class LastikUrun:
 
 def _para(s: str) -> float:
     """'15000,000000' veya '15000.00' → float"""
-    return float((s or "0").strip().replace(".", "").replace(",", "."))
+    raw = (s or "0").strip()
+    return float(raw.replace(".", "").replace(",", ".") if "," in raw else raw)
 
 
 def _adet(s: str) -> int:
@@ -82,19 +79,10 @@ def _adet(s: str) -> int:
         return 0
 
 
-def _mevsim_cikar(name: str) -> str:
-    k = name.lower()
-    if "kış" in k or "kis" in k or "winter" in k or "wint" in k or "w " in k or k.endswith("w"):
-        return "Kış"
-    if "4 mevsim" in k or "4mevsim" in k or "all season" in k or "allseason" in k or "m+s" in k or "all-terrain" in k:
-        return "4 Mevsim"
-    return "Yaz"
-
-
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def oltay_verileri_getir() -> list[LastikUrun]:
     try:
-        resp = requests.get(OLTAY_XML_URL, timeout=30)
+        resp = requests.get(tedarikci_ayari("OLTAY_XML_URL"), timeout=30)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:
@@ -142,7 +130,7 @@ def oltay_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _DOT_RE.search(dot).group() if _DOT_RE.search(dot) else "",
-                mevsim    = _mevsim_cikar(name),
+                mevsim    = mevsim_bul(stok.findtext("Mevsim"), name),
             ))
         except (ValueError, TypeError):
             continue
@@ -156,13 +144,13 @@ def oltay_verileri_getir() -> list[LastikUrun]:
 def oltay_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]:
     tum = oltay_verileri_getir()
 
-    ebat_temiz   = ebat.strip().upper().replace(" ", "").replace("/", "")
+    ebat_temiz   = ebat.strip().upper().replace(" ", "").replace("/", "").replace("ZR", "R")
     marka_temiz  = marka.strip().upper()
     mevsim_temiz = mevsim.strip()
 
     sonuclar = []
     for u in tum:
-        urun_norm = u.urun_adi.upper().replace(" ", "").replace("/", "")
+        urun_norm = u.urun_adi.upper().replace(" ", "").replace("/", "").replace("ZR", "R")
 
         if ebat_temiz and ebat_temiz not in urun_norm:
             continue

@@ -1,6 +1,5 @@
 """
 USPA Lastik XML Servisi
-URL: https://www.uspalastik.com/index.php?url=xml_export/uspa4
 
 Django DB cache kullanılır — tüm worker'lar aynı cache'i paylaşır.
 """
@@ -11,11 +10,12 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-USPA_XML_URL    = "https://www.uspalastik.com/index.php?url=xml_export/uspa4"
-CACHE_KEY       = "uspa_tum_urunler"
-CACHE_KEY_STALE = "uspa_tum_urunler_stale"
+CACHE_KEY       = "uspa_tum_urunler_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60       # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60  # 24 saat fallback
 
@@ -51,7 +51,7 @@ def uspa_verileri_getir() -> list[LastikUrun]:
     Django DB cache'e yazar — tüm worker'lar aynı cache'i paylaşır.
     """
     try:
-        resp = requests.get(USPA_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("USPA_XML_URL"), timeout=20)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:
@@ -72,7 +72,7 @@ def uspa_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = urun.findtext("Dot", ""),
-                mevsim    = urun.findtext("Mevsim", "Yaz"),
+                mevsim    = mevsim_bul(urun.findtext("Mevsim"), urun.findtext("UrunAdi")),
             ))
         except (ValueError, TypeError):
             continue

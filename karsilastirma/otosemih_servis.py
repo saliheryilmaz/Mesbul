@@ -1,6 +1,5 @@
 """
 OtoSemih XML Servisi
-URL: https://www.otosemih.com.tr/outputxml/index.php?xml_service_id=4
 
 XML yapısı:
     <urun>
@@ -27,11 +26,12 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-OTOSEMIH_XML_URL = "https://www.otosemih.com.tr/outputxml/index.php?xml_service_id=4"
-CACHE_KEY        = "otosemih_tum_urunler"
-CACHE_KEY_STALE  = "otosemih_tum_urunler_stale"
+CACHE_KEY        = "otosemih_tum_urunler_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL        = 55 * 60
 CACHE_TTL_STALE  = 24 * 60 * 60
 
@@ -105,22 +105,11 @@ def _marka_cikar(urun_adi: str) -> str:
     return " ".join(marka_kelimeleri).title() if marka_kelimeleri else "Diğer"
 
 
-def _mevsim_cikar(urun_adi: str, aciklama: str) -> str:
-    birlestir = (urun_adi + " " + aciklama).upper()
-    if "4 MEVS" in birlestir or "ALL SEASON" in birlestir or "ALL-SEASON" in birlestir:
-        return "4 Mevsim"
-    if "KISLIK" in birlestir or "WINTER" in birlestir or "MEVSIM: KI" in birlestir:
-        return "Kış"
-    return "Yaz"
-
-
-# ── Ana servis fonksiyonları ───────────────────────────────────────────────
-
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def otosemih_verileri_getir() -> list[LastikUrun]:
     """OtoSemih XML'ini çekip tüm ürün listesini döner. Django DB cache kullanır."""
     try:
-        resp = requests.get(OTOSEMIH_XML_URL, timeout=20)
+        resp = requests.get(tedarikci_ayari("OTOSEMIH_XML_URL"), timeout=20)
         resp.raise_for_status()
         root = ET.fromstring(resp.content)
     except requests.RequestException as e:
@@ -153,7 +142,7 @@ def otosemih_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = dot,
-                mevsim    = _mevsim_cikar(urun_adi, aciklama),
+                mevsim    = mevsim_bul(urun.findtext("mevsim"), aciklama, urun_adi),
                 depo      = depo,
             ))
         except (ValueError, TypeError):

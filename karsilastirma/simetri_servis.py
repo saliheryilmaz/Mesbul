@@ -1,7 +1,5 @@
 """
 Simetri Lastik XML Servisi (continentaldas.com)
-URL: https://xml.continentaldas.com/Service.asmx/UrunListesi
-     ?kullaniciAdi=...&sifre=...
 
 XML yapısı:
     <ArrayOfProduct>
@@ -26,28 +24,28 @@ NOT: price = 0 veya quantity = 0 olanlar atlanır.
 
 import logging
 import re
-import os
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
+from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
 logger = logging.getLogger(__name__)
 
-SIMETRI_XML_URL = "https://xml.continentaldas.com/Service.asmx/UrunListesi"
 
 
 def _xml_indir():
     params = {
-        "kullaniciAdi": os.getenv("SIMETRI_KULLANICI", "").strip() or 'Simetri-Lastikcim',
-        "sifre": os.getenv("SIMETRI_SIFRE", "").strip() or 'Smt123',
+        "kullaniciAdi": tedarikci_ayari("SIMETRI_KULLANICI"),
+        "sifre": tedarikci_ayari("SIMETRI_SIFRE"),
     }
     for attempt in range(2):
         try:
-            response = requests.get(SIMETRI_XML_URL, params=params, timeout=(5, 40))
+            response = requests.get(tedarikci_ayari("SIMETRI_XML_URL"), params=params, timeout=(5, 40))
         except (requests.Timeout, requests.ConnectionError) as exc:
             if attempt == 0:
                 continue
@@ -61,8 +59,8 @@ def _xml_indir():
         raise ToptanciAramaHatasi(f"Simetri HTTP {response.status_code}")
 
 
-CACHE_KEY       = "simetri_tum_urunler_v2"
-CACHE_KEY_STALE = "simetri_tum_urunler_stale_v2"
+CACHE_KEY       = "simetri_tum_urunler_v2_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
 
@@ -92,17 +90,6 @@ class LastikUrun:
         if self.miktar <= 4:
             return f"Son {self.miktar} adet"
         return f"{self.miktar} adet"
-
-
-def _mevsim_cikar(season_alan: str, name: str) -> str:
-    """season alanı "-" veya boşsa name'den çıkar."""
-    kaynak = season_alan.strip() if season_alan and season_alan.strip() not in ("-", "") else name
-    k = kaynak.lower()
-    if "kış" in k or "kis" in k or "winter" in k or "w " in k or k.endswith("w"):
-        return "Kış"
-    if "4 mevsim" in k or "4mevsim" in k or "all season" in k or "allseason" in k or "m+s" in k or "ms " in k:
-        return "4 Mevsim"
-    return "Yaz"
 
 
 def _dot_cikar(dot_alan: str, name: str) -> str:
@@ -171,7 +158,7 @@ def simetri_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _dot_cikar(dot, name),
-                mevsim    = _mevsim_cikar(season, name),
+                mevsim    = mevsim_bul(season, name),
             ))
         except (ValueError, TypeError):
             continue

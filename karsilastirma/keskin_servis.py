@@ -29,12 +29,13 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
 
-CACHE_KEY       = "keskin_tum_urunler"
-CACHE_KEY_STALE = "keskin_tum_urunler_stale"
+CACHE_KEY       = "keskin_tum_urunler_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60
 CACHE_TTL_STALE = 24 * 60 * 60
 
@@ -74,18 +75,6 @@ class LastikUrun:
 def _adet_parse(deger: str) -> float:
     """'20+', '1.00', '0.00' → float."""
     return float((deger or "0").replace("+", "").strip() or "0")
-
-
-def _mevsim_duzenle(ham: str) -> str:
-    """YAZ → Yaz | KIŞ → Kış | 4 MEVSİM / 4 MEVSIM → 4 Mevsim"""
-    # Türkçe İ/I normalize et
-    tr_map = str.maketrans("İIŞĞÜÖÇ", "iışğüöç")
-    h = ham.strip().translate(tr_map).lower()
-    if "4" in h or "all" in h:
-        return "4 Mevsim"
-    if "kış" in h or "kiş" in h or "kis" in h or "win" in h or "kıs" in h:
-        return "Kış"
-    return "Yaz"
 
 
 def _ebat_normalize(ebat: str) -> tuple[str, str]:
@@ -138,7 +127,7 @@ def keskin_verileri_getir() -> list[LastikUrun]:
                 fiyat          = fiyat,
                 miktar         = int(adet),
                 dot            = (stok.findtext("DOT",           "") or "").strip(),
-                mevsim         = _mevsim_duzenle(stok.findtext("MEVSIM", "YAZ") or "YAZ"),
+                mevsim         = mevsim_bul(stok.findtext("MEVSIM"), stok.findtext("ACIKLAMA")),
                 kategori       = (stok.findtext("KATEGORİ",      "") or "").strip(),
                 searchkeywords = (stok.findtext("SEARCHKEYWORDS","") or "").upper(),
             ))
@@ -162,7 +151,7 @@ def keskin_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]
     for u in tum_urunler:
         if ebat.strip():
             urun_upper    = u.urun_adi.upper()
-            urun_no_slash = urun_upper.replace("/", "").replace(" ", "")
+            urun_no_slash = re.sub(r"Z?R(?=\d)", "", urun_upper.replace("/", "").replace(" ", ""))
 
             eslesti = (
                 ebat_slash in urun_upper       or  # "205/55/16" in ACIKLAMA

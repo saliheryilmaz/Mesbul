@@ -27,11 +27,12 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-CACHE_KEY       = "ayko_tum_urunler"
-CACHE_KEY_STALE = "ayko_tum_urunler_stale"
+CACHE_KEY       = "ayko_tum_urunler_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
 
@@ -58,15 +59,6 @@ class LastikUrun:
         if self.miktar <= 4:
             return f"Son {self.miktar} adet"
         return f"{self.miktar} adet"
-
-
-def _mevsim_normalize(mevsim_raw: str) -> str:
-    m = mevsim_raw.strip().lower()
-    if "kış" in m or "kis" in m or "winter" in m:
-        return "Kış"
-    if "4 mevsim" in m or "4mevsim" in m or "all" in m:
-        return "4 Mevsim"
-    return "Yaz"
 
 
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
@@ -108,7 +100,7 @@ def ayko_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = dot,
-                mevsim    = _mevsim_normalize(mevsim_raw),
+                mevsim    = mevsim_bul(mevsim_raw, urun.findtext("UrunAdi")),
             ))
         except (ValueError, TypeError):
             continue

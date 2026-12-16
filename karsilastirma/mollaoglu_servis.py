@@ -28,11 +28,12 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-CACHE_KEY       = "mollaoglu_tum_urunler"
-CACHE_KEY_STALE = "mollaoglu_tum_urunler_stale"
+CACHE_KEY       = "mollaoglu_tum_urunler_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
 
@@ -113,7 +114,6 @@ def mollaoglu_verileri_getir() -> list[LastikUrun]:
 
             # Mevsim
             season_raw = (urun.findtext("Season", "") or "").strip()
-            mevsim = _SEASON_MAP.get(season_raw, "Yaz")
 
             # DOT
             dot_raw = (urun.findtext("ProductionDate", "") or "").strip()
@@ -130,7 +130,7 @@ def mollaoglu_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = stok,
                 dot       = dot,
-                mevsim    = mevsim,
+                mevsim    = mevsim_bul(_SEASON_MAP.get(season_raw, season_raw), urun_adi),
             ))
         except (ValueError, TypeError):
             continue

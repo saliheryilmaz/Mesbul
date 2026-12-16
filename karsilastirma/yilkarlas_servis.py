@@ -27,12 +27,13 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
 
-CACHE_KEY       = "yilkarlas_tum_urunler_v3"
-CACHE_KEY_STALE = "yilkarlas_tum_urunler_stale_v3"
+CACHE_KEY       = "yilkarlas_tum_urunler_v3_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
 
@@ -44,6 +45,9 @@ _EBAT_RE = re.compile(
     , re.IGNORECASE
 )
 _DOT_RE  = re.compile(r'20\d{2}')
+
+
+_SEASON_MAP = {"0": "Yaz", "1": "Kış", "2": "4 Mevsim"}
 
 
 @dataclass
@@ -68,16 +72,6 @@ class LastikUrun:
         if self.miktar <= 4:
             return f"Son {self.miktar} adet"
         return f"{self.miktar} adet"
-
-
-def _mevsim_cikar(season: str, name: str) -> str:
-    kaynak = season.strip() if season and season.strip() else name
-    k = kaynak.lower()
-    if "kış" in k or "kis" in k or "winter" in k or "wint" in k:
-        return "Kış"
-    if "4 mevsim" in k or "4mevsim" in k or "all season" in k or "m+s" in k or "allseason" in k:
-        return "4 Mevsim"
-    return "Yaz"
 
 
 def _dot_cikar(prod_date: str, name: str) -> str:
@@ -162,7 +156,7 @@ def yilkarlas_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _dot_cikar(dot, name),
-                mevsim    = _mevsim_cikar(season, name),
+                mevsim    = mevsim_bul(_SEASON_MAP.get(season, season), name),
             ))
         except (ValueError, TypeError):
             continue

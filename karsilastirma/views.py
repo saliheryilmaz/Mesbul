@@ -28,7 +28,6 @@ from .otosemih_servis    import otosemih_ara
 from .netlastik_servis   import netlastik_ara
 from .lastsis_servis     import lastsis_ara
 from .dincbay_servis     import dincbay_ara
-from .degeras_servis     import degeras_ara
 from .art4_servis        import art4_ara
 from .simetri_servis     import simetri_ara
 from .yilkarlas_servis   import yilkarlas_ara
@@ -306,20 +305,19 @@ def _normalize_marka(marka: str) -> str:
 B2B_LINKLER = {
     "USPA Lastik":   {"url": "https://www.uspalastik.com",  "logo": "toptancilar/uspa1.png"},
     "Keskin Lastik": {"url": "https://keskinlastik.com",    "logo": "toptancilar/keskin0.png"},
-    "OtoSemih":      {"url": "https://www.otosemih.com.tr", "logo": "toptancilar/otosemih.png"},
-    "NetLastik":     {"url": "https://www.netlastik.com",   "logo": "toptancilar/eksililogo.avif"},
+    "OtoSemih":      {"url": "https://portal.otosemih.com/giris", "logo": "toptancilar/otosemih.png"},
+    "NetLastik":     {"url": "https://netlastik.com/",   "logo": "toptancilar/eksililogo.avif"},
     "Yocar":         {"url": "https://panel.yocar.com.tr",   "logo": "toptancilar/yocar0.png"},
-    "Dinçbay":       {"url": "http://95.13.23.154:9015",    "logo": "toptancilar/dincbaylogo.png"},
-    "Degeras":       {"url": "https://netclick-apis.degeras.com", "logo": "toptancilar/degeras.png"},
-    "Art4":          {"url": "https://xml1.xmlbankasi.com",  "logo": "toptancilar/art4.png"},
-    "Simetri":       {"url": "https://xml.continentaldas.com", "logo": "toptancilar/simetri.png"},
-    "Yılkarlas":     {"url": "https://connect.b2bstore.com",   "logo": "toptancilar/yilkarlas.jpeg"},
+    "Dinçbay":       {"url": "https://bayi.dincbay.com.tr/tr",    "logo": "toptancilar/dincbaylogo.png"},
+    "Art4":          {"url": "https://b2b.lastikjantavm.com/",  "logo": "toptancilar/art4.png"},
+    "Simetri":       {"url": "https://b2b.continentaldas.com/#!/login", "logo": "toptancilar/simetri.png"},
+    "Yılkarlas":     {"url": "https://b2b.medlastik.com/tr",   "logo": "toptancilar/yilkarlas.jpeg"},
     "Oltay":         {"url": "https://www.oltaylastik.com",    "logo": "toptancilar/oltayfoto.jpg"},
     "AS Oto":        {"url": "https://asotolastik.com",        "logo": "toptancilar/asoto.jpg"},
     "Karaoğlu":      {"url": "https://www.b2bkaraoglulastik.com", "logo": "toptancilar/karaoglu-logo.png"},
-    "Çakıroğlu":     {"url": "https://next.paflima.com",         "logo": "toptancilar/cakiroglu.png"},
-    "Ayko":          {"url": "https://next.paflima.com",         "logo": "toptancilar/ayko.png"},
-    "Halil Yılmaz":  {"url": "https://next.paflima.com",         "logo": "toptancilar/halilyilmaz.png"},
+    "Çakıroğlu":     {"url": "https://b2b.cakirogluotomotiv.com/B2B_Stoklar.asp",         "logo": "toptancilar/cakiroglu.png"},
+    "Ayko":          {"url": "https://b2b.ayko.com.tr/Default.asp#orta",         "logo": "toptancilar/ayko.png"},
+    "Halil Yılmaz":  {"url": "https://b2b.halilyilmazotomotiv.com/index.asp?r=1",         "logo": "toptancilar/halilyilmaz.png"},
     "Mollaoğlu":     {"url": "https://bayi.mollaoglu.com.tr",     "logo": "toptancilar/mollaoglu.png"},
 }
 
@@ -331,7 +329,6 @@ TOPTANCI_ARAMALARI = {
     "NetLastik": netlastik_ara,
     "Yocar": lastsis_ara,
     "Dinçbay": dincbay_ara,
-    "Degeras": degeras_ara,
     "Art4": art4_ara,
     "Simetri": simetri_ara,
     "Yılkarlas": yilkarlas_ara,
@@ -370,7 +367,7 @@ def _meslas_stok(ebat, marka, mevsim, min_dot):
 
 def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
     anahtarlar = {
-        isim: f"arama:v1:{sha256(f'{isim}:{ebat}'.encode()).hexdigest()}"
+        isim: f"arama:v2:{sha256(f'{isim}:{ebat}'.encode()).hexdigest()}"
         for isim in TOPTANCI_ARAMALARI
     }
     if "Halil Yılmaz" in anahtarlar:
@@ -541,7 +538,9 @@ class SonuclarView(AbonelikGerekli, View):
         # İskonto bilgilerini dict olarak hazırla: {toptanci_adi: iskonto_metni}
         iskontolar = {
             i.toptanci_adi: i.iskonto_metni
-            for i in ToptanciIskonto.objects.filter(kullanici=request.user)
+            for i in ToptanciIskonto.objects.filter(
+                kullanici=request.user, toptanci_adi__in=[*TOPTANCI_ARAMALARI, "Lastsis"]
+            )
             if i.iskonto_metni
         }
 
@@ -747,7 +746,9 @@ class IskontoYonetimView(View):
 
     def get(self, request):
         iskontolar = list(
-            ToptanciIskonto.objects.filter(kullanici=request.user)
+            ToptanciIskonto.objects.filter(
+                kullanici=request.user, toptanci_adi__in=[*TOPTANCI_ARAMALARI, "Lastsis"]
+            )
             .values('toptanci_adi', 'iskonto_metni')
         )
         for kayit in iskontolar:
@@ -766,6 +767,9 @@ class IskontoYonetimView(View):
 
         if not toptanci_adi:
             return JsonResponse({"hata": "Toptancı adı zorunlu"}, status=400)
+
+        if toptanci_adi not in TOPTANCI_ARAMALARI:
+            return JsonResponse({"hata": "Geçersiz toptancı"}, status=400)
 
         obj, _ = ToptanciIskonto.objects.update_or_create(
             kullanici=request.user,

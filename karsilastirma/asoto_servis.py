@@ -32,12 +32,13 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
 
-CACHE_KEY       = "asoto_tum_urunler_v4"
-CACHE_KEY_STALE = "asoto_tum_urunler_stale_v4"
+CACHE_KEY       = "asoto_tum_urunler_v4_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60
 CACHE_TTL_STALE = 24 * 60 * 60
 
@@ -49,17 +50,6 @@ _EBAT_RE = re.compile(
 )
 _DOT_RE = re.compile(r'20\d{2}')
 
-_MEVSIM_MAP = {
-    "summer":     "Yaz",
-    "yaz":        "Yaz",
-    "winter":     "Kış",
-    "kış":        "Kış",
-    "kis":        "Kış",
-    "allseason":  "4 Mevsim",
-    "all season": "4 Mevsim",
-    "4 mevsim":   "4 Mevsim",
-    "fourseason":  "4 Mevsim",
-}
 
 
 @dataclass
@@ -88,28 +78,6 @@ class LastikUrun:
 
 def _txt(el, tag: str) -> str:
     return (el.findtext(tag, "") or "").strip()
-
-
-def _mevsim_cikar(season: str, name: str, category: str) -> str:
-    # Önce Season alanından çıkar
-    s = season.strip().lower().replace("-", "").replace(" ", "")
-    if s in _MEVSIM_MAP:
-        return _MEVSIM_MAP[s]
-    # Category1 alanından çıkar (KIŞ LASTİK, YAZ LASTİK, 4 MEVSİM LASTİK)
-    cat = category.lower()
-    if "kış" in cat or "kis" in cat:
-        return "Kış"
-    if "4 mevsim" in cat or "dört mevsim" in cat:
-        return "4 Mevsim"
-    if "yaz" in cat:
-        return "Yaz"
-    # Son çare: ürün adından çıkar
-    k = name.lower()
-    if "kış" in k or "kis" in k or "winter" in k:
-        return "Kış"
-    if "4 mevsim" in k or "allseason" in k or "all season" in k or "m+s" in k:
-        return "4 Mevsim"
-    return "Yaz"
 
 
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
@@ -168,7 +136,7 @@ def asoto_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _DOT_RE.search(dot).group() if _DOT_RE.search(dot) else "",
-                mevsim    = _mevsim_cikar(season, name, category),
+                mevsim    = mevsim_bul(season, category, name),
             ))
         except (ValueError, TypeError):
             continue

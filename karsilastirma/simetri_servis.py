@@ -30,6 +30,7 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
@@ -58,8 +59,8 @@ def _xml_indir():
         raise ToptanciAramaHatasi(f"Simetri HTTP {response.status_code}")
 
 
-CACHE_KEY       = "simetri_tum_urunler_v2"
-CACHE_KEY_STALE = "simetri_tum_urunler_stale_v2"
+CACHE_KEY       = "simetri_tum_urunler_v2_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
 
@@ -89,17 +90,6 @@ class LastikUrun:
         if self.miktar <= 4:
             return f"Son {self.miktar} adet"
         return f"{self.miktar} adet"
-
-
-def _mevsim_cikar(season_alan: str, name: str) -> str:
-    """season alanı "-" veya boşsa name'den çıkar."""
-    kaynak = season_alan.strip() if season_alan and season_alan.strip() not in ("-", "") else name
-    k = kaynak.lower()
-    if "kış" in k or "kis" in k or "winter" in k or "w " in k or k.endswith("w"):
-        return "Kış"
-    if "4 mevsim" in k or "4mevsim" in k or "all season" in k or "allseason" in k or "m+s" in k or "ms " in k:
-        return "4 Mevsim"
-    return "Yaz"
 
 
 def _dot_cikar(dot_alan: str, name: str) -> str:
@@ -168,7 +158,7 @@ def simetri_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _dot_cikar(dot, name),
-                mevsim    = _mevsim_cikar(season, name),
+                mevsim    = mevsim_bul(season, name),
             ))
         except (ValueError, TypeError):
             continue

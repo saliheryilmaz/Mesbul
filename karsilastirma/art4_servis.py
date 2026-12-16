@@ -27,11 +27,12 @@ from dataclasses import dataclass
 
 from django.core.cache import cache
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-CACHE_KEY       = "art4_tum_urunler"
-CACHE_KEY_STALE = "art4_tum_urunler_stale"
+CACHE_KEY       = "art4_tum_urunler_m1"
+CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
 
@@ -63,23 +64,6 @@ class LastikUrun:
         if self.miktar <= 4:
             return f"Son {self.miktar} adet"
         return f"{self.miktar} adet"
-
-
-def _mevsim_cikar(mevsim_alan: str, name: str) -> str:
-    """
-    Önce mevsim alanına bak, boşsa Name'den çıkar.
-    Döndürülen değer: "Yaz" | "Kış" | "4 Mevsim"
-    """
-    kaynak = mevsim_alan.strip() if mevsim_alan else ""
-    if not kaynak:
-        kaynak = name
-
-    k = kaynak.lower()
-    if "kış" in k or "kis" in k or "winter" in k or "kış lastiği" in k:
-        return "Kış"
-    if "4 mevsim" in k or "4mevsim" in k or "all season" in k or "all-season" in k or "allseason" in k or "m+s" in k:
-        return "4 Mevsim"
-    return "Yaz"  # default — "Yaz Lastiği" veya belirsiz
 
 
 def _dot_cikar(tarihi_alan: str, name: str) -> str:
@@ -134,7 +118,7 @@ def art4_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _dot_cikar(tarih_alan, name),
-                mevsim    = _mevsim_cikar(mevsim_alan, name),
+                mevsim    = mevsim_bul(mevsim_alan, name),
             ))
         except (ValueError, TypeError):
             continue

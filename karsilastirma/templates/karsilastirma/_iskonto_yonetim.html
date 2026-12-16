@@ -72,9 +72,7 @@
 
 <script>
 const TOPTANCILAR_LIST = [
-  'USPA Lastik','Keskin Lastik','OtoSemih','NetLastik','Yocar',
-  'Dinçbay','Degeras','Art4','Simetri','Yılkarlas','Oltay','AS Oto','Karaoğlu',
-  'Çakıroğlu','Ayko','Mollaoğlu'
+  {% for ad in toptancilar %}"{{ ad|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}
 ];
 const CSRF_I = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
 

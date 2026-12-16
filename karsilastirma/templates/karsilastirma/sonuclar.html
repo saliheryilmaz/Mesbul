@@ -561,11 +561,11 @@ button.m-card-fiyat{
           <td><div class="model-name">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div></td>
 
           <td class="gizle">
-            {% if "kış" in u.mevsim|lower or "kis" in u.mevsim|lower %}
+            {% if u.mevsim == "Kış" %}
               <span class="mevsim-badge mv-kis">❄️ Kış</span>
-            {% elif "4" in u.mevsim %}
+            {% elif u.mevsim == "4 Mevsim" %}
               <span class="mevsim-badge mv-dort">{% include "karsilastirma/4mevsimico.svg" %} 4 Mev.</span>
-            {% else %}
+            {% elif u.mevsim == "Yaz" %}
               <span class="mevsim-badge mv-yaz">☀️ Yaz</span>
             {% endif %}
           </td>
@@ -597,8 +597,8 @@ button.m-card-fiyat{
           <td class="gizle" style="text-align:right">
             {% if not demo_mod %}
             {% for toptanci_adi, bilgi in b2b_linkler.items %}
-              {% if toptanci_adi == u.toptanci %}
-                <a href="{{ bilgi.url }}" target="_blank" class="b2b-btn">B2B</a>
+              {% if toptanci_adi == u.toptanci and bilgi.url %}
+                <a href="{{ bilgi.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ u.toptanci }} B2B" class="b2b-btn">B2B</a>
               {% endif %}
             {% endfor %}
             {% endif %}
@@ -670,11 +670,11 @@ button.m-card-fiyat{
             class="mb" style="background:#FFF7F4;color:#E85D26;border:1px solid #FECACA;font-weight:700;text-decoration:none">🔒 Üyelik Al</a>
         {% endif %}
 
-        {% if "kış" in u.mevsim|lower or "kis" in u.mevsim|lower %}
+        {% if u.mevsim == "Kış" %}
           <span class="mb mb-season">❄️ Kış</span>
-        {% elif "4" in u.mevsim %}
+        {% elif u.mevsim == "4 Mevsim" %}
           <span class="mb mb-season">🌤 4 Mev.</span>
-        {% else %}
+        {% elif u.mevsim == "Yaz" %}
           <span class="mb mb-season">☀️ Yaz</span>
         {% endif %}
 
@@ -684,8 +684,8 @@ button.m-card-fiyat{
 
         {% if not demo_mod %}
         {% for toptanci_adi, bilgi in b2b_linkler.items %}
-          {% if toptanci_adi == u.toptanci %}
-            <a href="{{ bilgi.url }}" target="_blank" class="mb mb-b2b">B2B</a>
+          {% if toptanci_adi == u.toptanci and bilgi.url %}
+            <a href="{{ bilgi.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ u.toptanci }} B2B" class="mb mb-b2b">B2B</a>
           {% endif %}
         {% endfor %}
         {% endif %}
@@ -759,7 +759,7 @@ function applyFilters() {
 
     const toptanciOk = !toptanciAktif || activeToptanci.includes(row.dataset.toptanci);
     const markaOk    = !markaAktif    || activeMarka.includes(row.dataset.marka);
-    const mevsimOk   = !mevsimAktif   || activeMevsim.some(mv => row.dataset.mevsim.toLowerCase().includes(mv.toLowerCase()));
+    const mevsimOk   = !mevsimAktif   || activeMevsim.includes(row.dataset.mevsim);
     const modelOk    = modelQ === '' || row.dataset.model.includes(modelQ);
 
     const ok = toptanciOk && markaOk && mevsimOk && modelOk && dotOk;

@@ -19,6 +19,7 @@ import requests
 from dataclasses import dataclass
 from dotenv import load_dotenv
 
+from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi
 
@@ -37,11 +38,6 @@ _MEVSIM_TO_API = {
     "4 mevsim": "AllSeason",
     "allseason":"AllSeason",
     "all season":"AllSeason",
-}
-_API_TO_MEVSIM = {
-    "Summer":    "Yaz",
-    "Winter":    "Kış",
-    "AllSeason": "4 Mevsim",
 }
 
 
@@ -117,7 +113,7 @@ def netlastik_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUr
                         continue
 
                     mevsim_api = u.get("seasonType", "")
-                    mevsim_tr  = _API_TO_MEVSIM.get(mevsim_api, "Yaz")
+                    mevsim_tr  = mevsim_bul(mevsim_api, u.get("name"))
 
                     dot = str(u.get("dotYear", "") or "")
                     if dot == "0":

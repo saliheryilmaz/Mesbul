@@ -31,7 +31,7 @@ from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
-CACHE_KEY       = "halilyilmaz_tum_urunler_v2_m1"
+CACHE_KEY       = "halilyilmaz_tum_urunler_v2_m2"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback

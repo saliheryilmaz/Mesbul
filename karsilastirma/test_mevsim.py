@@ -39,6 +39,26 @@ class MevsimTestleri(SimpleTestCase):
         ):
             return ara("205/55R16")
 
+    def test_halil_yilmaz_bos_mevsim_ve_filtreler(self):
+        modeller = {
+            "Kış": ["91H DW510E", "91H SNOWAYS 5", "91H BLIZZAK 6"],
+            "4 Mevsim": ["91V MULTIWAYS 2"],
+            "Yaz": ["91V REVOLA", "91V REVOLA", "91V TURANZA 6"],
+        }
+        xml = "<Urunler>" + "".join(
+            f"<Urun><UrunAdi>205/55R16 {model}</UrunAdi><Mevsim/>"
+            "<Miktar>20</Miktar><Fiyat>3500</Fiyat></Urun>"
+            for grup in modeller.values() for model in grup
+        ) + "</Urunler>"
+        self.assertEqual(len(self.sorgula("Halil Yılmaz", xml)), 7)
+        ara = views.TOPTANCI_ARAMALARI["Halil Yılmaz"]
+        for mevsim, grup in modeller.items():
+            self.assertCountEqual(
+                [u.urun_adi for u in ara("205/55R16", "", mevsim)],
+                [f"205/55R16 {model}" for model in grup],
+            )
+        self.assertEqual(mevsim_bul("TURANZA ALL SEASON 6"), "4 Mevsim")
+
     def test_sayisal_kodlar(self):
         xml = "<ProductList>" + "".join(
             f"<ProductShared><Season>{kod}</Season><Price>3200</Price>"

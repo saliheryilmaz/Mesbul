@@ -5,13 +5,13 @@ from html import unescape
 _HARFLER = str.maketrans("İıŞşÖöÜüÇçĞğ", "iissoouuccgg")
 _DORT = re.compile(
     r"\b(?:(?:4|dort|her)\s*mevsim|(?:4|four|all)\s*seasons?|"
-    r"all\s*weather|cross\s*climate|multi\s*season)"
+    r"all\s*weather|cross\s*climate|multi\s*season|multi\s*ways(?:\s*2)?\b)"
 )
 _KIS = re.compile(
     r"\b(?:kis(?:lik)?\b|winter|snow|ultra\s*grip|blizzak|polarmaxx|"
-    r"alpin\d*\b|ice\s*contact|wintrac)"
+    r"alpin\d*\b|ice\s*contact|wintrac|dw\s*510\s*e\b)"
 )
-_YAZ = re.compile(r"\b(?:yaz(?:lik)?|summer)\b")
+_YAZ = re.compile(r"\b(?:yaz(?:lik)?|summer|revola|turanza\s*6)\b")
 
 
 def mevsim_bul(*kaynaklar: str | None) -> str:

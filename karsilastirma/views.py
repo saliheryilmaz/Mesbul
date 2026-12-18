@@ -12,6 +12,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
 from django.http import JsonResponse
 from django.core.cache import caches
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
@@ -40,7 +41,7 @@ from .halilyilmaz_servis import halilyilmaz_ara
 from .mollaoglu_servis   import mollaoglu_ara
 from .katalog_onbellek import toptanci_sorgula
 from .sozluk import LastikKodlari
-from .models import LastikTerimi, AramaGecmisi, Abonelik, Odeme, Notlar, ToptanciIskonto
+from .models import LastikTerimi, AramaGecmisi, Abonelik, Odeme, Notlar, ToptanciIskonto, ToptanciTemsilci
 
 
 logger = logging.getLogger(__name__)
@@ -566,6 +567,7 @@ class SonuclarView(AbonelikGerekli, View):
             "b2b_linkler":        B2B_LINKLER,
             "hatali_toptancilar": hatali_toptancilar,
             "iskontolar":         iskontolar,
+            "temsilciler":        ortak_temsilciler(),
             "sozluk": {t.pk: [t.kod, t.get_kategori_display(), t.kisa_aciklama, t.detayli_aciklama]
                        for t in terimler},
             "demo_mod":           (
@@ -675,17 +677,13 @@ class KullaniciEkleView(View):
                 hata = "Geçersiz tarih formatı."
 
         if hata:
-            kullanicilar = User.objects.filter(is_staff=False).prefetch_related('abonelik').order_by('username')
-            from django.utils import timezone
             return render(request, "karsilastirma/abonelik_yonetim.html", {
-                "kullanicilar": kullanicilar,
-                "bugun":        timezone.localdate(),
-                "form_hata":    hata,
-                "form_data":    request.POST,
+                **_abonelik_paneli(), "form_hata": hata, "form_data": request.POST,
             })
 
         yeni = User.objects.create_user(username=username, email=email, password=sifre)
         Abonelik.objects.create(kullanici=yeni, plan=plan, bitis=bitis_tarihi, aktif=True)
+        messages.success(request, "Kullanıcı oluşturuldu.")
         return redirect('abonelik_yonetim')
 
 
@@ -704,9 +702,12 @@ class OdemeEkleView(View):
         kullanici = get_object_or_404(User, pk=kullanici_id, is_staff=False)
 
         try:
-            tutar_dec   = float(tutar.replace(",", "."))
+            tutar_dec = Decimal(tutar.replace(",", "."))
+            if not tutar_dec.is_finite() or abs(tutar_dec) >= 100_000_000:
+                raise ValueError
             tarih_obj   = date.fromisoformat(tarih)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, InvalidOperation):
+            messages.error(request, 'Ödeme kaydedilemedi. Tutarı ve tarihi kontrol edin.')
             return redirect('abonelik_yonetim')
 
         Odeme.objects.create(
@@ -716,6 +717,7 @@ class OdemeEkleView(View):
             yontem    = yontem,
             aciklama  = aciklama,
         )
+        messages.success(request, "Ödeme kaydedildi.")
         return redirect('abonelik_yonetim')
 
 
@@ -729,6 +731,7 @@ class OdemeGecmisiView(AbonelikGerekli, View):
         return render(request, self.template_name, {
             "odemeler": odemeler,
             "toplam":   toplam,
+            "yontemler": list(dict.fromkeys((o.yontem, o.get_yontem_display()) for o in odemeler)),
         })
 
 
@@ -775,6 +778,41 @@ class IskontoYonetimView(View):
             defaults={"iskonto_metni": iskonto_metni},
         )
         return JsonResponse({"ok": True, "toptanci_adi": obj.toptanci_adi})
+
+
+def ortak_temsilciler():
+    return {
+        t.toptanci_adi: {"ad_soyad": t.ad_soyad, "telefon": t.telefon, "not_bilgisi": t.not_bilgisi}
+        for t in ToptanciTemsilci.objects.filter(ortak=True)
+        if t.ad_soyad or t.telefon or t.not_bilgisi
+    }
+
+
+@method_decorator(login_required(login_url='/'), name='dispatch')
+class TemsilciYonetimView(View):
+    def get(self, request):
+        return JsonResponse({"temsilciler": [
+            {"toptanci_adi": ad, **bilgi} for ad, bilgi in ortak_temsilciler().items()
+        ]})
+
+    def post(self, request):
+        if not request.user.is_staff:
+            return JsonResponse({"hata": "Yönetici yetkisi gerekli."}, status=403)
+        try:
+            body = json.loads(request.body)
+        except ValueError:
+            return JsonResponse({"hata": "Geçersiz istek"}, status=400)
+
+        alanlar = ("toptanci_adi", "ad_soyad", "telefon", "not_bilgisi")
+        if not isinstance(body, dict) or any(not isinstance(body.get(k, ""), str) for k in alanlar):
+            return JsonResponse({"hata": "Geçersiz alan"}, status=400)
+        bilgi = {k: body.get(k, "").strip() for k in alanlar}
+        ad = bilgi.pop("toptanci_adi")
+        if ad not in TOPTANCI_ARAMALARI or len(bilgi["ad_soyad"]) > 120 or len(bilgi["telefon"]) > 30:
+            return JsonResponse({"hata": "Toptancı ve iletişim bilgilerini kontrol edin."}, status=400)
+
+        ToptanciTemsilci.objects.update_or_create(ortak=True, toptanci_adi=ad, defaults=bilgi)
+        return JsonResponse({"ok": True, "toptanci_adi": ad, **bilgi})
 
 
 class UyelikTalepView(View):
@@ -835,30 +873,28 @@ class UyelikTalepView(View):
         return JsonResponse({"ok": True})
 
 
+def _abonelik_paneli():
+    from datetime import timedelta
+
+    bugun = timezone.localdate()
+    hafta_sonu = bugun + timedelta(days=7)
+    kullanicilar = User.objects.filter(is_staff=False).select_related("abonelik").order_by("username")
+    aktif = [u.abonelik for u in kullanicilar if hasattr(u, "abonelik") and u.abonelik.erisim_var_mi]
+    return {
+        "kullanicilar": kullanicilar,
+        "bugun": bugun,
+        "hafta_sonu": hafta_sonu,
+        "aktif_sayisi": len(aktif),
+        "bu_hafta_biten": sum(a.bitis <= hafta_sonu for a in aktif),
+        "planlar": Abonelik.PLAN_CHOICES,
+        "yontemler": Odeme.YONTEM_CHOICES,
+    }
+
+
 @method_decorator(staff_member_required(login_url='giris'), name='dispatch')
 class AbonelikYonetimView(View):
-    """Sadece staff kullanıcılar erişebilir. Tüm kullanıcıları ve abonelik durumlarını listeler."""
-    template_name = "karsilastirma/abonelik_yonetim.html"
-
     def get(self, request):
-        from django.utils import timezone
-        from datetime import timedelta
-        from .models import Abonelik
-
-        bugun = timezone.localdate()
-        hafta_sonu = bugun + timedelta(days=7)
-
-        kullanicilar = User.objects.filter(is_staff=False).prefetch_related('abonelik').order_by('username')
-
-        aktif_sayisi = sum(1 for u in kullanicilar if hasattr(u, 'abonelik') and u.abonelik.erisim_var_mi)
-        bu_hafta_biten = Abonelik.objects.filter(bitis__gte=bugun, bitis__lte=hafta_sonu, aktif=True).count()
-
-        return render(request, self.template_name, {
-            "kullanicilar":    kullanicilar,
-            "bugun":           bugun,
-            "aktif_sayisi":    aktif_sayisi,
-            "bu_hafta_biten":  bu_hafta_biten,
-        })
+        return render(request, "karsilastirma/abonelik_yonetim.html", _abonelik_paneli())
 
 
 @method_decorator(staff_member_required(login_url='giris'), name='dispatch')
@@ -891,6 +927,7 @@ class AbonelikKaydetView(View):
                 "aktif":  aktif,
             }
         )
+        messages.success(request, "Abonelik güncellendi.")
         return redirect('abonelik_yonetim')
 
 

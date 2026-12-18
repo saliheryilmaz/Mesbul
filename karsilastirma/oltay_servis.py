@@ -23,7 +23,7 @@ NOT: Adet = 0 veya Aktiflik_Durumu = 0 olanlar atlanır.
 import re
 import requests
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.core.cache import cache
 
@@ -92,7 +92,7 @@ def oltay_verileri_getir() -> list[LastikUrun]:
 
     # Rate limit kontrolü
     hata_el = root.find(".//HataMi")
-    if hata_el is not None and hata_el.text == "True":
+    if hata_el is not None and (hata_el.text or "").strip().lower() in {"true", "1"}:
         raise ToptanciAramaHatasi("Beklenmeyen katalog yanıtı")
 
     urunler = []
@@ -130,7 +130,7 @@ def oltay_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _DOT_RE.search(dot).group() if _DOT_RE.search(dot) else "",
-                mevsim    = mevsim_bul(stok.findtext("Mevsim"), name),
+                mevsim    = mevsim_bul(stok.findtext("Mevsim"), stok.findtext("Season")),
             ))
         except (ValueError, TypeError):
             continue
@@ -156,6 +156,8 @@ def oltay_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]:
             continue
         if marka_temiz and marka_temiz not in u.marka.upper() and marka_temiz not in u.urun_adi.upper():
             continue
+        # Sorgu sınırı sırasında önceki katalogdaki ürünleri de sınıflandır.
+        u = replace(u, mevsim=mevsim_bul(u.mevsim, model=u.urun_adi))
         if mevsim_temiz and mevsim_temiz.lower() not in u.mevsim.lower():
             continue
 

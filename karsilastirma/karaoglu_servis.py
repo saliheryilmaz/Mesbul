@@ -37,7 +37,7 @@ from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
 
 
-CACHE_KEY       = "karaoglu_tum_urunler_v3_m1"
+CACHE_KEY       = "karaoglu_tum_urunler_v3_m2"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60
 CACHE_TTL_STALE = 24 * 60 * 60
@@ -152,7 +152,7 @@ def karaoglu_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _DOT_RE.search(dot).group() if _DOT_RE.search(dot) else "",
-                mevsim    = mevsim_bul(desc),
+                mevsim    = mevsim_bul(_txt(p, "Season"), _txt(p, "Mevsim"), model=desc),
             ))
         except (ValueError, TypeError):
             continue

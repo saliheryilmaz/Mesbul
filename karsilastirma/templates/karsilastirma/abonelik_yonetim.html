@@ -1,315 +1,237 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-{% include "karsilastirma/_app_icons.html" %}
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Abonelik Yönetimi — MesBul</title>
-{% load static %}
-<link rel="icon" type="image/png" href="{% static 'karsilastirma/favicon1.png' %}">
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap');
-:root {
-  --slate-50:#F8FAFC; --slate-100:#F1F5F9; --slate-200:#E2E8F0;
-  --slate-400:#94A3B8; --slate-600:#475569; --slate-700:#334155; --slate-900:#0F172A;
-  --white:#FFFFFF; --orange:#E85D26; --orange-dark:#C94D1A;
-  --green:#059669; --red:#DC2626; --yellow:#D97706;
+{% extends "karsilastirma/_hesap.html" %}
+{% block title %}Abonelik Yönetimi{% endblock %}
+{% block css %}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.stats button{text-align:left;border:1px solid var(--line);border-radius:16px;padding:18px 22px;color:var(--muted);font-size:13px}
+.stats strong{display:block;color:var(--ink);font-size:29px;letter-spacing:-.04em;margin-top:6px}
+.stats [aria-pressed=true]{border-color:#e85d26;box-shadow:inset 0 0 0 1px #e85d26;background:#fff9f5}
+.stats .active strong{color:#087354}
+.stats .due strong{color:#ad510c}
+.bar input{flex:1;max-width:360px}
+.profile{overflow-wrap:anywhere;max-width:310px}
+.profile small{display:block;color:var(--muted);font-size:12px}
+.avatar{flex:none;display:grid;place-items:center;border-radius:12px;width:40px;height:40px;background:#edf1fa;color:#42567c;font-weight:700}
+.pill:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.ok{color:#087354;background:#e6f7f1}
+.closed{color:#aa3737;background:#fff0f0}
+.soon{color:#9e4b0c;font-weight:650}
+.edit{min-height:38px;font-size:13px}
+.last-login{font-size:13px;color:var(--muted)}
+.last-login time{color:var(--ink)}
+.last-login span{display:none}
+.notice{padding:14px;border-radius:12px;margin-bottom:16px}
+dialog{border:0;border-radius:20px;width:min(460px,94vw);max-height:92dvh;color:inherit;padding:24px;margin:auto}
+dialog::backdrop{background:#10192b80;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+dialog .bar{padding:0 0 18px}
+dialog .bar button{border:0;font-size:20px;padding:4px 12px;background:#f4f6fa}
+dialog form{display:grid;gap:14px}
+dialog label{display:grid;gap:5px;font-weight:600;font-size:13px}
+dialog input,dialog select{width:100%;font-size:16px;font-weight:400}
+dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
+.check input{width:20px;accent-color:var(--accent)}
+#account{overflow-wrap:anywhere;font-weight:650}
+@media(max-width:880px){
+  td,th{padding-inline:12px}
 }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:#F4F6F9;color:#0F172A;font-family:'Inter',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
-
-/* HEADER */
-.header{background:rgba(20,20,24,.97);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.06),0 4px 24px rgba(0,0,0,.35);height:72px;display:flex;align-items:center;padding:0 2rem;position:sticky;top:0;z-index:100}
-.header-inner{max-width:1100px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between}
-.logo-link{display:flex;align-items:center;gap:.875rem;text-decoration:none}
-.logo-img{width:38px;height:38px;border-radius:9px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
-.logo-name{color:#F1F5F9;font-size:1.0625rem;font-weight:700;letter-spacing:-0.02em}
-.back-btn{display:inline-flex;align-items:center;gap:.4rem;color:#94A3B8;font-size:.8125rem;font-weight:500;text-decoration:none;padding:.375rem .75rem;border:1px solid rgba(255,255,255,.08);border-radius:7px;transition:all .2s}
-.back-btn:hover{color:#F1F5F9;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
-
-/* PAGE */
-.page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
-.page-title{font-size:1.375rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.375rem;color:#0F172A}
-.page-sub{font-size:.9375rem;color:#64748B;margin-bottom:2rem}
-
-/* STAT CARDS */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
-.stat-card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:1.25rem 1.5rem;box-shadow:0 2px 8px rgba(15,23,42,.05);transition:box-shadow .2s,border-color .2s}
-.stat-card:hover{box-shadow:0 4px 16px rgba(15,23,42,.09);border-color:#FDDCC9}
-.stat-label{font-size:.6875rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.375rem}
-.stat-val{font-size:1.75rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:#0F172A}
-.stat-val.green{color:#059669} .stat-val.red{color:#DC2626} .stat-val.gray{color:#CBD5E1}
-
-/* TABLE */
-.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(15,23,42,.06)}
-table{width:100%;border-collapse:collapse}
-thead th{font-size:.6875rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.08em;padding:.875rem 1.25rem;text-align:left;border-bottom:1.5px solid #F1F5F9;background:#FAFBFC;white-space:nowrap}
-tbody tr{border-bottom:1px solid #F1F5F9;transition:background .12s}
-tbody tr:last-child{border-bottom:none}
-tbody tr:hover{background:#FFF8F5}
-td{padding:.875rem 1.25rem;font-size:.875rem;vertical-align:middle;color:#334155}
-
-/* STATUS BADGE */
-.badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;font-weight:600;padding:.2rem .625rem;border-radius:100px}
-.badge-green{background:#DCFCE7;color:#166534;border:1px solid #BBF7D0}
-.badge-red{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}
-.badge-gray{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
-.badge-yellow{background:#FEF9C3;color:#854D0E;border:1px solid #FEF08A}
-
-/* INLINE FORM */
-.form-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.form-select,.form-input{background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:8px;padding:.375rem .75rem;font-size:.8125rem;font-family:'Inter',sans-serif;color:#0F172A;outline:none;transition:border-color .2s,box-shadow .2s}
-.form-select:focus,.form-input:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
-.form-select option{background:#fff;color:#0F172A}
-.form-input{width:130px}
-.form-check{display:flex;align-items:center;gap:.3rem;font-size:.8125rem;color:#334155}
-.form-check input{accent-color:#E85D26;width:15px;height:15px}
-.btn-save{background:#E85D26;border:none;border-radius:8px;padding:.4rem .875rem;color:#fff;font-size:.8125rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:opacity .2s;white-space:nowrap;box-shadow:0 2px 8px rgba(232,93,38,.25)}
-.btn-save:hover{opacity:.9}
-
-/* YENİ KULLANICI FORMU */
-.add-user-card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 2px 12px rgba(15,23,42,.06)}
-.add-user-title{font-size:.9375rem;font-weight:700;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;color:#0F172A}
-.add-user-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin-bottom:.75rem}
-.field-group{display:flex;flex-direction:column;gap:.375rem}
-.field-label{font-size:.625rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.1em}
-.field-ctrl{background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:8px;padding:.6875rem .75rem;font-size:.9375rem;font-family:'Inter',sans-serif;color:#0F172A;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
-.field-ctrl:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
-.field-ctrl::placeholder{color:#CBD5E1}
-.add-user-footer{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
-.btn-add{background:linear-gradient(135deg,#E85D26 0%,#F97316 100%);border:none;border-radius:8px;padding:.6875rem 1.25rem;color:#fff;font-size:.875rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:opacity .2s;box-shadow:0 4px 16px rgba(232,93,38,.3)}
-.btn-add:hover{opacity:.9}
-.form-error{background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:.625rem .875rem;font-size:.875rem;color:#DC2626;margin-bottom:.75rem}
-
-.user-col{display:flex;align-items:center;gap:.625rem}
-.avatar{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#E85D26,#C94D1A);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0;text-transform:uppercase}
-
-@media(max-width:768px){
-  .add-user-grid{grid-template-columns:1fr 1fr}
+@media(max-width:760px){
+  .actions{width:100%;gap:8px}
+  .actions button{flex:1;padding-inline:5px;font-size:13px}
+  .stats{gap:6px;margin-bottom:14px}
+  .stats button{display:flex;flex-direction:column;justify-content:space-between;padding:12px 9px;border-radius:12px;font-size:12px}
+  .stats strong{font-size:23px}
+  .bar input{max-width:none;flex-basis:100%}
+  .surface .bar select{width:100%}
+  .profile{gap:8px}
+  .avatar{width:32px;height:32px;font-size:12px}
+  td{padding:0}
+  td:nth-child(2){justify-self:end}
+  td:nth-child(3),td:nth-child(4){font-size:13px}
+  td:nth-child(4){text-align:right}
+  td:nth-child(4):before{content:'Bitiş ';color:var(--muted)}
+  .last-login{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px}
+  .last-login span{display:inline}
+  td:last-child{grid-column:1/-1}
+  .edit{width:100%;min-height:44px}
 }
-
-@media(max-width:768px){
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .form-row{gap:.375rem}
-  .form-input{width:110px}
-  thead th:nth-child(3),.td-plan{display:none}
-}
-</style>
-</head>
-<body>
-
-<header class="header">
-  <div class="header-inner">
-    <a class="logo-link" href="{% url 'arama' %}">
-      <img src="{% static 'karsilastirma/favicon1.png' %}" alt="MesBul" class="logo-img">
-      <span class="logo-name">MesBul</span>
-    </a>
-    <a href="{% url 'arama' %}" class="back-btn">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-      Geri
-    </a>
+{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Abonelik Yönetimi</h1>
+  <div class="actions">
+    <button onclick="document.getElementById('payment').showModal()">Ödeme ekle</button>
+    <button class="primary" onclick="document.getElementById('create').showModal()">+ Yeni kullanıcı</button>
   </div>
-</header>
-
-<div class="page">
-  <h1 class="page-title">Abonelik Yönetimi</h1>
-  <p class="page-sub">Kullanıcı aboneliklerini buradan ekleyip düzenleyebilirsin.</p>
-
-  <!-- YENİ KULLANICI EKLE -->
-  <div class="add-user-card">
-    <div class="add-user-title">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-      Yeni Kullanıcı Ekle
-    </div>
-
-    {% if form_hata %}
-    <div class="form-error">⚠️ {{ form_hata }}</div>
-    {% endif %}
-
-    <form method="POST" action="{% url 'kullanici_ekle' %}">
-      {% csrf_token %}
-      <div class="add-user-grid">
-        <div class="field-group">
-          <label class="field-label">Kullanıcı Adı *</label>
-          <input type="text" name="username" class="field-ctrl" placeholder=""
-            value="{% if form_data %}{{ form_data.username }}{% endif %}" required autocomplete="off">
-        </div>
-        <div class="field-group">
-          <label class="field-label">E-posta</label>
-          <input type="email" name="email" class="field-ctrl" 
-            value="{% if form_data %}{{ form_data.email }}{% endif %}">
-        </div>
-        <div class="field-group">
-          <label class="field-label">Şifre *</label>
-          <input type="password" name="sifre" class="field-ctrl" placeholder="••••••••" required autocomplete="new-password">
-        </div>
-        <div class="field-group">
-          <label class="field-label">Plan</label>
-          <select name="plan" class="field-ctrl">
-            <option value="demo"    {% if form_data.plan == 'demo'    %}selected{% endif %}>Demo</option>
-            <option value="deneme"  {% if form_data.plan == 'deneme'  %}selected{% endif %}>Deneme (1 hafta)</option>
-            <option value="aylik"   {% if form_data.plan == 'aylik'   %}selected{% endif %}>Aylık</option>
-            <option value="yillik"  {% if form_data.plan == 'yillik'  %}selected{% endif %}>Yıllık</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label class="field-label">Abonelik Bitiş *</label>
-          <input type="date" name="bitis" class="field-ctrl"
-            value="{% if form_data %}{{ form_data.bitis }}{% endif %}" required>
-        </div>
-      </div>
-      <div class="add-user-footer">
-        <button type="submit" class="btn-add">+ Kullanıcı Oluştur</button>
-        <span style="font-size:.8125rem;color:var(--slate-400)">Oluşturulan kullanıcı direkt sisteme giriş yapabilir.</span>
-      </div>
-    </form>
-  </div>
-
-  {% with toplam=kullanicilar|length %}
-  <div class="stats">
-    <div class="stat-card">
-      <div class="stat-label">Toplam Kullanıcı</div>
-      <div class="stat-val gray">{{ toplam }}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Aktif Abonelik</div>
-      <div class="stat-val green">{{ aktif_sayisi }}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Bu Hafta Bitenler</div>
-      <div class="stat-val yellow">{{ bu_hafta_biten }}</div>
-    </div>
-  </div>
-  {% endwith %}
-
-  <div class="card">
-    <table>
-      <thead>
-        <tr>
-          <th>Kullanıcı</th>
-          <th>Durum</th>
-          <th class="td-plan">Plan</th>
-          <th>Bitiş</th>
-          <th>Abonelik Güncelle</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for u in kullanicilar %}
-        <tr>
-          <td>
-            <div class="user-col">
-              <div class="avatar">{{ u.username|slice:":2" }}</div>
-              <div>
-                <div style="font-weight:600;font-size:.875rem">{{ u.username }}</div>
-                {% if u.email %}<div style="font-size:.75rem;color:var(--slate-400)">{{ u.email }}</div>{% endif %}
-              </div>
-            </div>
-          </td>
-          <td>
-            {% if u.abonelik %}
-              {% if u.abonelik.erisim_var_mi %}
-                <span class="badge badge-green">✓ Aktif</span>
-              {% else %}
-                <span class="badge badge-red">✗ Süresi Doldu</span>
-              {% endif %}
-            {% else %}
-              <span class="badge badge-gray">— Yok</span>
-            {% endif %}
-          </td>
-          <td class="td-plan">
-            {% if u.abonelik %}
-              <span style="font-size:.8125rem;color:var(--slate-600)">{{ u.abonelik.get_plan_display }}</span>
-            {% else %}
-              <span style="color:var(--slate-400)">—</span>
-            {% endif %}
-          </td>
-          <td>
-            {% if u.abonelik %}
-              <span style="font-family:'JetBrains Mono',monospace;font-size:.8125rem">{{ u.abonelik.bitis }}</span>
-            {% else %}
-              <span style="color:var(--slate-400)">—</span>
-            {% endif %}
-          </td>
-          <td>
-            <form method="POST" action="{% url 'abonelik_kaydet' u.id %}">
-              {% csrf_token %}
-              <div class="form-row">
-                <select name="plan" class="form-select">
-                  <option value="demo"    {% if u.abonelik.plan == 'demo'    %}selected{% endif %}>Demo</option>
-                  <option value="deneme"  {% if u.abonelik.plan == 'deneme'  %}selected{% endif %}>Deneme</option>
-                  <option value="aylik"   {% if u.abonelik.plan == 'aylik'   %}selected{% endif %}>Aylık</option>
-                  <option value="yillik"  {% if u.abonelik.plan == 'yillik'  %}selected{% endif %}>Yıllık</option>
-                </select>
-                <input type="date" name="bitis" class="form-input"
-                  value="{% if u.abonelik %}{{ u.abonelik.bitis|date:'Y-m-d' }}{% endif %}"
-                  required>
-                <label class="form-check">
-                  <input type="checkbox" name="aktif" {% if not u.abonelik or u.abonelik.aktif %}checked{% endif %}>
-                  Aktif
-                </label>
-                <button type="submit" class="btn-save">Kaydet</button>
-              </div>
-            </form>
-          </td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="5" style="text-align:center;padding:3rem;color:var(--slate-400)">
-            Henüz kullanıcı yok. Admin panelinden kullanıcı ekleyebilirsin.
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  <!-- ÖDEME EKLE -->
-  <div class="add-user-card" style="margin-top:1.5rem">
-    <div class="add-user-title">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      Ödeme Kaydı Ekle
-    </div>
-    <form method="POST" action="{% url 'odeme_ekle' %}">
-      {% csrf_token %}
-      <div class="add-user-grid">
-        <div class="field-group">
-          <label class="field-label">Kullanıcı *</label>
-          <select name="kullanici_id" class="field-ctrl" required>
-            <option value="">— Seç —</option>
-            {% for u in kullanicilar %}
-              <option value="{{ u.id }}">{{ u.username }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="field-group">
-          <label class="field-label">Tutar (₺) *</label>
-          <input type="text" name="tutar" class="field-ctrl" placeholder="1500.00" required>
-        </div>
-        <div class="field-group">
-          <label class="field-label">Tarih *</label>
-          <input type="date" name="tarih" class="field-ctrl" required>
-        </div>
-        <div class="field-group">
-          <label class="field-label">Yöntem</label>
-          <select name="yontem" class="field-ctrl">
-            <option value="havale">Havale / EFT</option>
-            <option value="nakit">Nakit</option>
-            <option value="kredi_karti">Kredi Kartı</option>
-            <option value="diger">Diğer</option>
-          </select>
-        </div>
-        <div class="field-group" style="grid-column:span 2">
-          <label class="field-label">Açıklama</label>
-          <input type="text" name="aciklama" class="field-ctrl" placeholder="Dekont no, dönem vb.">
-        </div>
-      </div>
-      <div class="add-user-footer">
-        <button type="submit" class="btn-add">+ Ödeme Ekle</button>
-      </div>
-    </form>
-  </div>
-
 </div>
-
-</body>
-</html>
+{% for message in messages %}<p class="notice {% if message.tags == 'error' %}closed{% else %}ok{% endif %}" role="status">{{ message }}</p>{% endfor %}
+<div class="stats" aria-label="Abonelik filtreleri">
+  <button data-filter="" aria-pressed="true">Tüm kullanıcılar<strong>{{ kullanicilar|length }}</strong></button>
+  <button data-filter="active" class="active" aria-pressed="false">Aktif abonelikler<strong>{{ aktif_sayisi }}</strong></button>
+  <button data-filter="due" class="due" aria-pressed="false">7 gün içinde bitenler<strong>{{ bu_hafta_biten }}</strong></button>
+</div>
+<section class="surface">
+  <div class="bar">
+    <input id="search" type="search" aria-label="Kullanıcı ara" placeholder="Kullanıcı adı veya e-posta ara…">
+    {% if request.user.is_superuser %}
+    <select id="login-order" aria-label="Kullanıcıları sırala">
+      <option value="">Kullanıcı adı (A–Z)</option>
+      <option value="new">Son giriş (en yeni)</option>
+      <option value="old">Son giriş (en eski)</option>
+    </select>
+    {% endif %}
+    <select id="plan-filter" aria-label="Plana göre filtrele">
+      <option value="">Tüm planlar</option>
+      {% for kod, ad in planlar %}<option value="{{ kod }}">{{ ad }}</option>{% endfor %}
+      <option value="none">Aboneliği yok</option>
+    </select>
+  </div>
+  <table>
+    <thead><tr>
+      <th>Kullanıcı</th><th>Durum</th><th>Plan</th><th>Bitiş tarihi</th>
+      {% if request.user.is_superuser %}<th>Son giriş</th>{% endif %}
+      <th>Abonelik</th>
+    </tr></thead>
+    <tbody>
+    {% for u in kullanicilar %}
+      {% with a=u.abonelik %}
+      <tr data-plan="{{ a.plan|default:'none' }}" data-active="{{ a.erisim_var_mi|yesno:'1,0,0' }}"
+          data-due="{% if a.erisim_var_mi and a.bitis <= hafta_sonu %}1{% else %}0{% endif %}">
+        <td><div class="profile">
+          <span class="avatar" aria-hidden="true">{{ u.username|slice:":2"|upper }}</span>
+          <div class="identity"><strong>{{ u.username }}</strong><small>{{ u.email }}</small></div>
+        </div></td>
+        <td>
+          {% if not a %}<span class="pill">Abonelik yok</span>
+          {% elif not a.aktif %}<span class="pill">Pasif</span>
+          {% elif a.erisim_var_mi %}<span class="pill ok">Aktif</span>
+          {% else %}<span class="pill closed">Süresi doldu</span>{% endif %}
+        </td>
+        <td>{{ a.get_plan_display|default:"—" }}</td>
+        <td {% if a.erisim_var_mi and a.bitis <= hafta_sonu %}class="soon"{% endif %}>{{ a.bitis|date:"d M Y"|default:"—" }}</td>
+        {% if request.user.is_superuser %}
+        <td class="last-login">
+          <span>Son giriş</span>
+          {% if u.last_login %}
+          <time datetime="{{ u.last_login|date:'c' }}">{{ u.last_login|date:"d.m.Y H:i" }}</time>
+          {% else %}Hiç giriş yapmadı{% endif %}
+        </td>
+        {% endif %}
+        <td><button class="edit" data-url="{% url 'abonelik_kaydet' u.id %}"
+                    data-end="{{ a.bitis|date:'Y-m-d' }}" data-enabled="{% if not a or a.aktif %}1{% endif %}"
+                    aria-label="{{ u.username }} aboneliğini düzenle">Düzenle</button></td>
+      </tr>
+      {% endwith %}
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="empty" id="empty" hidden>{% if kullanicilar %}Eşleşen kullanıcı bulunamadı.{% else %}Henüz kullanıcı yok.{% endif %}</p>
+</section>
+<dialog id="create" aria-labelledby="create-title">
+  <div class="bar"><h2 id="create-title">Yeni kullanıcı</h2><button aria-label="Kapat" type="button">×</button></div>
+  {% if form_hata %}<p role="alert" class="notice closed">{{ form_hata }}</p>{% endif %}
+  <form method="post" action="{% url 'kullanici_ekle' %}">
+    {% csrf_token %}
+    <label>Kullanıcı adı<input name="username" value="{{ form_data.username }}" autocomplete="off" maxlength="150" required></label>
+    <label>E-posta (isteğe bağlı)<input type="email" name="email" value="{{ form_data.email }}" maxlength="254"></label>
+    <label>Şifre<input type="password" name="sifre" required autocomplete="new-password"></label>
+    <label>Plan<select name="plan">
+      {% for kod, ad in planlar %}<option value="{{ kod }}" {% if kod == form_data.plan or not form_data.plan and kod == 'demo' %}selected{% endif %}>{{ ad }}{% if kod == 'deneme' %} (1 hafta){% endif %}</option>{% endfor %}
+    </select></label>
+    <label>Abonelik bitiş tarihi<input type="date" name="bitis" value="{{ form_data.bitis }}" required></label>
+    <button class="primary">Kullanıcı oluştur</button>
+  </form>
+</dialog>
+<dialog id="payment" aria-labelledby="pay-title">
+  <div class="bar"><h2 id="pay-title">Ödeme ekle</h2><button aria-label="Kapat" type="button">×</button></div>
+  <form method="post" action="{% url 'odeme_ekle' %}">
+    {% csrf_token %}
+    <label>Kullanıcı<select name="kullanici_id" required>
+      <option value="">Kullanıcı seçin</option>
+      {% for u in kullanicilar %}<option value="{{ u.pk }}">{{ u.username }}</option>{% endfor %}
+    </select></label>
+    <label>Tutar (₺)<input name="tutar" inputmode="decimal" pattern="[0-9]{1,8}([.,][0-9]{1,2})?" placeholder="1500,00" required></label>
+    <label>Ödeme tarihi<input type="date" name="tarih" value="{{ bugun|date:'Y-m-d' }}" required></label>
+    <label>Yöntem<select name="yontem">
+      {% for kod, ad in yontemler %}<option value="{{ kod }}" {% if kod == 'havale' %}selected{% endif %}>{{ ad }}</option>{% endfor %}
+    </select></label>
+    <label>Açıklama (isteğe bağlı)<input name="aciklama" placeholder="Dekont numarası veya dönem"></label>
+    <button class="primary">Ödemeyi kaydet</button>
+  </form>
+</dialog>
+<dialog id="edit" aria-labelledby="edit-title">
+  <div class="bar"><h2 id="edit-title">Aboneliği düzenle</h2><button aria-label="Kapat" type="button">×</button></div>
+  <form method="post">
+    {% csrf_token %}
+    <p id="account"></p>
+    <label>Plan<select name="plan">
+      {% for kod, ad in planlar %}<option value="{{ kod }}">{{ ad }}</option>{% endfor %}
+    </select></label>
+    <label>Bitiş tarihi<input type="date" name="bitis" required></label>
+    <label class="check"><input type="checkbox" name="aktif">Abonelik aktif</label>
+    <button class="primary">Değişiklikleri kaydet</button>
+  </form>
+</dialog>
+<script>
+const search = document.getElementById('search');
+const plan = document.getElementById('plan-filter');
+const filters = document.querySelectorAll('[data-filter]');
+const records = document.querySelectorAll('tbody tr');
+{% if request.user.is_superuser %}
+const loginOrder = document.getElementById('login-order');
+const logins = Array.from(records, row => {
+  const time = row.querySelector('.last-login time');
+  return {row, timestamp: time ? Date.parse(time.dateTime) : null};
+});
+loginOrder.onchange = () => {
+  const ordered = [...logins];
+  if (loginOrder.value) {
+    const direction = loginOrder.value === 'new' ? -1 : 1;
+    ordered.sort((a, b) => {
+      if (a.timestamp === null) return b.timestamp === null ? 0 : 1;
+      if (b.timestamp === null) return -1;
+      return direction * (a.timestamp - b.timestamp);
+    });
+  }
+  document.querySelector('tbody').append(...ordered.map(item => item.row));
+};
+{% endif %}
+const normalize = text => text.toLocaleLowerCase('tr').replaceAll('ı', 'i');
+function filterRows() {
+  const query = normalize(search.value.trim());
+  const status = document.querySelector('[data-filter][aria-pressed="true"]').dataset.filter;
+  let visible = 0;
+  for (const row of records) {
+    row.hidden = (status && row.dataset[status] !== '1')
+      || (plan.value && row.dataset.plan !== plan.value)
+      || !normalize(row.querySelector('.identity').textContent).includes(query);
+    if (!row.hidden) visible++;
+  }
+  document.getElementById('empty').hidden = visible > 0;
+}
+search.oninput = plan.onchange = filterRows;
+for (const filter of filters) {
+  filter.onclick = () => {
+    for (const button of filters) button.setAttribute('aria-pressed', String(button === filter));
+    filterRows();
+  };
+}
+filterRows();
+for (const close of document.querySelectorAll('dialog .bar button')) {
+  close.onclick = () => close.closest('dialog').close();
+}
+const editor = document.getElementById('edit');
+const form = editor.querySelector('form');
+for (const button of document.querySelectorAll('.edit')) {
+  button.onclick = () => {
+    const row = button.closest('tr');
+    document.getElementById('account').textContent = row.querySelector('strong').textContent;
+    form.action = button.dataset.url;
+    form.elements.plan.value = row.dataset.plan === 'none' ? 'demo' : row.dataset.plan;
+    form.elements.bitis.value = button.dataset.end;
+    form.elements.aktif.checked = button.dataset.enabled === '1';
+    editor.showModal();
+  };
+}
+{% if form_hata %}document.getElementById('create').showModal();{% endif %}
+</script>
+{% endblock %}

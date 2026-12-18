@@ -1,150 +1,169 @@
-{% load static %}
-<!-- ========== İSKONTO YÖNETİM PANELİ (sadece staff) ========== -->
-
-<button id="iskonto-fab" onclick="iskontoAc()"
-  style="position:fixed;right:1.5rem;bottom:5.5rem;z-index:991;
-         background:#fff;color:#475569;border:1px solid #E2E8F0;
-         border-radius:8px;padding:.4rem .875rem;font-size:.75rem;font-weight:600;
-         font-family:'Inter',sans-serif;cursor:pointer;letter-spacing:.02em;
-         box-shadow:0 1px 4px rgba(15,23,42,.1);transition:all .2s"
-  onmouseover="this.style.borderColor='#E85D26';this.style.color='#E85D26'"
-  onmouseout="this.style.borderColor='#E2E8F0';this.style.color='#475569'">
-  İskonto Tanımla
-</button>
-
-<div id="iskonto-overlay" onclick="iskontoKapat()"
-  style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);
-         backdrop-filter:blur(3px);z-index:1050"></div>
-
-<div id="iskonto-panel"
-  style="display:none;position:fixed;right:0;top:0;bottom:0;width:380px;max-width:92vw;
-         background:#F8FAFC;z-index:1051;flex-direction:column;
-         box-shadow:-6px 0 32px rgba(15,23,42,.12);border-left:1px solid #E2E8F0">
-
-  <!-- Başlık -->
-  <div style="padding:1rem 1.25rem;border-bottom:1px solid #E2E8F0;background:#fff;
-              display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
-    <div>
-      <div style="font-size:.9375rem;font-weight:700;color:#0F172A;letter-spacing:-.02em">İskonto Yönetimi</div>
-      <div style="font-size:.6875rem;color:#94A3B8;margin-top:2px">Toptancı tooltip metinleri</div>
-    </div>
-    <button onclick="iskontoKapat()"
-      style="background:none;border:none;cursor:pointer;color:#CBD5E1;
-             font-size:1.125rem;line-height:1;padding:.375rem;border-radius:6px;
-             transition:all .2s;display:flex"
-      onmouseover="this.style.background='#F1F5F9';this.style.color='#475569'"
-      onmouseout="this.style.background='none';this.style.color='#CBD5E1'">✕</button>
-  </div>
-
-  <!-- Liste -->
-  <div id="iskonto-liste"
-    style="flex:1;overflow-y:auto;padding:.75rem;display:flex;flex-direction:column;gap:.375rem">
-    <div style="text-align:center;color:#94A3B8;font-size:.8125rem;padding:2rem 0">Yükleniyor...</div>
-  </div>
-
-  <!-- Alt -->
-  <div style="padding:.625rem 1.25rem;border-top:1px solid #E2E8F0;background:#fff;flex-shrink:0">
-    <span style="font-size:.6875rem;color:#94A3B8">Boş → tooltip yok &nbsp;·&nbsp; Enter ile kaydet</span>
-  </div>
-</div>
-
+{% include "karsilastirma/_temsilci.html" %}
 <style>
-.isk-row { background:#fff; border:1px solid #E2E8F0; border-radius:8px; padding:.625rem .875rem; transition:border-color .2s; }
-.isk-row:hover { border-color:#CBD5E1; }
-.isk-input {
-  background:#F8FAFC; border:1.5px solid #E2E8F0; color:#334155;
-  font-family:'Inter',sans-serif; font-size:.8125rem; line-height:1.5;
-  border-radius:6px; padding:.4rem .625rem; resize:none;
-  outline:none; width:100%; transition:border-color .2s, box-shadow .2s;
-}
-.isk-input:focus { border-color:#E85D26; box-shadow:0 0 0 3px rgba(232,93,38,.08); background:#fff; }
-.isk-input::placeholder { color:#CBD5E1; }
-.isk-btn {
-  background:#E85D26; border:none; border-radius:6px;
-  color:#fff; font-size:.6875rem; font-weight:700; font-family:'Inter',sans-serif;
-  padding:.375rem .75rem; cursor:pointer; white-space:nowrap;
-  transition:background .2s; flex-shrink:0;
-}
-.isk-btn:hover { background:#C94D1A; }
-.isk-label { font-size:.6875rem; font-weight:700; color:#64748B; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem; }
-.isk-msg { font-size:.625rem; height:.875rem; margin-top:.15rem; }
+#iskonto-fab{position:fixed;right:1.5rem;bottom:5.5rem;z-index:991;background:white;color:#28354b;border:1px solid #dde3ea;border-radius:24px;padding:10px 15px;font:650 13px Inter,sans-serif;box-shadow:0 4px 16px #17203316;cursor:pointer}
+#iskonto-fab b{color:#c34612;margin-right:5px}
+#iskonto-panel{position:fixed;inset:0 0 0 auto;margin:0;width:min(470px,100vw);max-width:100%;height:100dvh;max-height:100%;box-sizing:border-box}
+#iskonto-panel[open]{display:flex;flex-direction:column}
+.isk-top{padding:23px 20px 14px;border-bottom:1px solid #e1e7ef}
+.isk-top p{margin:4px 0 18px;color:#56657a;font-size:13px}
+.isk-filters{display:flex;gap:7px;margin-top:14px}
+.isk-filters button{border:0;padding:8px 14px;border-radius:22px;color:#475569;background:#f2f5f9;font-size:13px}
+.isk-filters [aria-pressed=true]{background:#182438;color:white}
+#iskonto-liste{flex:1;overflow:auto;overscroll-behavior:contain;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:#f5f7fa}
+.isk-row{background:white;border:1px solid #e1e6ed;border-radius:14px;margin-bottom:9px;overflow:hidden}
+.isk-row[open]{border-color:#edac90;box-shadow:0 3px 12px #17203309}
+.isk-row summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:15px;font-weight:700;font-size:15px}
+.isk-row summary::-webkit-details-marker{display:none}
+.isk-row summary:after{content:'';width:7px;height:7px;border:solid #68758a;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px auto}
+.isk-row[open] summary:after{transform:rotate(225deg);margin-bottom:-3px}
+.isk-row summary span{min-width:0;flex:1}
+.isk-row small{display:block;font-weight:500;font-size:13px;color:#14724f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isk-row small:empty{display:none}
+.isk-body{padding:0 15px 15px}
+.isk-body label{font-size:13px;font-weight:650}
+.isk-body textarea{display:block;margin:6px 0 10px}
+.isk-body output{color:#24734f;font-size:13px}
+.isk-body output.error{color:#b83220}
+.isk-body button[data-temsilci]{width:100%;border:0;border-top:1px solid #e7ebf0;background:white;color:#334868;text-align:left;padding:14px 0 3px;margin-top:14px;overflow-wrap:anywhere}
+.isk-body button[data-temsilci]:after{content:'›';float:right;font-size:18px}
+#isk-durum{text-align:center;padding:12px;color:#52617a}
+@media(max-width:520px){#iskonto-fab{right:12px;bottom:82px}.isk-top{padding:16px}#iskonto-liste{padding-inline:10px}}
 </style>
-
+<button id="iskonto-fab" type="button" aria-haspopup="dialog"><b>%</b> İskonto Yönetimi</button>
+<dialog id="iskonto-panel" class="mes-dialog" aria-labelledby="isk-baslik">
+  <div class="isk-top">
+    <div class="mes-head">
+      <h2 id="isk-baslik">İskonto Yönetimi</h2>
+      <button type="button" class="mes-close" aria-label="Kapat" onclick="this.closest('dialog').close()">×</button>
+    </div>
+    <p>İskontolar ve özel notlar yalnızca size görünür.</p>
+    <input type="search" id="isk-ara" aria-label="Toptancı ara" placeholder="Toptancı ara…">
+    <div class="isk-filters">
+      <button type="button" aria-pressed="true">Tümü</button>
+      <button type="button" aria-pressed="false">Kayıtlı <span id="isk-sayi"></span></button>
+    </div>
+  </div>
+  <div id="iskonto-liste">
+    <div id="isk-durum" role="status">Yükleniyor…</div>
+    {% for ad in toptancilar %}
+    <details class="isk-row" data-firma="{{ ad }}" hidden>
+      <summary><span>{{ ad }}<small></small></span></summary>
+      <div class="isk-body">
+        <form>
+          <label>İskonto veya özel not
+            <textarea rows="2" placeholder="Nakit:%8&#10;Kart:%5"></textarea>
+          </label>
+          <div class="mes-head"><output></output><button class="mes-save">Kaydet</button></div>
+        </form>
+        <button type="button" data-temsilci="{{ ad }}">Temsilci Bilgisi</button>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</dialog>
 <script>
-const TOPTANCILAR_LIST = [
-  {% for ad in toptancilar %}"{{ ad|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}
-];
-const CSRF_I = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
-
-function iskontoAc() {
-  document.getElementById('iskonto-overlay').style.display = 'block';
-  document.getElementById('iskonto-panel').style.display = 'flex';
-  iskontoYukle();
-}
-function iskontoKapat() {
-  document.getElementById('iskonto-overlay').style.display = 'none';
-  document.getElementById('iskonto-panel').style.display = 'none';
-}
-
-async function iskontoYukle() {
-  try {
-    const r = await fetch('/iskonto/');
-    const d = await r.json();
-    const map = {};
-    (d.iskontolar || []).forEach(i => map[i.toptanci_adi] = i.iskonto_metni);
-    iskontoRender(map);
-  } catch(e) {
-    document.getElementById('iskonto-liste').innerHTML =
-      '<div style="color:#EF4444;font-size:.8125rem">Yüklenemedi.</div>';
-  }
-}
-
-function iskontoRender(map) {
-  const liste = document.getElementById('iskonto-liste');
-  liste.innerHTML = TOPTANCILAR_LIST.map(t => {
-    const sid = escId(t);
-    return `
-      <div class="isk-row">
-        <div class="isk-label">${escH(t)}</div>
-        <div style="display:flex;gap:.5rem;align-items:flex-start">
-          <textarea id="is-${sid}" class="isk-input" rows="2"
-            placeholder="İskonto / özel not..."
-            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();iskontoKaydet('${sid}','${escAttr(t)}')}"
-          >${escH(map[t] || '')}</textarea>
-          <button class="isk-btn" onclick="iskontoKaydet('${sid}','${escAttr(t)}')">Kaydet</button>
-        </div>
-        <div id="is-msg-${sid}" class="isk-msg"></div>
-      </div>`;
-  }).join('');
-}
-
-function escH(s)    { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function escAttr(s) { return String(s).replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
-function escId(s)   { return s.replace(/[^a-zA-Z0-9]/g,'_'); }
-
-async function iskontoKaydet(safeId, toptanciAdi) {
-  const ta  = document.getElementById('is-' + safeId);
-  const msg = document.getElementById('is-msg-' + safeId);
-  if (!ta) return;
-  try {
-    const r = await fetch('/iskonto/', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json','X-CSRFToken':CSRF_I},
-      body: JSON.stringify({toptanci_adi: toptanciAdi, iskonto_metni: ta.value.trim()})
-    });
-    const d = await r.json();
-    if (d.ok) {
-      msg.textContent = '✓ Kaydedildi';
-      msg.style.color = '#10B981';
-    } else {
-      msg.textContent = '✗ Hata';
-      msg.style.color = '#EF4444';
+(() => {
+  const panel = document.getElementById('iskonto-panel');
+  const rows = [...panel.querySelectorAll('details')];
+  const search = document.getElementById('isk-ara');
+  const status = document.getElementById('isk-durum');
+  const [all, saved] = panel.querySelectorAll('.isk-filters button');
+  let loaded = false;
+  let loading = false;
+  function filter() {
+    if (!loaded) return;
+    const query = search.value.trim().toLocaleLowerCase('tr');
+    let count = 0;
+    for (const row of rows) {
+      const active = Boolean(row.querySelector('small').textContent);
+      if (active) count++;
+      row.hidden = !row.dataset.firma.toLocaleLowerCase('tr').includes(query)
+        || (saved.ariaPressed === 'true' && !active && !row.open);
     }
-    setTimeout(() => msg.textContent = '', 2000);
-  } catch(e) {
-    msg.textContent = '✗ Bağlantı hatası';
-    msg.style.color = '#EF4444';
-    setTimeout(() => msg.textContent = '', 2000);
+    document.getElementById('isk-sayi').textContent = '(' + count + ')';
+    status.hidden = rows.some(row => !row.hidden);
+    status.textContent = 'Eşleşen toptancı bulunamadı.';
   }
-}
+
+  function contact(row) {
+    const info = rehber.get(row.dataset.firma);
+    const button = row.querySelector('[data-temsilci]');
+    button.hidden = !{{ request.user.is_staff|yesno:"true,false" }} && !info;
+    button.textContent = info?.ad_soyad || info?.telefon || 'Temsilci Bilgisi';
+  }
+  document.addEventListener('temsilci-kayit', () => rows.forEach(contact));
+  search.oninput = filter;
+  for (const tab of [all, saved]) {
+    tab.onclick = () => {
+      all.ariaPressed = String(tab === all);
+      saved.ariaPressed = String(tab === saved);
+      rows.forEach(row => row.open = false);
+      filter();
+    };
+  }
+
+  document.getElementById('iskonto-fab').onclick = async () => {
+    panel.showModal();
+    if (loaded || loading) return;
+    loading = true;
+    status.textContent = 'Yükleniyor…';
+    try {
+      const [discounts, contacts] = await Promise.all([
+        fetch("{% url 'iskonto_yonetim' %}").then(r => r.json()),
+        fetch("{% url 'temsilci_yonetim' %}").then(r => r.json())
+      ]);
+      const notes = new Map(discounts.iskontolar.map(d => [d.toptanci_adi, d.iskonto_metni]));
+      contacts.temsilciler.forEach(t => rehber.set(t.toptanci_adi, t));
+      for (const row of rows) {
+        const note = notes.get(row.dataset.firma) || '';
+        row.querySelector('textarea').value = note;
+        row.querySelector('small').textContent = note;
+        contact(row);
+      }
+      loaded = true;
+      filter();
+    } catch {
+      status.textContent = 'Bilgiler yüklenemedi. Paneli yeniden açın.';
+    } finally {
+      loading = false;
+    }
+  };
+
+  for (const row of rows) {
+    row.ontoggle = filter;
+    const form = row.querySelector('form');
+    const note = form.querySelector('textarea');
+    const message = form.querySelector('output');
+    const save = form.querySelector('button');
+    note.oninput = () => message.textContent = '';
+    note.onkeydown = event => {
+      if (!matchMedia('(pointer: coarse)').matches && event.key === 'Enter' && !event.shiftKey && !event.isComposing && !save.disabled) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const text = note.value.trim();
+      save.disabled = note.readOnly = true;
+      message.className = '';
+      message.textContent = 'Kaydediliyor…';
+      try {
+        const response = await fetch("{% url 'iskonto_yonetim' %}", {
+          method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+          body:JSON.stringify({toptanci_adi:row.dataset.firma, iskonto_metni:text})
+        });
+        if (!(await response.json()).ok) throw new Error();
+        row.querySelector('small').textContent = text;
+        message.textContent = text ? 'Kaydedildi' : 'İskonto kaldırıldı';
+        filter();
+      } catch {
+        message.className = 'error';
+        message.textContent = 'Kaydedilemedi. Tekrar deneyin.';
+      } finally {
+        save.disabled = note.readOnly = false;
+      }
+    };
+  }
+})();
 </script>

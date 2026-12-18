@@ -133,6 +133,32 @@ class ToptanciIskonto(models.Model):
         return f"{kim} / {self.toptanci_adi}: {self.iskonto_metni[:40]}"
 
 
+class ToptanciTemsilci(models.Model):
+    """Ortak rehber ile eski kişisel kayıtları ayrı tutar."""
+    ortak = models.BooleanField(null=True, editable=False)
+    kullanici    = models.ForeignKey(User, on_delete=models.CASCADE,
+                                     related_name="temsilciler", null=True, blank=True)
+    toptanci_adi = models.CharField(max_length=60)
+    ad_soyad     = models.CharField(max_length=120, blank=True)
+    telefon      = models.CharField(max_length=30, blank=True)
+    not_bilgisi  = models.TextField(blank=True)
+    guncelleme   = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["toptanci_adi", "ortak"],
+                                    name="tek_ortak_temsilci"),
+        ]
+        verbose_name        = "Toptancı Temsilcisi"
+        verbose_name_plural = "Toptancı Temsilcileri"
+        ordering            = ["toptanci_adi"]
+        unique_together     = [("kullanici", "toptanci_adi")]
+
+    def __str__(self):
+        kim = self.kullanici.username if self.kullanici else "—"
+        return f"{kim} / {self.toptanci_adi}: {self.ad_soyad}"
+
+
 class LastikTerimi(models.Model):
     class Kategori(models.TextChoices):
         EBAT = "ebat", "Ebat ve yapı"

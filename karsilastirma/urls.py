@@ -3,7 +3,7 @@ from .views import (SozlukView, AramaView, SonuclarView, GirisView, CikisView,
                     AbonelikYonetimView, AbonelikKaydetView,
                     KullaniciEkleView, OdemeGecmisiView, OdemeEkleView,
                     NotlarView, NotEkleView, NotSilView, UyelikTalepView,
-                    IskontoYonetimView)
+                    IskontoYonetimView, TemsilciYonetimView)
 
 from .wheel_size import AracEbatView
 
@@ -27,4 +27,6 @@ urlpatterns = [
     path("uyelik-talep/",                 UyelikTalepView.as_view(),     name="uyelik_talep"),
     # İskonto yönetimi
     path("iskonto/",                      IskontoYonetimView.as_view(),  name="iskonto_yonetim"),
+    # Temsilci yönetimi
+    path("temsilci/",                     TemsilciYonetimView.as_view(), name="temsilci_yonetim"),
 ]

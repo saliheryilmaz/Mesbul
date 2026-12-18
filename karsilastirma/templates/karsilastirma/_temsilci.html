@@ -1,0 +1,92 @@
+<style>
+.mes-dialog{border:0;padding:0;color:#172033;background:white;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 80px #0f172a30}
+.mes-dialog::backdrop{background:#0f172a65;backdrop-filter:blur(4px)}
+body:has(.mes-dialog[open]){overflow:hidden}
+.mes-dialog button{cursor:pointer;font:inherit;font-weight:650}
+.mes-dialog button:disabled{opacity:.55;cursor:wait}
+.mes-dialog .mes-close{border:0;color:#475569;border-radius:50%;background:#f1f5f9;width:40px;height:40px;font-size:21px}
+.mes-dialog .mes-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mes-dialog h2{font:750 21px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.6px;margin:0}
+.mes-dialog input,.mes-dialog textarea{box-sizing:border-box;width:100%;font-family:inherit;font-size:16px;font-weight:400;line-height:1.4;padding:11px 12px;border:1px solid #d7dee8;border-radius:10px;background:white;color:#172033;resize:vertical}
+.mes-dialog :is(input,textarea):focus{outline:3px solid #ffeadd;border-color:#e85d26}
+.mes-dialog .mes-save{border:0;background:#bd4313;color:white;border-radius:10px;min-height:44px;padding:0 18px}
+.mes-dialog .mes-save:hover{background:#a5380e}
+#temsilci-modal{margin:auto;border-radius:20px;width:min(410px,94vw);max-height:90dvh;padding:22px;box-sizing:border-box}
+#temsilci-modal label,#temsilci-modal p,#temsilci-modal a{display:block;margin:14px 0 0;overflow-wrap:anywhere;white-space:pre-line}
+#temsilci-modal label{font-weight:600;font-size:13px}
+#temsilci-modal :is(input,textarea){display:block;margin-top:5px}
+#tem-firma{color:#b64415;font-weight:650}
+#temsilci-modal a{color:#ad4119;font-size:18px;font-weight:650}
+#temsilci-modal .mes-save{width:100%;margin-top:14px}
+#temsilci-modal output{color:#ad3014}
+.satir-not-btn[data-temsilci]{color:#354d76}
+.mb[data-temsilci]{min-width:44px;min-height:44px}
+</style>
+<dialog id="temsilci-modal" class="mes-dialog" aria-labelledby="tem-baslik">
+  <header class="mes-head">
+    <div><span id="tem-firma"></span><h2 id="tem-baslik">Temsilci Bilgisi</h2></div>
+    <button type="button" class="mes-close" aria-label="Kapat" onclick="this.closest('dialog').close()">×</button>
+  </header>
+  {% if request.user.is_staff %}
+  <form id="tem-form">
+    <label>Ad soyad<input name="ad_soyad" maxlength="120"></label>
+    <label>Telefon<input name="telefon" type="tel" maxlength="30"></label>
+    <label>Herkese görünen not<textarea name="not_bilgisi" rows="3"></textarea></label>
+    <button class="mes-save">Temsilciyi kaydet</button>
+    <output></output>
+  </form>
+  {% else %}
+  <p><strong id="tem-kisi"></strong></p>
+  <a id="tem-telefon"></a>
+  <p id="tem-bilgi"></p>
+  {% endif %}
+</dialog>
+<script>
+const rehber = new Map(Object.entries(JSON.parse(document.getElementById('temsilci-verileri')?.textContent || '{}')));
+const temDialog = document.getElementById('temsilci-modal');
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-temsilci]');
+  if (!trigger) return;
+  const firma = trigger.dataset.temsilci;
+  const bilgi = rehber.get(firma) || {};
+  document.getElementById('tem-firma').textContent = firma;
+  {% if request.user.is_staff %}
+  temForm.dataset.firma = firma;
+  for (const field of temForm.querySelectorAll('[name]')) field.value = bilgi[field.name] || '';
+  temForm.querySelector('output').textContent = '';
+  {% else %}
+  document.getElementById('tem-kisi').textContent = bilgi.ad_soyad || '';
+  const tel = document.getElementById('tem-telefon');
+  tel.textContent = bilgi.telefon || '';
+  tel.href = 'tel:' + tel.textContent.replace(/[^\d+]/g, '');
+  tel.style.display = bilgi.telefon ? 'block' : 'none';
+  document.getElementById('tem-bilgi').textContent = bilgi.not_bilgisi || '';
+  {% endif %}
+  temDialog.showModal();
+});
+{% if request.user.is_staff %}
+const temForm = document.getElementById('tem-form');
+temForm.onsubmit = async event => {
+  event.preventDefault();
+  const firma = temForm.dataset.firma;
+  const body = {toptanci_adi: firma, ...Object.fromEntries(new FormData(temForm))};
+  const button = temForm.querySelector('button');
+  button.disabled = true;
+  try {
+    const response = await fetch("{% url 'temsilci_yonetim' %}", {
+      method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+      body:JSON.stringify(body)
+    });
+    const saved = await response.json();
+    if (!saved.ok) throw new Error();
+    rehber.set(firma, saved);
+    document.dispatchEvent(new CustomEvent('temsilci-kayit', {detail:saved}));
+    if (temForm.dataset.firma === firma) temDialog.close();
+  } catch {
+    if (temForm.dataset.firma === firma) temForm.querySelector('output').textContent = 'Kaydedilemedi. Tekrar deneyin.';
+  } finally {
+    button.disabled = false;
+  }
+};
+{% endif %}
+</script>

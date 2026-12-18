@@ -605,12 +605,15 @@ button.m-card-fiyat{
           </td>
 
           {% if request.user.is_authenticated %}
-          <td class="gizle" style="text-align:center">
-            <button class="satir-not-btn"
-              onclick="satirNotAc('{{ u.toptanci|escapejs }}','{{ u.marka|escapejs }}','{{ u.urun_adi|escapejs }}','{{ u.dot|escapejs }}')"
-              title="Not ekle">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-            </button>
+          <td class="gizle" style="text-align:center;white-space:nowrap">
+            <div style="display:inline-flex;gap:.375rem;align-items:center">
+              <button class="satir-not-btn"
+                onclick="satirNotAc('{{ u.toptanci|escapejs }}','{{ u.marka|escapejs }}','{{ u.urun_adi|escapejs }}','{{ u.dot|escapejs }}')"
+                title="Not ekle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              </button>
+              {% include "karsilastirma/_temsilci_dugme.html" %}
+            </div>
           </td>
           {% endif %}
 
@@ -691,6 +694,7 @@ button.m-card-fiyat{
         {% endif %}
 
         {% if request.user.is_authenticated %}
+        {% include "karsilastirma/_temsilci_dugme.html" with mobil=True %}
         <button class="mb satir-not-btn-mobil"
           onclick="satirNotAc('{{ u.toptanci|escapejs }}','{{ u.marka|escapejs }}','{{ u.urun_adi|escapejs }}','{{ u.dot|escapejs }}')"
           title="Not ekle">
@@ -974,5 +978,10 @@ function satirNotAc(toptanci, marka, model, dot) {
 {% if demo_mod %}{% include "karsilastirma/_uyelik_modal.html" %}{% endif %}
 {% include "karsilastirma/_arama_durumu.html" %}
 {% include "karsilastirma/_kod_bilgisi.html" %}
+
+{% if request.user.is_authenticated %}
+  {{ temsilciler|json_script:"temsilci-verileri" }}
+  {% include "karsilastirma/_temsilci.html" %}
+{% endif %}
 </body>
 </html>

@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% include "karsilastirma/_app_icons.html" %}
+<title>{% block title %}{% endblock %} — MesBul</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+:root{--ink:#162137;--muted:#586880;--line:#e1e6ee;--accent:#c74612}
+body{margin:0;background:#f4f6fa;color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a{text-decoration:none;color:inherit}
+.wrap{width:min(1120px,92%);margin:auto}
+header{background:#1c1d21;color:white}
+nav,.brand,.heading,.actions,.bar,.profile{display:flex;align-items:center;gap:12px}
+nav,.heading,.bar{justify-content:space-between}
+nav{min-height:70px}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.7px}
+.brand img{width:40px;height:40px;border-radius:10px;background:white}
+.back{font-weight:600;color:#f1f5f9;padding:9px 14px;border:1px solid #ffffff30;border-radius:10px}
+.back:hover{background:#ffffff12}
+main{padding:42px 0 80px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;line-height:1.2}
+h2{font-size:19px;letter-spacing:-.03em}
+.heading{margin-bottom:24px;flex-wrap:wrap}
+.sub{color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,input,select{min-height:44px;border-radius:10px;background:white;border:1px solid #cfd7e3;padding:9px 14px;min-width:0}
+button{font-weight:600}
+button:hover{background:#f1f5f9}
+.primary{background:var(--accent);color:white;border-color:transparent}
+.primary:hover{background:#a6370c}
+:focus-visible{outline:3px solid #ef8759;outline-offset:2px}
+.surface{border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 4px 12px #16213704;overflow:hidden}
+.bar{padding:18px 22px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:16px 22px;border-top:1px solid #e9edf3}
+th{color:var(--muted);background:#f8fafc;font-size:12px;font-weight:600}
+td:last-child,th:last-child{text-align:right}
+tr:hover td{background:#fbfcfe}
+.pill{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:5px 10px;font-size:12px;font-weight:600;background:#eef2f7;color:#53627a;white-space:nowrap}
+.empty{padding:46px 18px;text-align:center;color:var(--muted)}
+.money{font-weight:700;white-space:nowrap}
+@media(max-width:760px){
+  nav{min-height:62px}
+  main{padding-top:24px}
+  .heading{margin-bottom:18px;gap:18px}
+  .bar{padding:14px}
+  .surface{border-radius:14px}
+  table,tbody{display:block}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:16px;border-top:1px solid var(--line);align-items:center}
+  td{padding:0;border:0}
+  input,select{font-size:16px}
+}
+{% block css %}{% endblock %}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="{% url 'arama' %}"><img src="{% static 'karsilastirma/favicon1.png' %}" alt="">MesBul</a>
+    <a class="back" href="{% url 'arama' %}">← Aramaya dön</a>
+  </nav>
+</header>
+<main class="wrap">{% block content %}{% endblock %}</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% if request.user.is_staff or u.toptanci in temsilciler %}
+<button type="button" class="satir-not-btn {% if mobil %}mb{% endif %}"
+        data-temsilci="{{ u.toptanci }}" title="Temsilci Bilgisi" aria-label="{{ u.toptanci }} temsilci bilgisi">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+  </svg>
+</button>
+{% endif %}

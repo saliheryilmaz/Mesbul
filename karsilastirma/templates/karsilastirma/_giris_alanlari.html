@@ -1,0 +1,23 @@
+<div class="login-fields{% if modal %} login-fields-light{% endif %}">
+  <label for="{{ prefix }}username-input">Kullanıcı adı</label>
+  <input id="{{ prefix }}username-input" type="text" name="kullanici_adi"
+         placeholder="Kullanıcı adınızı girin" autocomplete="username"
+         autocapitalize="none" spellcheck="false" value="{{ login_u }}"
+         {% if autofocus %}autofocus{% endif %} required>
+
+  <label for="{{ prefix }}sifre-input">Şifre</label>
+  <div class="login-password">
+    <input id="{{ prefix }}sifre-input" type="password" name="sifre"
+           placeholder="Şifrenizi girin" autocomplete="current-password" required>
+    <button type="button" aria-controls="{{ prefix }}sifre-input" aria-label="Şifreyi göster">Göster</button>
+  </div>
+</div>
+<script>
+  document.currentScript.previousElementSibling.querySelector('button').addEventListener('click', function () {
+    const password = this.form.elements.namedItem('sifre');
+    const reveal = password.type === 'password';
+    password.type = reveal ? 'text' : 'password';
+    this.textContent = reveal ? 'Gizle' : 'Göster';
+    this.setAttribute('aria-label', reveal ? 'Şifreyi gizle' : 'Şifreyi göster');
+  });
+</script>

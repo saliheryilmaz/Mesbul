@@ -1,0 +1,59 @@
+.login-fields {
+  --field-bg: #101a2c;
+  --field-line: #49576d;
+  --field-hint: #a4b1c5;
+  --field-action: #cbd8eb;
+  color: #edf2fa;
+  color-scheme: dark;
+  margin-bottom: 1.25rem;
+}
+.login-fields-light {
+  --field-bg: #f8fafc;
+  --field-line: #b8c4d3;
+  --field-hint: #59697f;
+  --field-action: #36465d;
+  color: #172238;
+  color-scheme: light;
+}
+.login-fields label {
+  display: block;
+  margin: 1rem 0 .45rem;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.login-fields input {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  padding: 0 .875rem;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--field-bg);
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+.login-fields input::placeholder { color: var(--field-hint); opacity: 1; }
+.login-fields input:focus {
+  outline: none;
+  border-color: #f08048;
+  box-shadow: 0 0 0 3px rgba(232,93,38,.18);
+}
+.login-password { position: relative; }
+.login-password input { padding-right: 5rem; }
+.login-password button {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  width: 4.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--field-bg);
+  color: var(--field-action);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-password button:hover { text-decoration: underline; }
+.login-password button:focus-visible { outline: 2px solid #f08048; }

@@ -7,6 +7,7 @@
 <title>MesBul — Lastik Fiyat Karşılaştırma</title>
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'karsilastirma/favicon1.png' %}">
+<link rel="stylesheet" href="{% static 'karsilastirma/giris-alanlari.css' %}">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
 
@@ -15,6 +16,8 @@
 body {
   font-family: 'Inter', sans-serif;
   min-height: 100vh;
+  min-height: 100svh;
+  background: #070e1c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -26,14 +29,15 @@ body {
 .bg {
   position: fixed;
   inset: 0;
-  background: url("{% static 'karsilastirma/meslassanal.png' %}") center center / cover no-repeat;
+  background: url("{% static 'karsilastirma/mesbul-giris.jpg' %}") 70% top / cover no-repeat;
   z-index: 0;
 }
 .bg::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(10, 15, 30, 0.50);
+  background: linear-gradient(90deg, rgba(5,11,23,.55), transparent 65%),
+              linear-gradient(0deg, rgba(5,11,23,.7), transparent 35%);
 }
 
 /* Frosted glass kart */
@@ -42,13 +46,12 @@ body {
   z-index: 1;
   width: 100%;
   max-width: 460px;
-  margin: 1rem;
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(18, 29, 47, .82);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: 24px;
-  padding: 2.75rem 2.25rem 2.25rem;
+  padding: 2rem 2.25rem;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
 }
 
@@ -74,7 +77,7 @@ body {
 }
 .auth-logo-sub {
   font-size: .75rem;
-  color: rgba(255,255,255,.55);
+  color: #bbc6d6;
   font-weight: 500;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -104,67 +107,6 @@ body {
   margin-bottom: 1.25rem;
 }
 
-/* Form */
-.auth-field { margin-bottom: 1.125rem; }
-
-.auth-label {
-  display: block;
-  font-size: .6875rem;
-  font-weight: 700;
-  color: rgba(255,255,255,.6);
-  text-transform: uppercase;
-  letter-spacing: .1em;
-  margin-bottom: .4rem;
-}
-
-.auth-input-wrap { position: relative; }
-
-.auth-input-icon {
-  position: absolute;
-  left: .875rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: rgba(255,255,255,.4);
-  font-size: .9375rem;
-  pointer-events: none;
-}
-
-.auth-input {
-  width: 100%;
-  background: rgba(255,255,255,.12);
-  border: 1.5px solid rgba(255,255,255,.18);
-  border-radius: 8px;
-  padding: .8125rem .875rem .8125rem 2.5rem;
-  color: #fff;
-  font-family: 'Inter', sans-serif;
-  font-size: .9375rem;
-  font-weight: 500;
-  outline: none;
-  transition: border-color .2s, background .2s, box-shadow .2s;
-}
-.auth-input::placeholder { color: rgba(255,255,255,.3); font-weight: 400; }
-.auth-input:focus {
-  border-color: rgba(232,93,38,.7);
-  background: rgba(255,255,255,.17);
-  box-shadow: 0 0 0 3px rgba(232,93,38,.2);
-}
-
-.auth-toggle-pw {
-  position: absolute;
-  right: .875rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: rgba(255,255,255,.4);
-  font-size: .9375rem;
-  padding: 0;
-  line-height: 1;
-  transition: color .2s;
-}
-.auth-toggle-pw:hover { color: rgba(255,255,255,.7); }
-
 /* Giriş butonu */
 .auth-btn {
   width: 100%;
@@ -191,7 +133,7 @@ body {
   align-items: center;
   gap: .75rem;
   margin: 1.25rem 0;
-  color: rgba(255,255,255,.3);
+  color: #b8c3d4;
   font-size: .8125rem;
   font-weight: 500;
 }
@@ -210,7 +152,7 @@ body {
   border: 1.5px solid rgba(232,93,38,.6);
   border-radius: 8px;
   padding: .875rem;
-  color: #E85D26;
+  color: #ff9c6a;
   font-family: 'Inter', sans-serif;
   font-size: .9375rem;
   font-weight: 700;
@@ -235,7 +177,7 @@ body {
 .auth-demo-title {
   font-size: .6875rem;
   font-weight: 700;
-  color: #E85D26;
+  color: #ff9c6a;
   text-transform: uppercase;
   letter-spacing: .1em;
   margin-bottom: .375rem;
@@ -254,7 +196,7 @@ body {
 .auth-contact {
   margin-top: 1.25rem;
   font-size: .8125rem;
-  color: rgba(255,255,255,.45);
+  color: #c1ccdb;
   text-align: center;
 }
 
@@ -264,20 +206,96 @@ body {
   margin-top: 1rem;
   text-align: center;
   font-size: .6875rem;
-  color: rgba(255,255,255,.3);
+  color: #b7c1d1;
   z-index: 1;
 }
 
-.welcome-layout { position:relative; z-index:1; width:100%; max-width:920px; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:1.25rem; }
-.welcome-layout .auth-card { margin:0; }
-@media (max-width: 760px) {
-  .welcome-layout { max-width:460px; grid-template-columns:minmax(0,1fr); }
+.welcome-layout {
+  position: relative;
+  z-index: 1;
+  width: min(92%, 1300px);
+  min-height: calc(100svh - 5rem);
+  display: grid;
+  grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+  align-items: center;
+  gap: 5%;
 }
-@media (max-width: 480px) {
-  .auth-card { padding: 2rem 1.25rem 1.75rem; border-radius: 16px; }
+.comparison {
+  color: #fff;
+  width: min(100%, 510px);
+  margin-left: 5%;
+  text-shadow: 0 2px 15px #020918;
+}
+.comparison h1 {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+.comparison h1 span { display: block; color: #ff955c; }
+.price-sample {
+  margin-top: 2rem;
+  max-width: 380px;
+  padding: 1.25rem;
+  background: rgba(7, 15, 30, .87);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #ffffff35;
+  border-radius: 18px;
+  box-shadow: 0 20px 48px #0004;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+.price-sample figcaption, .offers li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.price-sample figcaption { margin-bottom: 1rem; }
+.price-sample small { font-size: .75rem; color: #c4cfdd; }
+.offers { list-style: none; }
+.offers li { padding: .8rem .875rem; font-size: .875rem; color: #c4cfdd; }
+.offers li:last-child { border-top: 1px solid #ffffff20; padding-bottom: .125rem; }
+.offers strong { font-size: 1.125rem; color: #fff; }
+.offers .best {
+  color: #89f3c8;
+  background: #0d3934;
+  border: 1px solid #329577;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.best strong { color: inherit; font-size: 1.375rem; }
+@media (max-width: 1050px) {
+  .welcome-layout { width: 100%; grid-template-columns: 42% 1fr; gap: 3%; }
+  .auth-card { padding: 1.75rem 1.25rem; }
+  .comparison { margin-left: 0; }
+}
+@media (max-width: 760px) {
+  body { justify-content: flex-start; }
+  .bg {
+    position: absolute;
+    height: clamp(220px, 38svh, 380px);
+    background-position: 55% top;
+  }
+  .bg::after { background: linear-gradient(transparent 45%, #070e1c 98%); }
+  .welcome-layout { max-width: 460px; min-height: auto; grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .auth-card { border-radius: 18px; background: rgba(18,29,47,.94); }
+  .auth-logo, .auth-subtitle { margin-bottom: 1.125rem; }
+  .auth-logo img { width: 48px; height: 48px; }
+  .auth-logo-sub { font-size: .6875rem; }
+  .comparison { grid-row: 1; padding-top: .5rem; }
+  .comparison h1 { font-size: clamp(1.45rem, 6vw, 1.9rem); }
+  .price-sample { margin-top: .85rem; padding: .75rem; max-width: none; border-radius: 14px; }
+  .price-sample figcaption { font-size: .875rem; margin-bottom: .5rem; }
+  .price-sample small { font-size: .6875rem; }
+  .offers { display: grid; grid-template-columns: 1.2fr 1fr 1fr; }
+  .offers li, .offers li:last-child { flex-direction: column; justify-content: center; gap: .2rem; padding: .4rem 0; font-size: .6875rem; border-top: 0; }
+  .offers strong, .best strong { font-size: .9375rem; }
+  .offers li:last-child { border-left: 1px solid #ffffff20; }
 }
 </style>
-<link rel="stylesheet" href="{% static 'karsilastirma/toptanci-listesi.css' %}">
+
 </head>
 <body>
 
@@ -309,31 +327,7 @@ body {
     {% csrf_token %}
     <input type="hidden" name="next" value="/">
 
-    <div class="auth-field">
-      <label class="auth-label">Kullanıcı Adı</label>
-      <div class="auth-input-wrap">
-        <span class="auth-input-icon">👤</span>
-        <input type="text" name="kullanici_adi" class="auth-input"
-          placeholder="kullanici_adi"
-          autocomplete="username"
-          value="{{ login_u }}"
-          required>
-      </div>
-    </div>
-
-    <div class="auth-field">
-      <label class="auth-label">Şifre</label>
-      <div class="auth-input-wrap">
-        <span class="auth-input-icon">🔒</span>
-        <input type="password" name="sifre" id="sifre-input" class="auth-input"
-          placeholder="••••••••"
-          autocomplete="current-password"
-          required>
-        <button type="button" class="auth-toggle-pw" onclick="toggleSifre()">
-          <span id="goz-ikon">👁️</span>
-        </button>
-      </div>
-    </div>
+    {% include "karsilastirma/_giris_alanlari.html" %}
 
     <button type="submit" class="auth-btn">Giriş Yap</button>
   </form>
@@ -354,30 +348,26 @@ body {
   <div class="auth-contact">
     Hesabınız yok mu?
     <a href="#" onclick="uyelikModalAc();return false;"
-      style="color:#E85D26;font-weight:600;text-decoration:none">Üyelik alın</a>
+      style="color:#ff9c6a;font-weight:600;text-decoration:none">Üyelik alın</a>
   </div>
 
 </div>
 
-{% include "karsilastirma/_toptanci_listesi.html" with acik=True %}
+<section class="comparison" aria-labelledby="comparison-heading">
+  <h1 id="comparison-heading">En uygun fiyatı <span>tek bakışta bulun.</span></h1>
+  <figure class="price-sample">
+    <figcaption><b>205/55 R16</b><small>Örnek karşılaştırma</small></figcaption>
+    <ul class="offers">
+      <li class="best">En düşük fiyat <strong>2.450 ₺</strong></li>
+      <li>+180 ₺ <strong>2.630 ₺</strong></li>
+      <li>+340 ₺ <strong>2.790 ₺</strong></li>
+    </ul>
+  </figure>
+</section>
 </main>
 <div class="page-footer">© 2026 MesBul. Tüm hakları saklıdır.</div>
 
 {% include "karsilastirma/_uyelik_modal.html" %}
-
-<script>
-function toggleSifre() {
-  const input = document.getElementById('sifre-input');
-  const ikon  = document.getElementById('goz-ikon');
-  if (input.type === 'password') {
-    input.type = 'text';
-    ikon.textContent = '🙈';
-  } else {
-    input.type = 'password';
-    ikon.textContent = '👁️';
-  }
-}
-</script>
 
 </body>
 </html>

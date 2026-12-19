@@ -23,6 +23,7 @@ from django.utils import timezone
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_POST
 
+from .middleware import OTURUM_SURESI
 from .uspa_servis        import uspa_ara
 from .keskin_servis      import keskin_ara
 from .otosemih_servis    import otosemih_ara
@@ -610,6 +611,7 @@ class GirisView(View):
 
             # Abonelik kontrolü: süresi dolmuşsa bilgilendirme sayfası
             if not kullanici.is_staff:
+                request.session.set_expiry(kullanici.last_login + OTURUM_SURESI)
                 try:
                     abonelik = kullanici.abonelik
                     if not abonelik.erisim_var_mi:

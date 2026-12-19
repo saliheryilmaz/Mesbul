@@ -15,9 +15,14 @@ Nasıl çalışır:
     Eşleşmiyorsa oturumu sonlandırıp giriş sayfasına yönlendirir.
 """
 
+from datetime import timedelta
+
 from django.contrib.auth import logout
 from django.shortcuts import redirect
-from django.db import connection
+from django.utils import timezone
+
+
+OTURUM_SURESI = timedelta(hours=12)
 
 
 class TekOturumMiddleware:
@@ -29,6 +34,15 @@ class TekOturumMiddleware:
             request.user.is_authenticated
             and not request.user.is_staff
         ):
+            # Önceden açılmış oturumları da son girişten itibaren sınırla.
+            if request.user.last_login:
+                bitis = request.user.last_login + OTURUM_SURESI
+                if bitis <= timezone.now():
+                    logout(request)
+                    return redirect("arama")
+                if request.session.get_expiry_date() > bitis:
+                    request.session.set_expiry(bitis)
+
             try:
                 from karsilastirma.models import Abonelik
 

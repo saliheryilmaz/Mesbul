@@ -45,8 +45,23 @@ class Abonelik(models.Model):
         verbose_name_plural = "Abonelikler"
         ordering            = ["-bitis"]
 
+    @classmethod
+    def suresi_dolanlari_kapat(cls):
+        cls.objects.filter(aktif=True, bitis__lt=timezone.localdate()).update(aktif=False)
+
+    def save(self, *args, **kwargs):
+        if self.aktif and self.suresi_doldu_mu():
+            self.aktif = False
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"aktif"}
+        super().save(*args, **kwargs)
+
+    @property
+    def kalan_gun(self):
+        return (self.bitis - timezone.localdate()).days
+
     def suresi_doldu_mu(self) -> bool:
-        return timezone.localdate() > self.bitis
+        return self.kalan_gun < 0
 
     @property
     def erisim_var_mi(self) -> bool:

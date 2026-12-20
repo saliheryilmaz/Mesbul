@@ -23,7 +23,7 @@ from django.utils import timezone
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_POST
 
-from .middleware import OTURUM_SURESI
+from .middleware import OTURUM_SURESI, abonelik_engeli
 from .uspa_servis        import uspa_ara
 from .keskin_servis      import keskin_ara
 from .otosemih_servis    import otosemih_ara
@@ -425,21 +425,6 @@ class AramaView(View):
                 "login_u":    request.GET.get("u", ""),
             })
 
-        # Abonelik kontrolü
-        if not request.user.is_staff:
-            try:
-                abonelik = request.user.abonelik
-                if not abonelik.erisim_var_mi:
-                    return render(request, "karsilastirma/abonelik_bitti.html", {
-                        "bitis": abonelik.bitis,
-                        "plan":  abonelik.plan,
-                    }, status=403)
-            except Abonelik.DoesNotExist:
-                return render(request, "karsilastirma/abonelik_bitti.html", {
-                    "bitis": None,
-                    "plan":  None,
-                }, status=403)
-
         gecmis     = AramaGecmisi.objects.filter(kullanici=request.user)[:8]
         login_hata = request.GET.get("login_hata", "")
 
@@ -582,23 +567,7 @@ class GirisView(View):
     template_name = "karsilastirma/giris.html"
 
     def get(self, request):
-        # Artık bu sayfa sadece fallback — modal olan ana sayfaya yönlendir
-        if request.user.is_authenticated:
-            if not request.user.is_staff:
-                try:
-                    abonelik = request.user.abonelik
-                    if not abonelik.erisim_var_mi:
-                        return render(request, "karsilastirma/abonelik_bitti.html", {
-                            "bitis": abonelik.bitis,
-                            "plan":  abonelik.plan,
-                        }, status=403)
-                except Abonelik.DoesNotExist:
-                    return render(request, "karsilastirma/abonelik_bitti.html", {
-                        "bitis": None,
-                        "plan":  None,
-                    }, status=403)
-            return redirect('arama')
-        return redirect('arama')  # Giriş modali ana sayfada açılacak
+        return redirect("arama")
 
     def post(self, request):
         kullanici_adi = request.POST.get("kullanici_adi", "").strip()
@@ -607,44 +576,34 @@ class GirisView(View):
 
         kullanici = authenticate(request, username=kullanici_adi, password=sifre)
         if kullanici is not None:
-            login(request, kullanici)
+            if not kullanici.is_staff:
+                engel = abonelik_engeli(request, kullanici)
+                if engel is not None:
+                    return engel
 
-            # Abonelik kontrolü: süresi dolmuşsa bilgilendirme sayfası
+            login(request, kullanici)
             if not kullanici.is_staff:
                 request.session.set_expiry(kullanici.last_login + OTURUM_SURESI)
-                try:
-                    abonelik = kullanici.abonelik
-                    if not abonelik.erisim_var_mi:
-                        return render(request, "karsilastirma/abonelik_bitti.html", {
-                            "bitis": abonelik.bitis,
-                            "plan":  abonelik.plan,
-                        }, status=403)
+                abonelik = kullanici.abonelik
+                # ── Tek oturum kontrolü (demo ve deneme kullanıcılar muaf) ─────
+                if abonelik.plan not in ("demo", "deneme"):
+                    # Session'ı hemen DB'ye yaz — key'in garantili olması için
+                    request.session.save()
+                    yeni_key = request.session.session_key
 
-                    # ── Tek oturum kontrolü (demo ve deneme kullanıcılar muaf) ─────
-                    if abonelik.plan not in ("demo", "deneme"):
-                        # Session'ı hemen DB'ye yaz — key'in garantili olması için
-                        request.session.save()
-                        yeni_key = request.session.session_key
+                    # Önceki aktif session varsa DB'den sil
+                    eski_key = abonelik.session_key
+                    if eski_key and eski_key != yeni_key:
+                        from django.contrib.sessions.backends.db import SessionStore
+                        try:
+                            SessionStore(eski_key).delete()
+                        except Exception:
+                            pass
 
-                        # Önceki aktif session varsa DB'den sil
-                        eski_key = abonelik.session_key
-                        if eski_key and eski_key != yeni_key:
-                            from django.contrib.sessions.backends.db import SessionStore
-                            try:
-                                SessionStore(eski_key).delete()
-                            except Exception:
-                                pass
-
-                        # Yeni session key'i kaydet
-                        abonelik.session_key = yeni_key or ""
-                        abonelik.save(update_fields=["session_key"])
-                    # ─────────────────────────────────────────────────────
-
-                except Abonelik.DoesNotExist:
-                    return render(request, "karsilastirma/abonelik_bitti.html", {
-                        "bitis": None,
-                        "plan":  None,
-                    }, status=403)
+                    # Yeni session key'i kaydet
+                    abonelik.session_key = yeni_key or ""
+                    abonelik.save(update_fields=["session_key"])
+                # ─────────────────────────────────────────────────────
 
             return redirect(next_url)
         else:
@@ -879,6 +838,7 @@ def _abonelik_paneli():
     from datetime import timedelta
 
     bugun = timezone.localdate()
+    Abonelik.suresi_dolanlari_kapat()
     hafta_sonu = bugun + timedelta(days=7)
     kullanicilar = User.objects.filter(is_staff=False).select_related("abonelik").order_by("username")
     aktif = [u.abonelik for u in kullanicilar if hasattr(u, "abonelik") and u.abonelik.erisim_var_mi]

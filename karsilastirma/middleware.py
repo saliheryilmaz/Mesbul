@@ -18,11 +18,27 @@ Nasıl çalışır:
 from datetime import timedelta
 
 from django.contrib.auth import logout
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.utils import timezone
+
+from .models import Abonelik
 
 
 OTURUM_SURESI = timedelta(hours=12)
+
+
+def abonelik_engeli(request, kullanici):
+    abonelik = getattr(kullanici, "abonelik", None)
+    if abonelik and abonelik.erisim_var_mi:
+        return None
+    if abonelik and abonelik.aktif:
+        Abonelik.objects.filter(pk=abonelik.pk, bitis__lt=timezone.localdate()).update(aktif=False)
+    if request.user.is_authenticated:
+        logout(request)
+    return render(request, "karsilastirma/abonelik_bitti.html", {
+        "bitis": abonelik.bitis if abonelik else None,
+        "pasif": abonelik and not abonelik.suresi_doldu_mu(),
+    }, status=403)
 
 
 class TekOturumMiddleware:
@@ -43,23 +59,14 @@ class TekOturumMiddleware:
                 if request.session.get_expiry_date() > bitis:
                     request.session.set_expiry(bitis)
 
-            try:
-                from karsilastirma.models import Abonelik
+            engel = abonelik_engeli(request, request.user)
+            if engel is not None:
+                return engel
 
-                # DB'den taze oku — ORM cache'ini atla
-                abonelik = Abonelik.objects.get(kullanici_id=request.user.pk)
-
-                # Demo ve deneme kullanıcılar tek oturum kısıtından muaf
-                if abonelik.plan in ("demo", "deneme"):
-                    return self.get_response(request)
-
-                kayitli_key = abonelik.session_key or ""
-                mevcut_key  = request.session.session_key or ""
-
-                if kayitli_key and mevcut_key and kayitli_key != mevcut_key:
+            abonelik = request.user.abonelik
+            if abonelik.plan not in ("demo", "deneme"):
+                if abonelik.session_key and abonelik.session_key != request.session.session_key:
                     logout(request)
                     return redirect("/?login_hata=oturum&u=")
-            except Exception:
-                pass
 
         return self.get_response(request)

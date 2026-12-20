@@ -27,7 +27,7 @@ class KullaniciAdmin(UserAdmin):
             ab = obj.abonelik
             if ab.erisim_var_mi:
                 return mark_safe('<span style="color:green;font-weight:bold">✓ Aktif</span>')
-            return mark_safe('<span style="color:red;font-weight:bold">✗ Süresi Doldu</span>')
+            return mark_safe('<span style="color:red;font-weight:bold">Kapalı</span>')
         except Abonelik.DoesNotExist:
             return mark_safe('<span style="color:gray">— Yok</span>')
     abonelik_durumu.short_description = "Abonelik"
@@ -50,6 +50,10 @@ admin.site.register(User, KullaniciAdmin)
 
 @admin.register(Abonelik)
 class AbonelikAdmin(admin.ModelAdmin):
+    def get_queryset(self, request):
+        Abonelik.suresi_dolanlari_kapat()
+        return super().get_queryset(request)
+
     list_display  = ("kullanici", "plan", "baslangic", "bitis", "aktif", "kalan_gun")
     list_filter   = ("plan", "aktif")
     search_fields = ("kullanici__username", "kullanici__email")

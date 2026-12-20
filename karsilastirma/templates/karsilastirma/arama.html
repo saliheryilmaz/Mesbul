@@ -333,6 +333,16 @@
   }
 
   /* Main */
+  .abonelik-uyari {
+    margin-bottom: 1rem;
+    padding: .875rem 1rem;
+    background: #fffbeb;
+    border: 1px solid #fcd68a;
+    border-radius: 12px;
+    color: #92400e;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
   .main {
     max-width: 760px;
     margin: 0 auto;
@@ -692,6 +702,16 @@
 </header>
 
 <main class="main">
+  {% if not request.user.is_staff %}
+  {% with kalan_gun=request.user.abonelik.kalan_gun %}
+  {% if kalan_gun != None and kalan_gun <= 3 %}
+    <div class="abonelik-uyari" role="status">
+      <strong>{% if kalan_gun == 0 %}Bugün aboneliğinizin son günü.{% else %}Aboneliğinizin bitmesine {{ kalan_gun }} gün kaldı.{% endif %}</strong>
+      <div>Son kullanım günü {{ request.user.abonelik.bitis|date:"j F Y" }}. Yenilemek için yöneticinizle iletişime geçin.</div>
+    </div>
+  {% endif %}
+  {% endwith %}
+  {% endif %}
 
   {% if demo_mod %}
   <div class="sources">

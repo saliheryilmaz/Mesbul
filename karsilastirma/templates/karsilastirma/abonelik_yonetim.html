@@ -102,9 +102,8 @@ dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
         </div></td>
         <td>
           {% if not a %}<span class="pill">Abonelik yok</span>
-          {% elif not a.aktif %}<span class="pill">Pasif</span>
           {% elif a.erisim_var_mi %}<span class="pill ok">Aktif</span>
-          {% else %}<span class="pill closed">Süresi doldu</span>{% endif %}
+          {% else %}<span class="pill closed">Kapalı</span>{% endif %}
         </td>
         <td>{{ a.get_plan_display|default:"—" }}</td>
         <td {% if a.erisim_var_mi and a.bitis <= hafta_sonu %}class="soon"{% endif %}>{{ a.bitis|date:"d M Y"|default:"—" }}</td>
@@ -117,7 +116,7 @@ dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
         </td>
         {% endif %}
         <td><button class="edit" data-url="{% url 'abonelik_kaydet' u.id %}"
-                    data-end="{{ a.bitis|date:'Y-m-d' }}" data-enabled="{% if not a or a.aktif %}1{% endif %}"
+                    data-end="{{ a.bitis|date:'Y-m-d' }}" data-enabled="{% if not a or a.erisim_var_mi %}1{% endif %}"
                     aria-label="{{ u.username }} aboneliğini düzenle">Düzenle</button></td>
       </tr>
       {% endwith %}

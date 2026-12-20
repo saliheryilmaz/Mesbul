@@ -87,7 +87,9 @@
   <div class="icon">🔒</div>
   <h1>Erişim Sınırlı</h1>
 
-  {% if bitis %}
+  {% if pasif %}
+    <p>Aboneliğiniz kapalı. Erişim için yöneticinizle iletişime geçin.</p>
+  {% elif bitis %}
     <p>Aboneliğinizin süresi <strong>{{ bitis }}</strong> tarihinde dolmuştur. Sistemi kullanmaya devam etmek için aboneliğinizi yenileyin.</p>
     <div class="info-box">
       📞 Abonelik yenileme için yöneticinizle iletişime geçin.

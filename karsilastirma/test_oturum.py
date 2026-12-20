@@ -39,3 +39,29 @@ class OturumTestleri(TestCase):
         User.objects.create_user("yonetici", password="test", is_staff=True)
         self.client.post("/giris/", {"kullanici_adi": "yonetici", "sifre": "test"})
         self.assertEqual(self.client.session.get_expiry_age(), settings.SESSION_COOKIE_AGE)
+
+    def test_suresi_dolmus_abonelik_oturum_acamaz(self):
+        Abonelik.objects.update(bitis=timezone.localdate() - timedelta(days=1))
+        response = self.client.post("/giris/", {"kullanici_adi": "bayi", "sifre": "test"})
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.bayi.refresh_from_db()
+        self.assertIsNone(self.bayi.last_login)
+        self.assertFalse(Abonelik.objects.get(kullanici=self.bayi).aktif)
+
+    def test_geri_sayim_ve_acik_oturumun_kapanmasi(self):
+        self.client.force_login(self.bayi)
+        self.assertNotContains(self.client.get("/"), 'class="abonelik-uyari"')
+        for gun in (3, 2, 1, 0):
+            Abonelik.objects.update(bitis=timezone.localdate() + timedelta(days=gun))
+            mesaj = f"{gun} gün kaldı" if gun else "Bugün aboneliğinizin son günü"
+            self.assertContains(self.client.get("/"), mesaj)
+        Abonelik.objects.update(bitis=timezone.localdate() - timedelta(days=1))
+        self.assertEqual(self.client.get("/notlar/").status_code, 403)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_panel_suresi_gecen_aboneligi_kapatir(self):
+        Abonelik.objects.update(bitis=timezone.localdate() - timedelta(days=1))
+        self.client.force_login(User.objects.create_user("admin", is_staff=True))
+        self.assertContains(self.client.get("/abonelikler/"), "Kapalı")
+        self.assertFalse(Abonelik.objects.get(kullanici=self.bayi).aktif)

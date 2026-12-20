@@ -1,0 +1,100 @@
+<style>
+.destek-ac{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;font-size:.85rem;font-family:inherit;font-weight:600;color:#ffac7f;min-height:40px;white-space:nowrap;padding:0 .4rem}
+.destek-ac:hover{text-decoration:underline}
+.destek-ac.acik-zemin{color:#924019}
+.destek-pencere{position:fixed;inset:0;margin:auto;width:min(440px,94vw);max-height:90dvh;padding:clamp(20px,5vw,30px);border:0;border-radius:18px;background:#fff;color:#172238;text-align:left;box-shadow:0 18px 65px #02061740;box-sizing:border-box}
+.destek-pencere::backdrop{background:#060d1caa}
+.destek-pencere h2{font-size:1.35rem;margin:0 0 1.2rem}
+.destek-pencere label{display:block;margin-top:1rem;font-size:.87rem;font-weight:600}
+.destek-pencere input,.destek-pencere textarea{display:block;box-sizing:border-box;width:100%;margin-top:.45rem;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#172238;padding:.75rem;font-weight:400;line-height:1.4;font-family:inherit;font-size:1rem;resize:vertical;outline-color:#e85d26}
+.destek-pencere button{cursor:pointer;font-family:inherit;font-weight:600;font-size:.94rem;border-radius:8px;min-height:44px;padding:.65rem 1rem;border:0}
+.destek-islem{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.25rem}
+.destek-kapat{background:#eef2f7;color:#334155}
+.destek-gonder{background:#bf4515;color:white}
+.destek-gonder:disabled{opacity:.65}
+.destek-pencere p{font-size:.9rem;line-height:1.55;margin-top:.7rem;color:#475569}
+.destek-pencere [role=alert]{color:#b42318}
+@media(max-width:640px){.topbar-right .destek-ac span{display:none}.topbar-right .destek-ac{padding:0}.topbar-right{gap:.4rem}}
+@media(max-width:440px){
+  .topbar-left{gap:.4rem}
+  .topbar-right .btn-logout-sm,.topbar-left .back-btn,.topbar-right .meta-pill{padding:.35rem}
+  .topbar-right .btn-logout-sm svg,.topbar-left .back-btn svg{display:none}
+  .header-inner .destek-ac{padding:0;font-size:.8rem}
+}
+.auth-contact .destek-ac{display:flex;margin:0 auto}
+.destek-pencere [hidden]{display:none}
+.destek-pencere a{color:#913a13;font-size:.9rem;font-weight:600;display:inline-block;padding:.5rem 0;overflow-wrap:anywhere}
+</style>
+<dialog class="destek-pencere" id="teknik-destek" aria-labelledby="destek-baslik">
+  <h2 id="destek-baslik">Teknik destek</h2>
+  {% if request.resolver_match.url_name != 'destek_merkezi' %}
+  {% if request.user.is_authenticated and request.user.abonelik.plan != "demo" or request.user.is_staff %}
+    <a href="{% url 'destek_merkezi' %}">{% if request.user.is_staff %}Destek merkezini aç{% else %}Taleplerim ve yanıtlar{% endif %} →</a>
+  {% endif %}
+  {% endif %}
+  <form method="post" action="{% url 'teknik_destek' %}">
+    {% csrf_token %}
+    <label>Telefon veya e-posta
+      <input name="iletisim" maxlength="254" required autocomplete="off" value="{{ request.user.email|default:'' }}">
+    </label>
+    <label>Nasıl yardımcı olabiliriz?
+      <textarea name="mesaj" rows="4" maxlength="2000" required placeholder="Sorunu ve hangi adımda yaşadığınızı yazın."></textarea>
+    </label>
+    <p>Şifrenizi paylaşmayın. Yanıt için yukarıdaki iletişim bilgisini kullanacağız.</p>
+    <p role="alert"></p>
+    <div class="destek-islem">
+      <button type="button" class="destek-kapat">Vazgeç</button>
+      <button type="submit" class="destek-gonder">Talep gönder</button>
+    </div>
+    <a href="mailto:{{ destek_email }}?subject=MesBul%20Teknik%20Destek">{{ destek_email }}</a>
+  </form>
+  <div hidden role="status">
+    <p></p>
+    <div class="destek-islem"><button class="destek-kapat">Kapat</button></div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('teknik-destek');
+  const form = dialog.querySelector('form');
+  const result = dialog.querySelector('[role=status]');
+  const error = form.querySelector('[role=alert]');
+  const send = form.querySelector('.destek-gonder');
+  document.querySelectorAll('.destek-ac').forEach(button => button.addEventListener('click', () => dialog.showModal()));
+  dialog.querySelectorAll('.destek-kapat').forEach(button => button.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('close', () => {
+    if (!result.hidden) {
+      {% if request.resolver_match.url_name == 'destek_merkezi' %}
+      window.location.assign("{% url 'destek_merkezi' %}");
+      {% endif %}
+      result.hidden = true;
+      form.hidden = false;
+    }
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (send.disabled) return;
+    send.disabled = true;
+    send.textContent = 'Gönderiliyor…';
+    error.textContent = '';
+    try {
+      const response = await fetch(form.action, {method:'POST', body:new FormData(form)});
+      const data = await response.json();
+      if (!response.ok || !data.numara) {
+        error.textContent = data.hata || 'Talep gönderilemedi. Lütfen tekrar deneyin.';
+        return;
+      }
+      form.reset();
+      form.hidden = true;
+      result.hidden = false;
+      result.querySelector('p').textContent = 'Talebiniz alındı. Talep numaranız #' + data.numara;
+      result.querySelector('button').focus();
+    } catch {
+      error.textContent = 'Gönderim doğrulanamadı. Bağlantınızı kontrol edin.';
+    } finally {
+      send.disabled = false;
+      send.textContent = 'Talep gönder';
+    }
+  });
+})();
+</script>

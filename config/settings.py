@@ -46,6 +46,7 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'karsilastirma.destek.destek_bilgileri',
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
@@ -94,6 +95,7 @@ EMAIL_USE_TLS         = True
 EMAIL_HOST_USER       = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD   = os.getenv('EMAIL_HOST_PASSWORD', '')  # Gmail App Password
 DEFAULT_FROM_EMAIL    = os.getenv('EMAIL_HOST_USER', '')
+DESTEK_ALICI_EMAIL = os.getenv("DESTEK_ALICI_EMAIL") or "talhasaliheryilmaz@gmail.com"
 ILETISIM_ALICI_EMAIL  = os.getenv('ILETISIM_ALICI_EMAIL', os.getenv('EMAIL_HOST_USER', ''))
 
 # Cache — DB backend (tüm worker'lar aynı tabloyu okur, process restart'tan etkilenmez)

@@ -102,7 +102,9 @@
   {% endif %}
 
   <a href="/" class="btn">🔄 Tekrar Dene</a>
+    <button type="button" class="destek-ac acik-zemin" aria-haspopup="dialog" aria-controls="teknik-destek">Teknik destek</button>
   <a href="{% url 'cikis' %}" class="logout-link">Çıkış Yap</a>
 </div>
+{% include "karsilastirma/_destek.html" %}
 </body>
 </html>

@@ -197,3 +197,25 @@ class LastikTerimi(models.Model):
 
     def __str__(self):
         return self.kod
+
+
+class DestekTalebi(models.Model):
+    class Durum(models.TextChoices):
+        YENI = "yeni", "Yeni"
+        INCELENIYOR = "inceleniyor", "İnceleniyor"
+        COZULDU = "cozuldu", "Çözüldü"
+
+    kullanici = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    iletisim = models.CharField("E-posta veya telefon", max_length=254)
+    mesaj = models.TextField("Mesaj", max_length=2000)
+    yanit = models.TextField("Destek yanıtı", max_length=2000, blank=True)
+    durum = models.CharField("Durum", max_length=16, choices=Durum.choices, default=Durum.YENI)
+    tarih = models.DateTimeField("Gönderim tarihi", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Teknik destek talebi"
+        verbose_name_plural = "Teknik destek talepleri"
+        ordering = ["-tarih"]
+
+    def __str__(self):
+        return f"Destek #{self.pk} · {self.iletisim}"

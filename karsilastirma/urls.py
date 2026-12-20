@@ -1,4 +1,5 @@
 from django.urls import path
+from .destek import teknik_destek, destek_merkezi
 from .views import (SozlukView, AramaView, SonuclarView, GirisView, CikisView,
                     AbonelikYonetimView, AbonelikKaydetView,
                     KullaniciEkleView, OdemeGecmisiView, OdemeEkleView,
@@ -8,6 +9,8 @@ from .views import (SozlukView, AramaView, SonuclarView, GirisView, CikisView,
 from .wheel_size import AracEbatView
 
 urlpatterns = [
+    path("destek/", destek_merkezi, name="destek_merkezi"),
+    path("teknik-destek/", teknik_destek, name="teknik_destek"),
     path("arac-ebat/", AracEbatView.as_view(), name="arac_ebat"),
     path("sozluk/", SozlukView.as_view(), name="lastik_sozlugu"),
     path("",                              AramaView.as_view(),           name="arama"),

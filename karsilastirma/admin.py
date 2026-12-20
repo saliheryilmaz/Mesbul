@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 from django.utils.html import format_html, mark_safe
 
-from .models import Abonelik, AramaGecmisi, Odeme, Notlar, LastikTerimi
+from .models import DestekTalebi, Abonelik, AramaGecmisi, Odeme, Notlar, LastikTerimi
 
 
 # ── Abonelik inline — User admin içinde görünür ──────────────────────────────
@@ -111,3 +111,15 @@ class LastikTerimiAdmin(admin.ModelAdmin):
     list_display = ("kod", "kategori", "kisa_aciklama")
     list_filter = ("kategori",)
     search_fields = ("kod", "kisa_aciklama", "detayli_aciklama")
+
+
+@admin.register(DestekTalebi)
+class DestekTalebiAdmin(admin.ModelAdmin):
+    list_display = ("id", "tarih", "kullanici", "iletisim", "durum")
+    list_filter = ("durum", "tarih")
+    list_editable = ("durum",)
+    search_fields = ("kullanici__username", "iletisim", "mesaj")
+    readonly_fields = ("kullanici", "iletisim", "mesaj", "tarih")
+
+    def has_add_permission(self, request):
+        return False

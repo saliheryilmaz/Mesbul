@@ -360,6 +360,7 @@ button.m-card-fiyat{
   </div>
   <div class="topbar-right">
     <div class="meta-pill"><span id="visible-count">{{ sonuc_sayisi }}</span> ürün</div>
+    <button type="button" class="destek-ac" aria-haspopup="dialog" aria-controls="teknik-destek"><span>Teknik&nbsp;</span>Destek</button>
     <a href="{% url 'cikis' %}" class="btn-logout-sm">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       Çıkış
@@ -983,5 +984,6 @@ function satirNotAc(toptanci, marka, model, dot) {
   {{ temsilciler|json_script:"temsilci-verileri" }}
   {% include "karsilastirma/_temsilci.html" %}
 {% endif %}
+{% include "karsilastirma/_destek.html" %}
 </body>
 </html>

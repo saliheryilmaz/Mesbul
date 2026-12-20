@@ -1,0 +1,105 @@
+{% load static %}
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teknik destek · MesBul</title>
+{% include "karsilastirma/_app_icons.html" %}
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#162239;font:15px/1.55 Inter,system-ui,sans-serif}
+header{background:#181c25;color:white}
+main,header div{width:min(900px,92%);margin:auto}
+header div,.row,nav,summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header div{height:68px}
+header a{color:#edf2fa;margin-left:auto}
+header img{width:38px;border-radius:8px}
+a{color:#a43d12;font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+main{padding:32px 0 60px}
+h1{font-size:clamp(23px,4vw,32px);letter-spacing:-.035em;margin:0}
+.row{justify-content:space-between}
+nav{margin:20px 0;gap:5px}
+nav a{padding:9px 13px;border-radius:9px;font-size:14px;color:#516076}
+nav [aria-current]{background:#1b293e;color:white}
+details,.empty{background:white;border:1px solid #dde4ef;border-radius:14px;margin-bottom:12px;box-shadow:0 3px 8px #19304d06}
+summary{padding:18px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'⌄';color:#536680;font-size:20px}
+details[open] summary::after{transform:rotate(180deg)}
+.preview{flex:1;min-width:0}
+.preview div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+small{color:#586980}
+.status{padding:5px 10px;font-size:13px;font-weight:600;border-radius:8px;background:#fff2e6;color:#963810}
+.inceleniyor{background:#eaf2ff;color:#244eb3}
+.cozuldu,.success{background:#dcfce7;color:#166534}
+.content,.empty,.success{padding:20px;overflow-wrap:anywhere}
+.content{border-top:1px solid #e6ebf2}
+.reply,.success{border-radius:10px;padding:14px;margin:14px 0}
+.reply{background:#f1f5fa}
+label{display:block;font-weight:600;margin:12px 0}
+textarea,select,button{font:inherit;border:1px solid #cfd9e6;border-radius:9px;padding:10px 14px;background:white;color:inherit}
+textarea{display:block;width:100%;margin-top:6px;resize:vertical;font-size:16px}
+main button,.row .destek-ac{background:#bd4312;color:white;border:0;cursor:pointer;padding:11px 16px;border-radius:9px;font-weight:600}
+@media(max-width:560px){summary{gap:6px;padding:12px}.content{padding:14px}nav a{padding:8px;font-size:13px}small{font-size:12px}.row select,.row button{width:100%}}
+</style>
+</head>
+<body>
+<header><div><img src="{% static 'karsilastirma/favicon1.png' %}" alt=""><strong>MesBul</strong><a href="{% url 'arama' %}">← Ana sayfa</a></div></header>
+<main>
+<div class="row">
+  <h1>{% if yonetici %}Destek merkezi{% else %}Destek taleplerim{% endif %}</h1>
+  {% if not yonetici %}<button class="destek-ac" type="button" aria-haspopup="dialog">Yeni talep</button>{% endif %}
+</div>
+{% for message in messages %}<p class="success" role="status">{{ message }}</p>{% endfor %}
+<nav aria-label="Duruma göre filtrele">
+  <a href="{% url 'destek_merkezi' %}" {% if not durum %}aria-current="page"{% endif %}>Tümü</a>
+  {% for kod,ad in durumlar %}<a href="?durum={{ kod }}" {% if kod == durum %}aria-current="page"{% endif %}>{{ ad }}</a>{% endfor %}
+</nav>
+{% for t in sayfa %}
+<details>
+  <summary>
+    <div class="preview">
+      <small>#{{ t.pk }} · {{ t.tarih|date:"d M Y H:i" }}</small>
+      {% if yonetici %}<div><strong>{{ t.kullanici.username|default:"Ziyaretçi" }}</strong> · {{ t.iletisim }}</div>{% endif %}
+      <div>{{ t.mesaj|truncatechars:100 }}</div>
+    </div>
+    <span class="status {{ t.durum }}">{{ t.get_durum_display }}</span>
+  </summary>
+  <div class="content">
+    {{ t.mesaj|linebreaksbr }}
+    {% if yonetici %}
+      <p>{% if '@' in t.iletisim %}<a href="mailto:{{ t.iletisim|urlencode }}?subject=MesBul%20%23{{ t.pk }}">E-posta gönder</a>{% else %}<a href="tel:{{ t.iletisim|cut:' ' }}">Telefonla ara</a>{% endif %} · {{ t.iletisim }}</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="numara" value="{{ t.pk }}">
+        {% if t.kullanici_id %}
+          <label>MesBul’da kullanıcıya gösterilecek yanıt<textarea name="yanit" rows="3" maxlength="2000">{{ t.yanit }}</textarea></label>
+        {% endif %}
+        <div class="row">
+          <select name="durum" aria-label="Talep durumu">
+          {% for kod,ad in durumlar %}<option value="{{ kod }}" {% if kod == t.durum %}selected{% endif %}>{{ ad }}</option>{% endfor %}
+          </select>
+          <button type="submit">Kaydet</button>
+        </div>
+      </form>
+    {% elif t.yanit %}
+      <div class="reply"><strong>MesBul destek ekibi</strong><br>{{ t.yanit|linebreaksbr }}</div>
+    {% endif %}
+  </div>
+</details>
+{% empty %}
+<div class="empty">{% if durum %}Bu durumda talep bulunmuyor.{% else %}Henüz destek talebi yok.{% endif %}</div>
+{% endfor %}
+{% if sayfa.has_other_pages %}
+<div class="row">
+  {% if sayfa.has_previous %}<a href="?durum={{ durum }}&sayfa={{ sayfa.previous_page_number }}">Önceki</a>{% endif %}
+  {{ sayfa.number }} / {{ sayfa.paginator.num_pages }}
+  {% if sayfa.has_next %}<a href="?durum={{ durum }}&sayfa={{ sayfa.next_page_number }}">Sonraki</a>{% endif %}
+</div>
+{% endif %}
+</main>
+{% if not yonetici %}{% include "karsilastirma/_destek.html" %}{% endif %}
+</body>
+</html>

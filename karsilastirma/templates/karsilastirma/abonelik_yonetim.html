@@ -116,7 +116,7 @@ dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
         </td>
         {% endif %}
         <td><button class="edit" data-url="{% url 'abonelik_kaydet' u.id %}"
-                    data-end="{{ a.bitis|date:'Y-m-d' }}" data-enabled="{% if not a or a.erisim_var_mi %}1{% endif %}"
+                    data-end="{{ a.bitis|date:'Y-m-d' }}" data-stok="{{ a.meslas_stok|yesno:'1,0,0' }}" data-enabled="{% if not a or a.erisim_var_mi %}1{% endif %}"
                     aria-label="{{ u.username }} aboneliğini düzenle">Düzenle</button></td>
       </tr>
       {% endwith %}
@@ -137,6 +137,7 @@ dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
       {% for kod, ad in planlar %}<option value="{{ kod }}" {% if kod == form_data.plan or not form_data.plan and kod == 'demo' %}selected{% endif %}>{{ ad }}{% if kod == 'deneme' %} (1 hafta){% endif %}</option>{% endfor %}
     </select></label>
     <label>Abonelik bitiş tarihi<input type="date" name="bitis" value="{{ form_data.bitis }}" required></label>
+    <label class="check"><input type="checkbox" name="meslas_stok">Meslas stoklarını göster (demo hariç)</label>
     <button class="primary">Kullanıcı oluştur</button>
   </form>
 </dialog>
@@ -166,6 +167,7 @@ dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
       {% for kod, ad in planlar %}<option value="{{ kod }}">{{ ad }}</option>{% endfor %}
     </select></label>
     <label>Bitiş tarihi<input type="date" name="bitis" required></label>
+    <label class="check"><input type="checkbox" name="meslas_stok">Meslas stoklarını göster (demo hariç)</label>
     <label class="check"><input type="checkbox" name="aktif">Abonelik aktif</label>
     <button class="primary">Değişiklikleri kaydet</button>
   </form>
@@ -227,6 +229,7 @@ for (const button of document.querySelectorAll('.edit')) {
     form.action = button.dataset.url;
     form.elements.plan.value = row.dataset.plan === 'none' ? 'demo' : row.dataset.plan;
     form.elements.bitis.value = button.dataset.end;
+    form.elements.meslas_stok.checked = button.dataset.stok === '1';
     form.elements.aktif.checked = button.dataset.enabled === '1';
     editor.showModal();
   };

@@ -24,11 +24,12 @@ import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .ebat import ebat_eslesir, standart_ebat
+from .degerler import atla, fiyat_oku, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 CACHE_KEY        = "otosemih_tum_urunler_m1"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
@@ -121,12 +122,13 @@ def otosemih_verileri_getir() -> list[LastikUrun]:
     for urun in root.findall("urun"):
         try:
             fiyat_str = _cdata_temizle(urun.findtext("kdvdahilfiyati", "0"))
-            fiyat     = float(fiyat_str or "0")
+            fiyat     = fiyat_oku(fiyat_str or "0")
             if fiyat == 0:
+                atla("fiyat")
                 continue
 
             miktar_str = _cdata_temizle(urun.findtext("stokadedi", "0"))
-            miktar     = int(float(miktar_str or "0"))
+            miktar     = stok_oku(miktar_str or "0")
 
             urun_adi  = _cdata_temizle(urun.findtext("urunismi",          ""))
             aciklama  = _cdata_temizle(urun.findtext("urunaciklamasi",     ""))
@@ -148,8 +150,7 @@ def otosemih_verileri_getir() -> list[LastikUrun]:
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[OtoSemih] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -163,16 +164,15 @@ def otosemih_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUru
     """
     tum_urunler = otosemih_verileri_getir()
 
-    ebat_upper   = ebat.strip().upper().replace(" ", "")
+    ebat_temiz = standart_ebat(ebat)
     marka_upper  = marka.strip().upper()
     mevsim_temiz = mevsim.strip().lower()
 
     sonuclar = []
     for u in tum_urunler:
-        urun_upper = u.urun_adi.upper().replace(" ", "")
 
         # Ebat eşleşmesi
-        if ebat_upper and ebat_upper not in urun_upper:
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, u.urun_adi):
             continue
 
         # Marka filtresi — marka alanında VEYA ürün adında ara

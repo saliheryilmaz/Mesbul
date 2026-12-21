@@ -65,9 +65,19 @@
   });
   guide.addEventListener('click', event => {
     if (event.target.closest('[data-retry]')) load(lastQuery);
+    const form = document.getElementById('arama-form');
+    const team = event.target.closest('[data-team]');
+    if (team) {
+      form.elements.ebat.value = team.dataset.team;
+      form.elements.arka.value = team.dataset.rear;
+      form.elements.arka.closest('details').open = true;
+      form.requestSubmit();
+      return;
+    }
     const size = event.target.closest('[data-size]');
     if (!size) return;
     const input = document.querySelector('#arama-form [name=ebat]');
+    form.elements.arka.value = '';
     input.value = size.dataset.size;
     guide.open = false;
     input.focus();

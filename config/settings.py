@@ -78,6 +78,9 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = []
 WHITENOISE_ROOT = BASE_DIR / 'public'
+# collectstatic çalıştırılmamış yerel kurulumlarda uygulama dosyalarını da bul.
+WHITENOISE_USE_FINDERS = DEBUG or not STATIC_ROOT.is_dir()
+WHITENOISE_AUTOREFRESH = WHITENOISE_USE_FINDERS
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LANGUAGE_CODE = 'tr'
 TIME_ZONE = 'Europe/Istanbul'
@@ -96,6 +99,7 @@ EMAIL_HOST_USER       = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD   = os.getenv('EMAIL_HOST_PASSWORD', '')  # Gmail App Password
 DEFAULT_FROM_EMAIL    = os.getenv('EMAIL_HOST_USER', '')
 DESTEK_ALICI_EMAIL = os.getenv("DESTEK_ALICI_EMAIL") or "talhasaliheryilmaz@gmail.com"
+DESTEK_WHATSAPP = os.getenv("DESTEK_WHATSAPP", "905533845160")
 ILETISIM_ALICI_EMAIL  = os.getenv('ILETISIM_ALICI_EMAIL', os.getenv('EMAIL_HOST_USER', ''))
 
 # Cache — DB backend (tüm worker'lar aynı tabloyu okur, process restart'tan etkilenmez)

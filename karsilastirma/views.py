@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from hashlib import sha256
+from unicodedata import normalize
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
@@ -23,6 +24,12 @@ from django.utils import timezone
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_POST
 
+from copy import copy
+from secrets import SystemRandom
+from .bayi import demo
+from .ebat import ebat_gecerli, standart_ebat
+from .kaynak import acik_kaynaklar, dot_yili, fiyat_gecerli
+from .models import ToptanciDurumu, TeklifAyari
 from .middleware import OTURUM_SURESI, abonelik_engeli
 from .uspa_servis        import uspa_ara
 from .keskin_servis      import keskin_ara
@@ -37,7 +44,6 @@ from .asoto_servis       import asoto_ara
 from .karaoglu_servis    import karaoglu_ara
 from .cakiroglu_servis   import cakiroglu_ara
 from .ayko_servis        import ayko_ara
-from .halilyilmaz_servis import CACHE_KEY as HALILYILMAZ_KATALOG_KEY
 from .halilyilmaz_servis import halilyilmaz_ara
 from .mollaoglu_servis   import mollaoglu_ara
 from .katalog_onbellek import toptanci_sorgula
@@ -90,7 +96,6 @@ MARKA_ESLESME = {
     "continetal":        "Continental",
     "contiental":        "Continental",
     "conti":             "Continental",
-    "contı":             "Continental",
 
     # ── Bridgestone ──
     "bridgestone":       "Bridgestone",
@@ -162,7 +167,6 @@ MARKA_ESLESME = {
     # ── Debica / Dębica ──
     "debica":            "Debica",
     "dębica":            "Debica",
-    "debıca":            "Debica",
 
     # ── Dayton ──
     "dayton":            "Dayton",
@@ -230,6 +234,7 @@ MARKA_ESLESME = {
     "leao":              "Leao",
 
     # ── Westlake ──
+    "west lake":         "Westlake",
     "westlake":          "Westlake",
 
     # ── Goodride ──
@@ -263,6 +268,7 @@ MARKA_ESLESME = {
     "comforser":         "Comforser",
 
     # ── Laufenn ──
+    "laufen":            "Laufenn",
     "laufenn":           "Laufenn",
 
     # ── Zeetex ──
@@ -285,21 +291,29 @@ MARKA_ESLESME = {
 
     # ── Cachland ──
     "cachland":          "Cachland",
+
+    "diğer":             "Diğer",
+    "diger":             "Diğer",
+    "ithal":             "İthal",
+    "gt radial":         "GT Radial",
 }
 
+
+def _marka_anahtari(marka: str) -> str:
+    # XML'lerde I, İ, ı ve i + birleşik nokta aynı markada karışık gelebiliyor.
+    ad = normalize("NFKC", marka).casefold().replace("ı", "i")
+    ad = re.sub(r"[\u0307\u200b\ufeff]", "", ad)
+    return " ".join(ad.split())
+
+
 def _normalize_marka(marka: str) -> str:
-    """Marka adını normalize eder: whitespace temizle, Türkçe karakter düzelt, küçük harfe çevir, eşleşme tablosuna bak."""
-    if not marka:
-        return marka
-    temiz = " ".join(marka.strip().split())  # çoklu boşlukları tek yap
-    # Türkçe büyük İ → i, I → ı, Ş → ş vb. için özel lower
-    tr_map = str.maketrans("İIŞĞÜÖÇ", "iışğüöç")
-    anahtar = temiz.translate(tr_map).lower()
-    if anahtar in MARKA_ESLESME:
-        return MARKA_ESLESME[anahtar]
-    # Eşleşme yoksa: İlk harf büyük, geri kalanı küçük (CONTINENTAL → Continental)
-    # title() yerine capitalize() — çok kelimeli markalarda her kelime büyük
-    return " ".join(w.capitalize() for w in temiz.split())
+    anahtar = _marka_anahtari(marka)
+    if ebat_gecerli(anahtar.upper()):
+        return ""
+    marka_adi = re.sub(r"\s*-\s*(?:otomobil|motosiklet)$", "", anahtar)
+    if marka_adi in MARKA_ESLESME:
+        return MARKA_ESLESME[marka_adi]
+    return " ".join(w.capitalize() for w in anahtar.split())
 
 
 # Toptancı B2B portal linkleri ve logo bilgileri
@@ -366,12 +380,15 @@ def _meslas_stok(ebat, marka, mevsim, min_dot):
 
 
 def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
-    anahtarlar = {
-        isim: f"arama:v2:{sha256(f'{isim}:{ebat}'.encode()).hexdigest()}"
-        for isim in TOPTANCI_ARAMALARI
-    }
-    if "Halil Yılmaz" in anahtarlar:
-        anahtarlar["Halil Yılmaz"] += f":{HALILYILMAZ_KATALOG_KEY}"
+    ebat = standart_ebat(ebat)
+    ayarlar = ToptanciDurumu.objects.in_bulk()
+    anahtarlar = {}
+    for isim in TOPTANCI_ARAMALARI:
+        ayar = ayarlar.get(isim)
+        if ayar and not ayar.aktif:
+            continue
+        surum = ayar.degisim.isoformat() if ayar else ""
+        anahtarlar[isim] = "arama:v3:" + sha256(f"{isim}:{ebat}:{surum}".encode()).hexdigest()
     arama_cache = caches["arama_sonuclari"]
     gruplar = arama_cache.get_many(anahtarlar.values())
     eksikler = [isim for isim, anahtar in anahtarlar.items() if anahtar not in gruplar]
@@ -394,6 +411,10 @@ def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
                     continue
 
                 anahtar = anahtarlar[isim]
+                for urun in urunler:
+                    urun.yedek = yedek_kullanildi
+                    if isim == "NetLastik":
+                        urun.zaman = timezone.now()
                 gruplar[anahtar] = urunler
                 if not yedek_kullanildi:
                     guncel_gruplar[anahtar] = urunler
@@ -402,9 +423,25 @@ def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
         for anahtar, urunler in guncel_gruplar.items():
             arama_cache.add(anahtar, urunler, timeout=ARAMA_CACHE_TTL)
 
-    tum_sonuclar = [urun for grup in gruplar.values() for urun in grup]
+    tum_sonuclar = [urun for grup in gruplar.values() for urun in grup if fiyat_gecerli(urun)]
     tum_sonuclar.sort(key=lambda urun: urun.fiyat)
     return tum_sonuclar, hatali_toptancilar
+
+
+_KAYNAK_ADI = re.compile(
+    r"(?<!\w)(?:" + "|".join(map(re.escape, [*B2B_LINKLER, "Lastsis"])) + r")(?!\w)", re.I
+)
+
+
+def demo_adlari(request):
+    adlar = request.session.get("demo_adlari", {})
+    eksik = list(set(TOPTANCI_ARAMALARI) - adlar.keys())
+    SystemRandom().shuffle(eksik)
+    for ad in eksik:
+        adlar[ad] = f"Kaynak {len(adlar) + 1}"
+    if eksik:
+        request.session["demo_adlari"] = adlar
+    return adlar
 
 
 class AramaView(View):
@@ -420,27 +457,25 @@ class AramaView(View):
         if not request.user.is_authenticated:
             login_hata = request.GET.get("login_hata", "")
             return render(request, self.landing_template, {
-                "toptancilar": sorted(TOPTANCI_ARAMALARI, key=str.casefold),
                 "login_hata": login_hata,
                 "login_u":    request.GET.get("u", ""),
             })
 
-        gecmis     = AramaGecmisi.objects.filter(kullanici=request.user)[:8]
+        demo_mod = demo(request.user)
+        adlar = demo_adlari(request) if demo_mod else {}
+        kaynaklar = acik_kaynaklar(TOPTANCI_ARAMALARI)
+        gecmis = (request.session.get("demo_gecmis", []) if demo_mod else
+                  AramaGecmisi.objects.filter(kullanici=request.user)[:8])
         login_hata = request.GET.get("login_hata", "")
 
         return render(request, self.template_name, {
             "gecmis":      gecmis,
-            "toptancilar": sorted(TOPTANCI_ARAMALARI, key=str.casefold),
-            "b2b_linkler": B2B_LINKLER,
+            "toptancilar": sorted(adlar.get(ad, ad) for ad in kaynaklar),
             "modal_acik":  bool(login_hata),
             "login_hata":  login_hata,
             "login_u":     request.GET.get("u", ""),
-            "demo_mod": (
-                request.user.is_authenticated
-                and not request.user.is_staff
-                and hasattr(request.user, 'abonelik')
-                and request.user.abonelik.plan == "demo"
-            ),
+            "demo_mod": demo_mod,
+            "yillar": range(timezone.localdate().year, timezone.localdate().year - 8, -1),
         })
 
 
@@ -461,105 +496,112 @@ class SonuclarView(AbonelikGerekli, View):
 
     @method_decorator(gzip_page)
     def post(self, request):
-        ebat    = request.POST.get("ebat",    "").strip()
-        marka   = request.POST.get("marka",   "").strip()
-        mevsim  = request.POST.get("mevsim",  "").strip()
+        ebat = standart_ebat(request.POST.get("ebat", ""))
+        arka = standart_ebat(request.POST.get("arka", ""))
+        marka = request.POST.get("marka", "").strip()
+        marka_sorgusu = _marka_anahtari(marka)
+        mevsim = request.POST.get("mevsim", "").strip()
         min_dot = request.POST.get("min_dot", "").strip()
+        if (not ebat_gecerli(ebat) or (arka and not ebat_gecerli(arka))
+                or max(len(ebat), len(arka)) > 30 or len(marka) > 50):
+            messages.error(request, "Lastik ebadını kontrol edin. Örneğin 205/55R16 veya 2055516 yazın.")
+            return redirect("arama")
+        if mevsim not in ("Kış", "Yaz", "4 Mevsim"):
+            mevsim = ""
+        if not re.fullmatch(r"20[0-9]{2}", min_dot):
+            min_dot = ""
+        adet = request.POST.get("adet", "")
+        if adet not in ("1", "2", "4"):
+            adet = ""
+        if arka == ebat:
+            adet, arka = "4", ""
+        elif arka:
+            adet = "2"
 
-        if not ebat:
-            return render(request, "karsilastirma/arama.html",
-                          {"hata": "Lütfen lastik ebatını girin.", "toptancilar": sorted(TOPTANCI_ARAMALARI, key=str.casefold)})
-
-        # Marka, mevsim ve DOT seçimleri ham toptancı sonuçlarından uygulanır.
-        sonuclar, hatali_toptancilar = _tum_toptancilarda_ara(ebat)
-
-        # Marka adlarını normalize et (CONTINENTAL, Continenta → Continental)
-        for u in sonuclar:
-            u.marka = _normalize_marka(u.marka)
-
-        # Marka filtresi (case-insensitive)
-        if marka:
-            marka_lower = marka.lower()
-            sonuclar = [u for u in sonuclar if marka_lower in u.marka.lower()]
-
-        # DOT filtresi
-        if min_dot:
-            try:
-                min_dot_int = int(min_dot)
-                def dot_gecerli(u):
-                    dot = str(u.dot).strip()
-                    if not dot or dot == "0":
-                        return True
-                    m = re.search(r'20\d{2}', dot)
-                    if m:
-                        return int(m.group()) >= min_dot_int
-                    return True
-                sonuclar = [u for u in sonuclar if dot_gecerli(u)]
-            except ValueError:
-                pass
-
-        AramaGecmisi.objects.create(
-            kullanici=request.user if request.user.is_authenticated else None,
-            ebat=ebat,
-            marka=marka,
-            mevsim=mevsim,
-            sonuc_sayisi=len(sonuclar),
-        )
-
-        en_ucuz_fiyat = sonuclar[0].fiyat if sonuclar else None
-
-        toptanci_sayilari = dict(Counter(s.toptanci for s in sonuclar))
-
-        # Marka listesi: normalize edilmiş, case-insensitive unique, sıralı
-        # lower() → canonical form dict ile duplicate'ları kesin engelle
-        _marka_dict: dict[str, str] = {}
-        for s in sonuclar:
-            if s.marka and s.marka not in ("—", "Diğer", "Diger", ""):
-                key = s.marka.lower().strip()
-                if key not in _marka_dict:
-                    _marka_dict[key] = s.marka
-        marka_listesi = sorted(_marka_dict.values())
-
-        # İskonto bilgilerini dict olarak hazırla: {toptanci_adi: iskonto_metni}
-        iskontolar = {
-            i.toptanci_adi: i.iskonto_metni
-            for i in ToptanciIskonto.objects.filter(
+        demo_mod = demo(request.user)
+        adlar = demo_adlari(request) if demo_mod else {}
+        sekmeler = []
+        sonuclar = []
+        ebatlar = [ebat, arka] if arka else [ebat]
+        for boy in ebatlar:
+            liste, hatali = _tum_toptancilarda_ara(boy)
+            sekmeler.append({
+                "boy": boy, "aks": "Ön" if boy == ebat else "Arka",
+                "hatalar": sorted(set(hatali)), "stok": [], "stok_hatasi": False,
+            })
+            for kaynak in liste:
+                if not fiyat_gecerli(kaynak):
+                    continue
+                u = copy(kaynak)
+                u.marka = _normalize_marka(_KAYNAK_ADI.sub("", u.marka or ""))
+                if marka_sorgusu and marka_sorgusu not in _marka_anahtari(u.marka):
+                    continue
+                u.miktar = max(0, u.miktar)
+                u.fiyat = round(u.fiyat, 2)
+                u.urun_adi = _KAYNAK_ADI.sub("", u.urun_adi or "").strip()
+                u.yil = dot_yili(u.dot)
+                if min_dot and u.yil < int(min_dot) and not request.POST.get("esnek_dot"):
+                    continue
+                u.boy = boy
+                if demo_mod:
+                    u.toptanci = adlar.get(u.toptanci, "Kaynak")
+                sonuclar.append(u)
+        sonuclar.sort(key=lambda u: u.fiyat)
+        uygun = [u for u in sonuclar if (not mevsim or u.mevsim == mevsim)
+                 and u.miktar >= int(adet or 0) and u.yil >= int(min_dot or 0)]
+        gecmis = dict(ebat=ebat, marka=marka, mevsim=mevsim, sonuc_sayisi=len(uygun))
+        if demo_mod:
+            request.session["demo_gecmis"] = [gecmis] + request.session.get("demo_gecmis", [])[:7]
+            iskontolar = request.session.get("demo_iskonto", {})
+        else:
+            AramaGecmisi.objects.create(kullanici=request.user, **gecmis)
+            iskontolar = dict(ToptanciIskonto.objects.filter(
                 kullanici=request.user, toptanci_adi__in=[*TOPTANCI_ARAMALARI, "Lastsis"]
-            )
-            if i.iskonto_metni
-        }
+            ).exclude(iskonto_metni="").values_list("toptanci_adi", "iskonto_metni"))
+            if "Lastsis" in iskontolar:
+                iskontolar["Yocar"] = iskontolar.pop("Lastsis")
 
         if "Lastsis" in iskontolar:
             iskontolar["Yocar"] = iskontolar.pop("Lastsis")
 
         terimler = list(LastikTerimi.objects.all())
         kodlar = LastikKodlari(terimler)
-        for urun in sonuclar:
-            urun.kod_parcalari = kodlar.parcala(urun.urun_adi or "")
-
-        yerel_stok, stok_hatasi = _meslas_stok(ebat, marka, mevsim, min_dot)
+        teklif_urunleri = []
+        for no, u in enumerate(sonuclar):
+            u.no = no
+            u.kod_parcalari = kodlar.parcala(u.urun_adi or "")
+            teklif_urunleri.append({
+                "ad": u.urun_adi, "marka": u.marka, "ebat": u.boy, "dot": u.dot,
+                "mevsim": u.mevsim, "stok": u.miktar, "fiyat": u.fiyat, "yedek": getattr(u, "yedek", False),
+            })
+        sayilar = Counter(u.boy for u in uygun)
+        stok_izni = request.user.is_staff or (not demo_mod and request.user.abonelik.meslas_stok)
+        for sekme in sekmeler:
+            boy = sekme["boy"]
+            sekme["sayi"] = sayilar[boy]
+            if stok_izni:
+                stok, sekme["stok_hatasi"] = _meslas_stok(boy, marka, mevsim, min_dot)
+                sekme["stok"] = [urun for urun in stok if urun["adet"] >= int(adet or 1)]
+        ayar = None if demo_mod else TeklifAyari.objects.filter(kullanici=request.user).values(
+            "firma", "telefon", "yuzde", "sabit", "montaj", "saat").first()
         return render(request, self.template_name, {
-            "sonuclar":           sonuclar,
-            "yerel_stok": yerel_stok,
-            "stok_hatasi": stok_hatasi,
-            "ebat":               ebat,
-            "marka":              marka,
-            "mevsim":             mevsim,
-            "min_dot":            min_dot,
-            "en_ucuz_fiyat":      en_ucuz_fiyat,
-            "sonuc_sayisi":       len(sonuclar),
-            "toptanci_sayilari":  toptanci_sayilari,
-            "marka_listesi":      marka_listesi,
-            "b2b_linkler":        B2B_LINKLER,
-            "hatali_toptancilar": hatali_toptancilar,
-            "iskontolar":         iskontolar,
-            "temsilciler":        ortak_temsilciler(),
+            "sonuclar": sonuclar, "sekmeler": sekmeler,
+            "ebat": ebat, "arka": arka, "adet": adet,
+            "marka": marka, "mevsim": mevsim, "min_dot": min_dot,
+            "teklif_urunleri": teklif_urunleri, "teklif_ayari": ayar or {},
+            "en_ucuz_fiyat": next((u.fiyat for u in uygun if u.boy == ebat and u.miktar > 0), None),
+            "sonuc_sayisi": sayilar[ebat],
+            "toptanci_sayilari": dict(Counter(u.toptanci for u in sonuclar)),
+            "marka_listesi": sorted({u.marka for u in sonuclar
+                                     if u.marka not in ("", "—", "Diğer", "Diger")}, key=str.casefold),
+            "b2b_linkler": {} if demo_mod else B2B_LINKLER,
+            "hatali_toptancilar": sorted({adlar.get(ad, ad) for sekme in sekmeler for ad in sekme["hatalar"]}),
+            "iskontolar": iskontolar,
+            "temsilciler": {} if demo_mod else ortak_temsilciler(),
             "sozluk": {t.pk: [t.kod, t.get_kategori_display(), t.kisa_aciklama, t.detayli_aciklama]
                        for t in terimler},
-            "demo_mod":           (
-                hasattr(request.user, 'abonelik') and
-                request.user.abonelik.plan == "demo"
-            ) if not request.user.is_staff else False,
+            "demo_mod": demo_mod,
+            "yillar": range(timezone.localdate().year, timezone.localdate().year - 8, -1),
         })
 
 
@@ -643,7 +685,8 @@ class KullaniciEkleView(View):
             })
 
         yeni = User.objects.create_user(username=username, email=email, password=sifre)
-        Abonelik.objects.create(kullanici=yeni, plan=plan, bitis=bitis_tarihi, aktif=True)
+        Abonelik.objects.create(kullanici=yeni, plan=plan, bitis=bitis_tarihi, aktif=True,
+                                meslas_stok=plan != "demo" and request.POST.get("meslas_stok") == "on")
         messages.success(request, "Kullanıcı oluşturuldu.")
         return redirect('abonelik_yonetim')
 
@@ -687,6 +730,8 @@ class OdemeGecmisiView(AbonelikGerekli, View):
     template_name = "karsilastirma/odeme_gecmisi.html"
 
     def get(self, request):
+        if demo(request.user):
+            return redirect("arama")
         odemeler = Odeme.objects.filter(kullanici=request.user).order_by("-tarih")
         toplam   = sum(o.tutar for o in odemeler)
         return render(request, self.template_name, {
@@ -707,6 +752,11 @@ class IskontoYonetimView(View):
     """Her kullanıcı kendi iskonto bilgilerini AJAX ile kaydeder/listeler."""
 
     def get(self, request):
+        if demo(request.user):
+            return JsonResponse({"iskontolar": [
+                {"toptanci_adi": k, "iskonto_metni": v}
+                for k, v in request.session.get("demo_iskonto", {}).items()
+            ]})
         iskontolar = list(
             ToptanciIskonto.objects.filter(
                 kullanici=request.user, toptanci_adi__in=[*TOPTANCI_ARAMALARI, "Lastsis"]
@@ -730,6 +780,13 @@ class IskontoYonetimView(View):
         if not toptanci_adi:
             return JsonResponse({"hata": "Toptancı adı zorunlu"}, status=400)
 
+        if demo(request.user):
+            if toptanci_adi not in demo_adlari(request).values() or len(iskonto_metni) > 500:
+                return JsonResponse({"hata": "Geçersiz demo kaydı"}, status=400)
+            request.session["demo_iskonto"] = {
+                **request.session.get("demo_iskonto", {}), toptanci_adi: iskonto_metni
+            }
+            return JsonResponse({"ok": True})
         if toptanci_adi not in TOPTANCI_ARAMALARI:
             return JsonResponse({"hata": "Geçersiz toptancı"}, status=400)
 
@@ -752,6 +809,8 @@ def ortak_temsilciler():
 @method_decorator(login_required(login_url='/'), name='dispatch')
 class TemsilciYonetimView(View):
     def get(self, request):
+        if demo(request.user):
+            return JsonResponse({"temsilciler": []})
         return JsonResponse({"temsilciler": [
             {"toptanci_adi": ad, **bilgi} for ad, bilgi in ortak_temsilciler().items()
         ]})
@@ -887,6 +946,7 @@ class AbonelikKaydetView(View):
                 "plan":   plan,
                 "bitis":  bitis_tarihi,
                 "aktif":  aktif,
+                "meslas_stok": plan != "demo" and request.POST.get("meslas_stok") == "on",
             }
         )
         messages.success(request, "Abonelik güncellendi.")
@@ -900,6 +960,8 @@ class NotlarView(LoginRequiredMixin, View):
     login_url = '/'
 
     def get(self, request):
+        if demo(request.user):
+            return JsonResponse({"notlar": request.session.get("demo_notlar", [])})
         # Süresi dolmuş notları sil
         Notlar.objects.filter(kullanici=request.user, silinme__lt=timezone.now()).delete()
 
@@ -937,6 +999,13 @@ class NotEkleView(LoginRequiredMixin, View):
         if not icerik:
             return JsonResponse({"hata": "Not boş olamaz"}, status=400)
 
+        if demo(request.user):
+            notlar = request.session.get("demo_notlar", [])
+            kayit = dict(id=notlar[0]["id"] + 1 if notlar else 1, ebat=ebat[:30], marka=marka[:80],
+                         musteri=musteri[:100], icerik=icerik[:2000], kalan_gun=1,
+                         tarih=timezone.localtime().strftime("%d.%m.%Y %H:%M"))
+            request.session["demo_notlar"] = [kayit] + notlar[:49]
+            return JsonResponse(kayit, status=201)
         # Süresi dolmuş notları temizle
         Notlar.objects.filter(kullanici=request.user, silinme__lt=timezone.now()).delete()
 
@@ -963,6 +1032,11 @@ class NotSilView(LoginRequiredMixin, View):
     login_url = '/'
 
     def delete(self, request, not_id):
+        if demo(request.user):
+            request.session["demo_notlar"] = [
+                n for n in request.session.get("demo_notlar", []) if n["id"] != not_id
+            ]
+            return JsonResponse({"ok": True})
         not_obj = get_object_or_404(Notlar, pk=not_id, kullanici=request.user)
         not_obj.delete()
         return JsonResponse({"ok": True})

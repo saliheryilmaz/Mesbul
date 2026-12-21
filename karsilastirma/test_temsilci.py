@@ -12,7 +12,7 @@ class TemsilciTestleri(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_user(username="yonetici", is_staff=True)
         self.bayi = get_user_model().objects.create_user(username="bayi")
-        Abonelik.objects.create(kullanici=self.bayi, bitis=timezone.localdate())
+        Abonelik.objects.create(kullanici=self.bayi, plan="aylik", bitis=timezone.localdate())
         self.veri = {"toptanci_adi": "Oltay", "ad_soyad": "Test", "telefon": "0555"}
 
     def test_ortak_rehber_ve_kisisel_iskonto(self):

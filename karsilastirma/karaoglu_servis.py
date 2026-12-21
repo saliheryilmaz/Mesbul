@@ -26,15 +26,16 @@ NOT: InitialStockAmount = 0 olanlar atlanır.
 """
 
 import re
+from .ebat import BOYUT, ebat_eslesir, standart_ebat
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .degerler import atla, fiyat_oku, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 
 CACHE_KEY       = "karaoglu_tum_urunler_v3_m2"
@@ -42,22 +43,10 @@ CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60
 CACHE_TTL_STALE = 24 * 60 * 60
 
-# 275/45/18 veya 275/45R18 gibi formatlar
-_EBAT_RAW_RE = re.compile(r'(\d{3})/(\d{2})/(\d{2})', re.IGNORECASE)
-_EBAT_STD_RE = re.compile(r'\d{3}/\d{2}R\d{2}', re.IGNORECASE)
 _DOT_RE      = re.compile(r'20\d{2}')
 
 # Türkçe marka normalize
 _TR_MAP = str.maketrans("İIŞĞÜÖÇ", "iışğüöç")
-
-
-def _ebat_normalize(desc: str) -> str:
-    """275/45/18 → 275/45R18 dönüşümü."""
-    m = _EBAT_RAW_RE.search(desc)
-    if m:
-        return f"{m.group(1)}/{m.group(2)}R{m.group(3)}"
-    m2 = _EBAT_STD_RE.search(desc)
-    return m2.group() if m2 else ""
 
 
 def _marka_normalize(marka: str) -> str:
@@ -117,21 +106,23 @@ def karaoglu_verileri_getir() -> list[LastikUrun]:
                 rize_olmayan_adet = 0
                 for d in depolar:
                     depo_adi = (d.findtext("Depoadi") or "").strip().upper()
-                    if "RİZE" in depo_adi:
+                    if "RIZE" in depo_adi.replace("İ", "I"):
                         continue
                     try:
-                        rize_olmayan_adet += int(float(d.findtext("Adet") or "0"))
+                        rize_olmayan_adet += stok_oku(d.findtext("Adet"))
                     except (ValueError, TypeError):
                         pass
                 miktar = rize_olmayan_adet
             else:
-                miktar = int(float(_txt(p, "InitialStockAmount") or "0"))
+                miktar = stok_oku(_txt(p, "InitialStockAmount") or "0")
 
             if miktar <= 0:
+                atla("stoksuz")
                 continue
 
-            fiyat = float((_txt(p, "Price") or "0").replace(",", "."))
+            fiyat = fiyat_oku(_txt(p, "Price"))
             if fiyat < 100:
+                atla("fiyat")
                 continue
 
             desc  = _txt(p, "Description")
@@ -140,8 +131,7 @@ def karaoglu_verileri_getir() -> list[LastikUrun]:
             dot   = _txt(p, "Dot")
 
             # Ebat kontrolü
-            ebat = _ebat_normalize(desc)
-            if not ebat:
+            if not BOYUT.search(desc):
                 continue
 
             urunler.append(LastikUrun(
@@ -157,8 +147,7 @@ def karaoglu_verileri_getir() -> list[LastikUrun]:
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[Karaoğlu] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -166,18 +155,13 @@ def karaoglu_verileri_getir() -> list[LastikUrun]:
 def karaoglu_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]:
     tum = karaoglu_verileri_getir()
 
-    ebat_temiz   = ebat.strip().upper().replace(" ", "").replace("/", "")
+    ebat_temiz   = standart_ebat(ebat)
     marka_temiz  = marka.strip().upper()
     mevsim_temiz = mevsim.strip()
 
     sonuclar = []
     for u in tum:
-        # Description'daki ebatı normalize et: 205/55/16 ve 205/55R16 → 20555 16
-        # R harfini ve slash'ları kaldırarak sadece sayısal kısmı karşılaştır
-        desc_norm = re.sub(r'[/R\s]', '', u.urun_adi.upper())
-        ebat_norm = re.sub(r'[/R\s]', '', ebat_temiz)
-
-        if ebat_norm and ebat_norm not in desc_norm:
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, u.urun_adi):
             continue
         if marka_temiz and marka_temiz not in u.marka.upper() and marka_temiz not in u.urun_adi.upper():
             continue

@@ -22,16 +22,16 @@ XML yapısı:
 Ebat formatı: "175/70/13" (R yok, eğik çizgili)
 """
 
-import re
+from .ebat import ebat_eslesir, standart_ebat
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .degerler import atla, fiyat_oku, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 
 CACHE_KEY       = "keskin_tum_urunler_m1"
@@ -72,22 +72,6 @@ class LastikUrun:
         return f"{self.miktar} adet"
 
 
-def _adet_parse(deger: str) -> float:
-    """'20+', '1.00', '0.00' → float."""
-    return float((deger or "0").replace("+", "").strip() or "0")
-
-
-def _ebat_normalize(ebat: str) -> tuple[str, str]:
-    """
-    "205/55R16" → slash="205/55/16", rakam="2055516"
-    "205/55/16" → slash="205/55/16", rakam="2055516"
-    """
-    temiz = ebat.strip().upper()
-    slash = re.sub(r'R(\d)', r'/\1', temiz)
-    rakam = re.sub(r'[^0-9]', '', slash)
-    return slash, rakam
-
-
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def keskin_verileri_getir() -> list[LastikUrun]:
     try:
@@ -107,16 +91,18 @@ def keskin_verileri_getir() -> list[LastikUrun]:
     urunler = []
     for stok in root.findall("Stok"):
         try:
-            fiyat = float(stok.findtext("BAYI", "0") or "0")
+            fiyat = fiyat_oku(stok.findtext("BAYI", "0") or "0")
             if fiyat < 100:
+                atla("fiyat")
                 continue
 
             # Stok: önce ADET, 0 ise şubeleri topla
-            adet = _adet_parse(stok.findtext("ADET", "0") or "0")
+            adet = stok_oku(stok.findtext("ADET", "0") or "0")
             if adet <= 0:
                 for sube in SUBE_ALANLARI:
-                    adet += _adet_parse(stok.findtext(sube, "0") or "0")
+                    adet += stok_oku(stok.findtext(sube, "0") or "0")
             if adet <= 0:
+                atla("stoksuz")
                 continue
 
             urunler.append(LastikUrun(
@@ -134,8 +120,7 @@ def keskin_verileri_getir() -> list[LastikUrun]:
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[Keskin Lastik] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -143,23 +128,14 @@ def keskin_verileri_getir() -> list[LastikUrun]:
 def keskin_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]:
     tum_urunler = keskin_verileri_getir()
 
-    ebat_slash, ebat_rakam = _ebat_normalize(ebat)
+    ebat = standart_ebat(ebat)
     marka_upper  = marka.strip().upper()
     mevsim_temiz = mevsim.strip().lower()
 
     sonuclar = []
     for u in tum_urunler:
-        if ebat.strip():
-            urun_upper    = u.urun_adi.upper()
-            urun_no_slash = re.sub(r"Z?R(?=\d)", "", urun_upper.replace("/", "").replace(" ", ""))
-
-            eslesti = (
-                ebat_slash in urun_upper       or  # "205/55/16" in ACIKLAMA
-                ebat_rakam in urun_no_slash    or  # "2055516"   in ACIKLAMA
-                ebat_rakam in u.searchkeywords     # "2055516"   in SEARCHKEYWORDS
-            )
-            if not eslesti:
-                continue
+        if ebat and not (ebat_eslesir(ebat, u.urun_adi) or ebat_eslesir(ebat, u.searchkeywords)):
+            continue
 
         if marka_upper and (marka_upper not in u.marka.upper() and marka_upper not in u.urun_adi.upper()):
             continue

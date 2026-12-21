@@ -1,0 +1,50 @@
+{% extends "karsilastirma/_hesap.html" %}
+{% block title %}Toptancı kontrol merkezi{% endblock %}
+{% block css %}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.surface{padding:20px;display:flex;flex-direction:column;gap:14px}
+.surface .bar{padding:0}
+.good{color:#066548;background:#dcfce7}
+.bad,.error{color:#9a3412;background:#ffedd5}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0;font-size:13px}
+dt{color:#53627a}dd{text-align:right;margin:0;font-weight:600}
+form{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+form button{flex:auto;font-size:13px}
+.notice{padding:12px;margin-bottom:16px;border-radius:8px;background:#e8eef8}
+.surface .pill.bad{white-space:normal}
+{% endblock %}
+{% block content %}
+<div class="heading"><div><h1>Toptancı kontrol merkezi</h1>
+<p class="sub">XML sayıları işlenen katalog kayıtlarını, NetLastik sayıları son sorgulanan ebadı gösterir.</p></div>
+<a class="back" style="color:#94380d" href="">Durumu güncelle</a></div>
+{% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+<p class="notice">Ölçümler arama ve yenileme sırasında güncellenir.
+{% if eposta %}Bağlantı hatasında veya ürün sayısı yarıdan fazla azaldığında destek adresine bildirim gönderilir.
+{% else %}E-posta uyarıları için sunucuda gönderici hesabını ayarlayın.{% endif %}</p>
+<div class="grid">
+{% for s in satirlar %}
+<section class="surface">
+  <div class="bar"><h2>{{ s.ad }}</h2>
+  {% if not s.aktif %}<span class="pill">Kapalı</span>
+  {% elif s.sorun %}<span class="pill bad">Kontrol gerekli</span>
+  {% elif s.zaman %}<span class="pill good">Son sorgu başarılı</span>
+  {% else %}<span class="pill">Ölçüm bekleniyor</span>{% endif %}</div>
+  {% if s.sorun %}<p class="pill bad">{{ s.sorun }}</p>{% endif %}
+  <dl>
+    <dt>Son başarılı veri</dt><dd>{{ s.zaman|date:"d.m.Y H:i"|default:"—" }}</dd>
+    <dt>Son deneme</dt><dd>{{ s.deneme|date:"d.m H:i"|default:"—" }}{% if s.deneme %} · {{ s.sure }} sn{% endif %}</dd>
+    {% if s.zaman %}
+    <dt>Ürün {% if s.ebat %}· {{ s.ebat }}{% endif %}</dt><dd>{{ s.adet }}</dd>
+    <dt>Önceki sayı</dt><dd>{{ s.eski|default_if_none:"—" }}</dd>
+    <dt>Eksik DOT / mevsim</dt><dd>{{ s.dot }} / {{ s.mevsim }}</dd>
+    <dt>Geçersiz fiyat / stoksuz</dt><dd>{{ s.fiyat }} / {{ s.stoksuz }}</dd>
+    {% endif %}
+  </dl>
+  <form method="post">{% csrf_token %}<input type="hidden" name="ad" value="{{ s.ad }}">
+    <button class="primary" name="islem" value="yenile">{% if s.ad == 'NetLastik' %}205/55R16 test et{% else %}Test et ve yenile{% endif %}</button>
+    {% if s.aktif %}<button name="islem" value="kapat">Aramaya kapat</button>{% else %}<button name="islem" value="ac">Aramaya aç</button>{% endif %}
+  </form>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

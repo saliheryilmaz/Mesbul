@@ -21,16 +21,16 @@ NOT: BOM (\\xef\\xbb\\xbf) içerebilir, parse öncesi temizlenir.
      Django DB cache kullanılır.
 """
 
-import re
 import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .ebat import ebat_eslesir, standart_ebat
+from .degerler import atla, fiyat_oku, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 CACHE_KEY        = "dincbay_tum_urunler_m1"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
@@ -85,13 +85,15 @@ def dincbay_verileri_getir() -> list[LastikUrun]:
     urunler = []
     for urun in root.findall("Product"):
         try:
-            fiyat = float(urun.findtext("FiyatKdvDahil", "0") or "0")
+            fiyat = fiyat_oku(urun.findtext("FiyatKdvDahil", "0") or "0")
             # Geçersiz / "fiyat sor" ürünleri atla
             if fiyat < MIN_FIYAT:
+                atla("fiyat")
                 continue
 
-            miktar = int(float(urun.findtext("Stok", "0") or "0"))
+            miktar = stok_oku(urun.findtext("Stok", "0") or "0")
             if miktar <= 0:
+                atla("stoksuz")
                 continue
 
             marka = (urun.findtext("Marka", "") or "").strip().title()
@@ -111,8 +113,7 @@ def dincbay_verileri_getir() -> list[LastikUrun]:
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[Dinçbay] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -127,29 +128,15 @@ def dincbay_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun
     """
     tum_urunler = dincbay_verileri_getir()
 
-    # Ebat normalizasyon: "205/55R16" → "205/55 16" ve "205/5516" → her ikisi için de ara
-    ebat_temiz = ebat.strip().upper().replace(" ", "")
-    # R'yi boşlukla değiştir: "20555R16" → "205/55 16" benzeri match için
-    ebat_no_r  = re.sub(r'R(\d)', r' \1', ebat.strip().upper())  # "205/55R16" → "205/55 16"
-    ebat_no_r2 = re.sub(r'R(\d)', r'/\1', ebat.strip().upper())  # "205/55R16" → "205/55/16"
-
+    ebat_temiz = standart_ebat(ebat)
     marka_upper  = marka.strip().upper()
     mevsim_temiz = mevsim.strip().lower()
 
     sonuclar = []
     for u in tum_urunler:
         urun_upper = u.urun_adi.upper()
-        urun_no_space = urun_upper.replace(" ", "")
-
-        # Ebat eşleşmesi — orijinal, R→boşluk veya rakam formatında
-        if ebat.strip():
-            eslesti = (
-                ebat_temiz    in urun_no_space or
-                ebat_no_r.replace(" ", "") in urun_no_space or
-                ebat_no_r2.replace("/", "").replace(" ", "") in urun_no_space
-            )
-            if not eslesti:
-                continue
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, urun_upper):
+            continue
 
         # Marka filtresi
         if marka_upper and (marka_upper not in u.marka.upper() and marka_upper not in urun_upper):

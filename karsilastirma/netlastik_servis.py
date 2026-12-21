@@ -19,8 +19,10 @@ import requests
 from dataclasses import dataclass
 from dotenv import load_dotenv
 
+from .kaynak import olc
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
+from .degerler import atla, fiyat_oku, stok_oku
 from .katalog_onbellek import ToptanciAramaHatasi
 
 load_dotenv()
@@ -73,6 +75,10 @@ def _mevsim_api_kodu(mevsim: str) -> str | None:
 
 
 def netlastik_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]:
+    return olc(_sorgula, ebat, marka, mevsim, ebat=ebat)
+
+
+def _sorgula(ebat, marka, mevsim):
     """
     NetLastik API'sinden ürün arar.
     ebat:   "205/55R16"
@@ -107,9 +113,10 @@ def netlastik_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUr
 
             for u in urunler:
                 try:
-                    fiyat  = float(u.get("price", 0) or 0)
-                    miktar = int(u.get("stock", 0) or 0)
+                    fiyat  = fiyat_oku(u.get("price", 0) or 0)
+                    miktar = stok_oku(u.get("stock", 0) or 0)
                     if fiyat < 100:
+                        atla("fiyat")
                         continue
 
                     mevsim_api = u.get("seasonType", "")

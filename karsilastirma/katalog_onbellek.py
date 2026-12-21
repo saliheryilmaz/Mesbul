@@ -7,9 +7,13 @@ from time import monotonic
 
 from django.core.cache import cache
 from django.db import connections
+from django.utils import timezone
+
+from .kaynak import olc
 
 
 logger = logging.getLogger(__name__)
+yenileyiciler = {}
 _yenileme_havuzu = ThreadPoolExecutor(max_workers=4, thread_name_prefix="katalog")
 _yenileme_araligi = 120
 _yedek_katalog_kullanildi = ContextVar("yedek_katalog_kullanildi", default=False)
@@ -17,6 +21,16 @@ _yedek_katalog_kullanildi = ContextVar("yedek_katalog_kullanildi", default=False
 
 class ToptanciAramaHatasi(Exception):
     """Toptancı kullanılabilir bir yanıt veremedi."""
+
+
+def katalog_kaydet(urunler, anahtar, sure, yedek, yedek_sure):
+    if not urunler:
+        raise ToptanciAramaHatasi("Katalog boş")
+    zaman = timezone.now()
+    for urun in urunler:
+        urun.zaman = zaman
+    cache.set(anahtar, urunler, sure)
+    cache.set(yedek, urunler, yedek_sure)
 
 
 def toptanci_sorgula(ara, ebat):
@@ -38,12 +52,15 @@ def katalog_onbellek(guncel_anahtar, yedek_anahtar):
         yenileme = None
         tekrar_zamani = 0
 
+        def yenile():
+            return olc(katalog_indir)
+
         def arka_planda_yenile():
             try:
                 if cache.get(guncel_anahtar) is None and cache.add(
                     yenileme_anahtari, True, timeout=_yenileme_araligi
                 ):
-                    katalog_indir()
+                    yenile()
             except ToptanciAramaHatasi as hata:
                 logger.warning("Katalog yenilenemedi (%s): %s", guncel_anahtar, hata)
             except Exception:
@@ -61,7 +78,7 @@ def katalog_onbellek(guncel_anahtar, yedek_anahtar):
 
             yedek = cache.get(yedek_anahtar)
             if yedek is None:
-                return katalog_indir()
+                return yenile()
 
             with kilit:
                 simdi = monotonic()
@@ -71,6 +88,7 @@ def katalog_onbellek(guncel_anahtar, yedek_anahtar):
             _yedek_katalog_kullanildi.set(True)
             return yedek
 
+        yenileyiciler[katalog_indir.__module__] = yenile
         return katalog_getir
 
     return dekorator

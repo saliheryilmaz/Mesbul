@@ -39,6 +39,7 @@ class AracEbatTests(TestCase):
             self.assertContains(response, 'data-size="225/45R18"')
             self.assertContains(response, 'data-size="255/40R18"')
             self.assertContains(response, "Orijinal ekipman")
+            self.assertContains(response, 'data-team="225/45R18" data-rear="255/40R18"')
             self.assertNotContains(response, "fixture-key")
         self.assertEqual(get.call_count, 5)
         self.assertEqual(get.call_args.kwargs["params"], dict(filters, region="eudm", user_key="fixture-key"))

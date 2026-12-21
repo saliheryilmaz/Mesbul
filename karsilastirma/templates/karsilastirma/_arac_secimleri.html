@@ -14,6 +14,7 @@
     <div class="fit-pair"><strong>{% if stock %}Orijinal ekipman{% else %}Alternatif ebat{% endif %}</strong>
     {% if front %}<button type="button" data-size="{{ front }}">{% if rear and rear != front %}Ön · {% elif rear %}Ön ve arka · {% endif %}{{ front }}</button>{% endif %}
     {% if rear and rear != front %}<button type="button" data-size="{{ rear }}">Arka · {{ rear }}</button>{% endif %}
+    {% if front %}<button type="button" data-team="{{ front }}" data-rear="{{ rear|default:front }}" style="background:#172033;color:white;border-color:#172033">Takım ara · {% if rear and rear != front %}2+2{% else %}4 × {{ front }}{% endif %}</button>{% endif %}
     </div>
   {% empty %}<p>Bu versiyon için lastik ebadı bulunamadı.</p>{% endfor %}
 {% endif %}

@@ -25,11 +25,12 @@ import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .ebat import BOYUT, ebat_eslesir, standart_ebat
+from .degerler import atla, fiyat_oku, sayi, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 
 CACHE_KEY       = "yilkarlas_tum_urunler_v3_m1"
@@ -111,31 +112,16 @@ def yilkarlas_verileri_getir() -> list[LastikUrun]:
 
     for urun in products:
         try:
-            fiyat_ham_str = _txt(urun, "Price") or "0"
-            # Binlik nokta ayracını kaldır: "5.750" → "5750"
-            # Ondalık virgülü noktaya çevir: "5,75" → "5.75"
-            # Eğer son kısım 3 haneli ise binlik ayraç, 2 haneli ise ondalık
-            fiyat_ham_str = fiyat_ham_str.replace(",", ".")
-            parts = fiyat_ham_str.split(".")
-            if len(parts) == 2 and len(parts[1]) == 3:
-                # binlik nokta: 5.750 → 5750
-                fiyat_ham_str = "".join(parts)
-            fiyat_ham = float(fiyat_ham_str or "0")
-            if fiyat_ham < 1:
-                continue
-
-            # KDV dahil fiyat
-            try:
-                kdv = float(_txt(urun, "TaxRatio") or "0")
-                fiyat = round(fiyat_ham * (1 + kdv / 100), 2)
-            except ValueError:
-                fiyat = fiyat_ham
-
+            fiyat_ham = fiyat_oku(_txt(urun, "Price"), binlik=True)
+            kdv = sayi(_txt(urun, "TaxRatio"))
+            fiyat = round(fiyat_ham * (1 + kdv / 100), 2)
             if fiyat < 100:
+                atla("fiyat")
                 continue
 
-            miktar = int(_txt(urun, "StockNumberSort") or "0")
+            miktar = stok_oku(_txt(urun, "StockNumberSort") or "0")
             if miktar <= 0:
+                atla("stoksuz")
                 continue
 
             name   = _txt(urun, "ProductName")
@@ -145,7 +131,7 @@ def yilkarlas_verileri_getir() -> list[LastikUrun]:
             dot    = _txt(urun, "ProductionDate")
 
             # Lastik mi? Ebat pattern'i içermeli
-            if not _EBAT_RE.search(name):
+            if not (BOYUT.search(name) or _EBAT_RE.search(name)):
                 continue
 
             urunler.append(LastikUrun(
@@ -161,8 +147,7 @@ def yilkarlas_verileri_getir() -> list[LastikUrun]:
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[Yılkarlas] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -171,15 +156,14 @@ def yilkarlas_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUr
     """Yılkarlas verilerini filtreler."""
     tum_urunler = yilkarlas_verileri_getir()
 
-    ebat_temiz   = ebat.strip().upper().replace(" ", "").replace("/", "")
+    ebat_temiz = standart_ebat(ebat)
     marka_temiz  = marka.strip().upper()
     mevsim_temiz = mevsim.strip()
 
     sonuclar = []
     for u in tum_urunler:
-        urun_normalize = u.urun_adi.upper().replace(" ", "").replace("/", "")
 
-        if ebat_temiz and ebat_temiz not in urun_normalize:
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, u.urun_adi):
             continue
 
         if marka_temiz and (marka_temiz not in u.marka.upper() and marka_temiz not in u.urun_adi.upper()):

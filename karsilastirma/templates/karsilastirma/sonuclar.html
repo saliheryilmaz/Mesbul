@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 {% include "karsilastirma/_app_icons.html" %}
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ ebat }} — MesBul</title>
+<title>{{ ebat }}{% if arka %} / {{ arka }}{% endif %} — MesBul</title>
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'karsilastirma/favicon1.png' %}">
 <style>
@@ -64,13 +64,23 @@ body{background:#F4F6F9;color:#0F172A;font-family:'Inter',sans-serif;min-height:
 .filter-divider{border:none;border-top:1px solid #F1F5F9;margin:.875rem 0}
 .filter-search{width:100%;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:8px;padding:.5rem .75rem;color:#0F172A;font-size:.875rem;font-weight:500;outline:none;margin-bottom:.75rem;transition:border-color .2s,box-shadow .2s}
 .filter-search:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
-.filter-search::placeholder{color:#CBD5E1;font-weight:400}
+.filter-search::placeholder{color:#64748b;font-weight:400}
+.marka-arama{position:relative;display:block}
+.marka-arama svg{position:absolute;top:12px;left:11px;color:#64748b;pointer-events:none}
+.marka-arama input{padding-left:35px;min-height:40px;border-radius:10px;margin-bottom:.45rem}
+.marka-temizle{font-family:inherit;border:0;background:none;padding:5px 0;color:#ae410f}
+.marka-filter-item{font-size:.875rem;color:#334155;font-weight:500;min-height:34px}
+.marka-filter-item .marka-adi{flex:1;overflow-wrap:anywhere}
+.marka-filter-item .count{color:#52627a;font-variant-numeric:tabular-nums}
+.marka-filter-item:has(:checked){background:#fff2e9;color:#9a360a;font-weight:700}
+.marka-filter-item:has(:checked) .count{background:#fff;color:#9a360a}
+#marka-bos{color:#64748b;font-size:.85rem;padding:.5rem}
 .dot-select{width:100%;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:8px;padding:.5rem .75rem;color:#0F172A;font-size:.875rem;font-weight:500;outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2394A3B8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;padding-right:2.5rem}
 .dot-select:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
 .dot-select option{background:#fff;color:#0F172A}
 
 /* MAIN */
-.main{flex:1;padding:1rem;overflow-x:auto;min-width:0}
+.main{flex:1;padding:1rem;min-width:0}
 
 .results-title{margin:0 0 .8rem;font-size:clamp(1.3rem,2.2vw,1.85rem);letter-spacing:-.035em;color:#172033}
 .table-toolbar{background:white;padding:.75rem;border:1px solid #e2e8f0;border-radius:12px}
@@ -126,7 +136,7 @@ td{padding:.875rem 1rem;font-size:.875rem;vertical-align:middle}
 .empty .icon{font-size:2.5rem;margin-bottom:1rem}
 
 /* HIDDEN */
-.hidden{display:none!important}
+.hidden,.ebat-disi{display:none!important}
 
 /* HATA BANNER */
 .hata-banner{
@@ -294,6 +304,19 @@ button.m-card-fiyat{
   .main{padding:.75rem}
   .gizle{display:none}
 }
+.ebat-sekmeleri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:#e5ebf2;border:1px solid #dbe3ed;border-radius:14px;padding:4px;margin-bottom:1rem}
+.ebat-sekmeleri button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;background:none;color:#475569;border:1px solid transparent;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}
+.ebat-sekmeleri button[aria-selected=true]{background:white;border-color:#ef9e76;color:#9a380e;box-shadow:0 2px 5px #14253c0e}
+.ebat-sekmeleri button:focus-visible{outline:3px solid #f98a51;outline-offset:1px}
+.ebat-sekmeleri span{font-size:13px;font-weight:600}
+.ebat-sekmeleri strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ebat-sekmeleri small{font-size:12px;font-weight:600;border-radius:12px;padding:3px 8px;background:#ffffffa8}
+.ebat-sekmeleri [aria-selected=true] small{background:#fff0e6}
+@media(max-width:600px){
+  .ebat-sekmeleri button{display:grid;grid-template-columns:auto auto;gap:2px 6px;padding:7px 0;font-size:14px}
+  .ebat-sekmeleri span,.ebat-sekmeleri small{font-size:11px}
+  .ebat-sekmeleri strong{grid-row:2;grid-column:1/-1}
+}
 .meslas-stock {
   margin-bottom:1.25rem;
   overflow:hidden;
@@ -307,7 +330,7 @@ button.m-card-fiyat{
   background:#123f35;
   color:#fff;
 }
-.meslas-stock-header h1 { font-size:clamp(1.15rem, 3vw, 1.45rem); }
+.meslas-stock-header h2 { font-size:clamp(1.15rem, 3vw, 1.45rem); }
 .meslas-stock-header p { font-size:.84rem; color:#d1e7df; margin-top:.2rem; }
 .meslas-stock-list { list-style:none; }
 .meslas-stock-row {
@@ -335,6 +358,7 @@ button.m-card-fiyat{
 }
 </style>
 <style>.sozluk-baslik{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}.sozluk-baslik button{background:white;border:1px solid #e1d6cf;color:#843a17;border-radius:8px;padding:.65rem .9rem;font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer}</style>
+<link rel="stylesheet" href="{% static 'karsilastirma/teklif.css' %}?v=3">
 </head>
 <body>
 
@@ -413,16 +437,21 @@ button.m-card-fiyat{
   <div class="filter-section">
     <div class="filter-title">
       Marka
-      <span class="filter-clear" onclick="clearFilter('marka')">Temizle</span>
+      <button type="button" class="filter-clear marka-temizle" onclick="clearFilter('marka')">Temizle</button>
     </div>
-    <input type="text" class="filter-search" placeholder="Marka ara..." oninput="filterMarkalar(this.value)">
+    <label class="marka-arama">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" id="marka-ara" class="filter-search" aria-label="Marka ara" placeholder="Marka ara…" oninput="filterMarkalar(this.value)">
+    </label>
     <div class="filter-list" id="filter-marka">
       {% for m in marka_listesi %}
-      <div class="filter-item marka-filter-item">
+      <label class="filter-item marka-filter-item">
         <input type="checkbox" id="m-{{ forloop.counter }}" class="filter-cb" data-filter="marka" data-value="{{ m }}" onchange="applyFilters()">
-        <label for="m-{{ forloop.counter }}">{{ m }}</label>
-      </div>
+        <span class="marka-adi">{{ m }}</span>
+        <span class="count"></span>
+      </label>
       {% endfor %}
+      <div id="marka-bos" role="status" {% if marka_listesi %}hidden{% endif %}>Marka bulunamadı.</div>
     </div>
   </div>
 
@@ -452,14 +481,14 @@ button.m-card-fiyat{
   <hr class="filter-divider">
 
   <div class="filter-section">
-    <div class="filter-title">Min. Üretim Yılı</div>
+    <label for="adet-filter" class="filter-title">Minimum stok</label>
+    <select id="adet-filter" class="dot-select" onchange="applyFilters()">{% include "karsilastirma/_adet.html" %}</select>
+  </div>
+  <div class="filter-section">
+    <label for="dot-filter" class="filter-title">Min. Üretim Yılı</label>
     <select id="dot-filter" class="dot-select" onchange="applyFilters()">
       <option value="">Fark etmez</option>
-      <option value="2026">2026</option>
-      <option value="2025">2025 ve üzeri</option>
-      <option value="2024">2024 ve üzeri</option>
-      <option value="2023">2023 ve üzeri</option>
-      <option value="2022">2022 ve üzeri</option>
+      {% for yil in yillar %}<option value="{{ yil|stringformat:'d' }}">{{ yil|stringformat:'d' }} ve üzeri</option>{% endfor %}
     </select>
   </div>
 
@@ -469,14 +498,27 @@ button.m-card-fiyat{
 
 <!-- MAIN -->
 <main class="main">
-  {% if yerel_stok %}
-  <section class="meslas-stock" aria-labelledby="meslas-stock-title">
+  {% if arka %}
+  <div class="ebat-sekmeleri" role="tablist" aria-label="Lastik ebatları">
+    {% for sekme in sekmeler %}
+    <button type="button" role="tab" id="aks-{{ forloop.counter }}" data-boy="{{ sekme.boy }}"
+            aria-controls="ebat-panel" aria-selected="{{ forloop.first|yesno:'true,false' }}" tabindex="{{ forloop.first|yesno:'0,-1' }}">
+      <span>{{ sekme.aks }}</span><strong>{{ sekme.boy }}</strong><small>{{ sekme.sayi }} ürün</small>
+    </button>
+    {% endfor %}
+  </div>
+  <div id="ebat-panel" role="tabpanel" aria-labelledby="aks-1">
+  {% endif %}
+  {% for sekme in sekmeler %}
+  <div data-ebat-bilgi="{{ sekme.boy }}" {% if not forloop.first %}hidden{% endif %}>
+  {% if sekme.stok %}
+  <section class="meslas-stock" aria-labelledby="meslas-stock-title-{{ forloop.counter }}">
     <header class="meslas-stock-header">
-      <h1 id="meslas-stock-title">Meslas Otomotiv</h1>
-      <p>{{ ebat }} · Mağazada hazır</p>
+      <h2 id="meslas-stock-title-{{ forloop.counter }}">Meslas Otomotiv</h2>
+      <p>{{ sekme.boy }} · Mağazada hazır</p>
     </header>
     <ul class="meslas-stock-list">
-      {% for u in yerel_stok %}
+      {% for u in sekme.stok %}
       <li class="meslas-stock-row">
         <div class="meslas-stock-product">
           <strong>{{ u.model }}</strong>
@@ -497,19 +539,39 @@ button.m-card-fiyat{
       {% endfor %}
     </ul>
   </section>
-  {% elif stok_hatasi %}
+  {% elif sekme.stok_hatasi %}
   <p role="status">Meslas Otomotiv stok bilgisi şu anda alınamadı.</p>
   {% endif %}
 
-  {% if hatali_toptancilar and not demo_mod %}
+  {% if sekme.hatalar and not demo_mod %}
   <div class="hata-banner">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-    <span>Şu anda bağlantı kurulamayan toptancılar: <strong>{{ hatali_toptancilar|join:", " }}</strong> — sonuçlar eksik olabilir.</span>
+    <span>Şu anda bağlantı kurulamayan toptancılar: <strong>{{ sekme.hatalar|join:", " }}</strong> — sonuçlar eksik olabilir.</span>
   </div>
   {% endif %}
 
-  <div class="sozluk-baslik">{% if yerel_stok %}<h2 class="results-title">Toptancı teklifleri</h2>{% else %}<h1 class="results-title">Toptancı teklifleri</h1>{% endif %}<button type="button" id="sozluk-ac" aria-haspopup="dialog" aria-controls="sozluk-pencere">Lastik sözlüğü</button></div>
+  {% if demo_mod and sekme.hatalar %}<div class="hata-banner">Bazı kaynaklar yanıt vermedi. Sonuçlar eksik olabilir.</div>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="teklif-bar">
+    <div class="t-baslik">
+      <h1 class="results-title">Toptancı teklifleri</h1>
+      <span id="aktif-ebat">{% if arka %}Ön · {% endif %}{{ ebat }}</span>
+    </div>
+    <div class="t-araclar">
+      <button type="button" id="sozluk-ac" aria-haspopup="dialog" aria-controls="sozluk-pencere" aria-label="Lastik sözlüğü" title="Lastik sözlüğü">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Lastik sözlüğü</span>
+      </button>
+      {% if sonuclar %}
+      <button type="button" id="teklif-ac" aria-haspopup="dialog" aria-controls="teklif">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10M14 3v6h6l-6-6Zm6 6v3M8 12h5m-5 4h3m6 2h6m-3-3v6"/></svg>
+        <span>Teklif hazırla</span><b hidden>0</b>
+      </button>
+      {% endif %}
+    </div>
+  </div>
   {% if sonuclar %}
+  {% include "karsilastirma/_teklif.html" %}
   <div class="table-toolbar">
     <input type="text" class="model-search" aria-label="Tekliflerde model ara" placeholder="Model ara…" oninput="applyFilters()" id="model-search">
     <button class="filter-fab" id="filter-fab" onclick="openFilters()">Filtreler</button>
@@ -531,21 +593,23 @@ button.m-card-fiyat{
           <th class="gizle">Mevsim</th>
           <th class="gizle">DOT</th>
           <th class="gizle">Stok</th>
-          <th style="text-align:right">Fiyat</th>
+          <th style="text-align:right">Birim fiyat</th>
+          <th class="t-sutun">Teklif</th>
           {% if not demo_mod %}<th class="gizle">B2B</th>{% endif %}
           {% if request.user.is_authenticated %}<th class="gizle"></th>{% endif %}
         </tr>
       </thead>
       <tbody id="table-body">
         {% for u in sonuclar %}
-        <tr class="data-row {% if u.fiyat == en_ucuz_fiyat %}en-ucuz{% endif %}"
+        <tr class="data-row {% if u.boy != ebat %}hidden {% elif u.fiyat == en_ucuz_fiyat %}en-ucuz{% endif %}"
             data-toptanci="{{ u.toptanci }}"
             data-marka="{{ u.marka }}"
             data-mevsim="{{ u.mevsim }}"
             data-model="{{ u.urun_adi|lower }}"
             data-fiyat="{{ u.fiyat|unlocalize }}"
-            data-dot="{{ u.dot }}"
-            data-idx="{{ forloop.counter }}">
+            data-dot="{{ u.yil|unlocalize }}"
+            data-no="{{ u.no|unlocalize }}" data-stok="{{ u.miktar|unlocalize }}" data-boy="{{ u.boy }}"
+            data-idx="{{ forloop.counter|unlocalize }}">
 
           <td><span class="sira">{{ forloop.counter }}</span></td>
           {% if not demo_mod %}
@@ -555,11 +619,12 @@ button.m-card-fiyat{
           {% else %}
             <td><a href="/" onclick="uyelikModalAc();return false;"
               style="display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;font-weight:600;color:#E85D26;background:#FFF7F4;border:1px solid #FECACA;border-radius:4px;padding:.2rem .5rem;text-decoration:none;white-space:nowrap">
-              🔒 Üyelik Al
+              🔒 {{ u.toptanci }}
             </a></td>
           {% endif %}
           <td><div class="marka-name">{{ u.marka }}</div></td>
-          <td><div class="model-name">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div></td>
+          <td><div class="model-name">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
+            {% include "karsilastirma/_kaynak_zamani.html" %}</td>
 
           <td class="gizle">
             {% if u.mevsim == "Kış" %}
@@ -578,7 +643,7 @@ button.m-card-fiyat{
           </td>
 
           <td class="gizle">
-            {% if u.miktar == 0 %}
+            {% if u.miktar <= 0 %}
               <span class="stok-yok">Yok</span>
             {% elif u.miktar <= 4 %}
               <span class="stok">Son {{ u.miktar }}</span>
@@ -591,25 +656,29 @@ button.m-card-fiyat{
             <div class="fiyat-ana {% if u.fiyat == en_ucuz_fiyat %}cheapest{% endif %}"
                  data-toptanci-key="{{ u.toptanci }}"
                  data-fiyat="{{ u.fiyat|unlocalize }}">
-              {{ u.fiyat_str }}
+              {{ u.fiyat|floatformat:"2g" }} ₺
             </div>
+            <small class="adet-tutar"></small>
+          </td>
+          <td class="t-sutun">
+            {% if u.miktar > 0 %}{% include "karsilastirma/_teklif_dugme.html" %}{% endif %}
           </td>
 
+          {% if not demo_mod %}
           <td class="gizle" style="text-align:right">
-            {% if not demo_mod %}
             {% for toptanci_adi, bilgi in b2b_linkler.items %}
               {% if toptanci_adi == u.toptanci and bilgi.url %}
                 <a href="{{ bilgi.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ u.toptanci }} B2B" class="b2b-btn">B2B</a>
               {% endif %}
             {% endfor %}
-            {% endif %}
           </td>
+          {% endif %}
 
           {% if request.user.is_authenticated %}
           <td class="gizle" style="text-align:center;white-space:nowrap">
             <div style="display:inline-flex;gap:.375rem;align-items:center">
               <button class="satir-not-btn"
-                onclick="satirNotAc('{{ u.toptanci|escapejs }}','{{ u.marka|escapejs }}','{{ u.urun_adi|escapejs }}','{{ u.dot|escapejs }}')"
+                onclick="satirNotAc('{{ u.toptanci|escapejs }}','{{ u.marka|escapejs }}','{{ u.urun_adi|escapejs }}','{{ u.dot|escapejs }}','{{ u.boy|escapejs }}')"
                 title="Not ekle">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
               </button>
@@ -627,14 +696,14 @@ button.m-card-fiyat{
   <!-- MOBİL KART LİSTESİ -->
   <div class="mobile-cards" id="mobile-cards">
     {% for u in sonuclar %}
-    <div class="m-card {% if u.fiyat == en_ucuz_fiyat %}en-ucuz{% endif %}"
+    <div class="m-card {% if u.boy != ebat %}hidden {% elif u.fiyat == en_ucuz_fiyat %}en-ucuz{% endif %}"
          data-toptanci="{{ u.toptanci }}"
          data-marka="{{ u.marka }}"
          data-mevsim="{{ u.mevsim }}"
          data-model="{{ u.urun_adi|lower }}"
          data-fiyat="{{ u.fiyat|unlocalize }}"
-         data-dot="{{ u.dot }}"
-         id="mc-{{ forloop.counter }}">
+         data-dot="{{ u.yil|unlocalize }}"
+         data-boy="{{ u.boy }}" id="mc-{{ forloop.counter|unlocalize }}">
 
       <!-- Üst satır: Marka + Fiyat -->
       <div class="m-card-row1">
@@ -642,25 +711,30 @@ button.m-card-fiyat{
         {% if u.toptanci in iskontolar %}
         <button type="button" class="m-card-fiyat {% if u.fiyat == en_ucuz_fiyat %}cheapest{% endif %}"
                 data-iskonto-kaynak="{{ u.toptanci }}" data-fiyat="{{ u.fiyat|unlocalize }}"
-                aria-label="{{ u.fiyat_str }} için iskontolu fiyatları göster">{{ u.fiyat_str }}</button>
+                aria-label="{{ u.fiyat|floatformat:"2g" }} ₺ için iskontolu fiyatları göster">{{ u.fiyat|floatformat:"2g" }} ₺</button>
         {% else %}
-        <span class="m-card-fiyat {% if u.fiyat == en_ucuz_fiyat %}cheapest{% endif %}">{{ u.fiyat_str }}</span>
+        <span class="m-card-fiyat {% if u.fiyat == en_ucuz_fiyat %}cheapest{% endif %}">{{ u.fiyat|floatformat:"2g" }} ₺</span>
         {% endif %}
       </div>
 
+      <small class="adet-tutar"></small>
       <!-- Orta satır: Model -->
       <div class="m-card-model">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
 
+      {% include "karsilastirma/_kaynak_zamani.html" %}
       <div class="m-card-details">
-        {% if not demo_mod %}
+        {% if u.toptanci %}
           <span class="mb mb-seller" data-toptanci-key="{{ u.toptanci }}">{{ u.toptanci }}</span>
         {% endif %}
         {% if u.miktar > 0 and u.miktar <= 4 %}
           <span class="mb mb-stock-low">Son {{ u.miktar }} adet</span>
         {% elif u.miktar > 4 %}
           <span class="mb mb-stock">{{ u.miktar }} adet</span>
-        {% elif u.miktar == 0 %}
+        {% elif u.miktar <= 0 %}
           <span class="mb mb-stock">Stok yok</span>
+        {% endif %}
+        {% if u.miktar > 0 %}
+          {% include "karsilastirma/_teklif_dugme.html" %}
         {% endif %}
       </div>
 
@@ -682,9 +756,7 @@ button.m-card-fiyat{
           <span class="mb mb-season">☀️ Yaz</span>
         {% endif %}
 
-        {% if u.fiyat == en_ucuz_fiyat %}
-          <span class="mb mb-cheapest">En Ucuz</span>
-        {% endif %}
+        <span class="mb mb-cheapest hidden">En uygun</span>
 
         {% if not demo_mod %}
         {% for toptanci_adi, bilgi in b2b_linkler.items %}
@@ -697,9 +769,9 @@ button.m-card-fiyat{
         {% if request.user.is_authenticated %}
         {% include "karsilastirma/_temsilci_dugme.html" with mobil=True %}
         <button class="mb satir-not-btn-mobil"
-          onclick="satirNotAc('{{ u.toptanci|escapejs }}','{{ u.marka|escapejs }}','{{ u.urun_adi|escapejs }}','{{ u.dot|escapejs }}')"
+          onclick="satirNotAc('{{ u.toptanci|escapejs }}','{{ u.marka|escapejs }}','{{ u.urun_adi|escapejs }}','{{ u.dot|escapejs }}','{{ u.boy|escapejs }}')"
           title="Not ekle">
-          📝
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#52647f" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19 13v7H4V5h8m5 0 3 3M8 16l1-4L19 2l3 3-10 10z"/></svg>
         </button>
         {% endif %}
       </div>
@@ -710,23 +782,64 @@ button.m-card-fiyat{
 
   <div class="empty hidden" id="empty-state">
     <div class="icon">🔍</div>
-    <p>Filtrelere uyan ürün bulunamadı</p>
+    <p role="status" id="bos-mesaj">Filtrelere uyan ürün bulunamadı</p>
   </div>
 
   {% else %}
   <div class="empty">
     <div class="icon">🔍</div>
-    <p>{{ ebat }} için toptancı teklifi bulunamadı</p>
-    <a href="{% url 'arama' %}" style="display:inline-block;margin-top:1.5rem;background:var(--accent);border-radius:8px;padding:.65rem 1.25rem;color:#fff;font-weight:600;text-decoration:none;font-size:.875rem">← Tekrar Ara</a>
+    <p role="status" id="bos-mesaj">{{ ebat }} için toptancı teklifi bulunamadı</p>
+    <a href="{% url 'arama' %}" style="display:inline-block;margin-top:1.5rem;background:var(--orange-dark);border-radius:8px;padding:.65rem 1.25rem;color:#fff;font-weight:600;text-decoration:none;font-size:.875rem">← Tekrar Ara</a>
   </div>
   {% endif %}
 
+  {% if arka %}</div>{% endif %}
 </main>
 </div>
 
 {{ iskontolar|json_script:"iskonto-verileri" }}
 <script>
 let sortDir = 1;
+const sekmeler = [...document.querySelectorAll('.ebat-sekmeleri [role=tab]')];
+let aktifSekme = sekmeler[0];
+const filtreler = new Map();
+const filtreAlanlari = [...document.querySelectorAll('.filter-cb, #marka-ara, #model-search, #dot-filter, #adet-filter')];
+
+function filtreKaydi() {
+  return filtreAlanlari.map(el => el.type === 'checkbox' ? el.checked : el.value);
+}
+
+function sekmeAc(sekme) {
+  if (sekme === aktifSekme) return;
+  filtreler.set(aktifSekme, filtreKaydi());
+  aktifSekme = sekme;
+  const boy = sekme.dataset.boy;
+  sekmeler.forEach(el => {
+    el.setAttribute('aria-selected', String(el === sekme));
+    el.tabIndex = el === sekme ? 0 : -1;
+  });
+  document.getElementById('ebat-panel').setAttribute('aria-labelledby', sekme.id);
+  document.querySelectorAll('[data-ebat-bilgi]').forEach(el => el.hidden = el.dataset.ebatBilgi !== boy);
+  document.querySelector('.topbar-search input[name=ebat]').value = boy;
+  document.getElementById('aktif-ebat').textContent = sekme.querySelector('span').textContent + ' · ' + boy;
+  const kayit = filtreler.get(sekme);
+  filtreAlanlari.forEach((el,i) => {
+    if (el.type === 'checkbox') el.checked = kayit[i];
+    else el.value = kayit[i];
+  });
+  applyFilters();
+}
+
+sekmeler.forEach(sekme => {
+  sekme.onclick = () => sekmeAc(sekme);
+  sekme.onkeydown = e => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    const hedef = e.key === 'Home' ? sekmeler[0] : e.key === 'End' ? sekmeler[1] : sekmeler.find(el => el !== sekme);
+    hedef.focus();
+    sekmeAc(hedef);
+  };
+});
 
 function getActiveValues(filterName) {
   return [...document.querySelectorAll(`.filter-cb[data-filter="${filterName}"]:checked`)]
@@ -736,6 +849,10 @@ function getActiveValues(filterName) {
 function getAllValues(filterName) {
   return [...document.querySelectorAll(`.filter-cb[data-filter="${filterName}"]`)]
     .map(cb => cb.dataset.value);
+}
+
+function aramaMetni(s) {
+  return s.normalize('NFKC').toLowerCase().replaceAll('ı', 'i').replace(/[\u0307\u200b\ufeff]/g, '');
 }
 
 function applyFilters() {
@@ -748,29 +865,53 @@ function applyFilters() {
   const markaAktif    = activeMarka.length > 0;
   const mevsimAktif   = activeMevsim.length > 0;
 
-  const modelQ = (document.getElementById('model-search')?.value || '').toLowerCase().trim();
+  const modelQ = aramaMetni(document.getElementById('model-search')?.value || '').trim();
   const minDot = parseInt(document.getElementById('dot-filter').value) || 0;
 
   const rows = document.querySelectorAll('.data-row');
+  const minAdet = Number(document.getElementById('adet-filter').value);
+  const aktifBoy = aktifSekme?.dataset.boy;
+  let enIyi = Infinity;
+  const sayilar = new Map();
+  const markaSayilari = new Map();
   let visible = 0;
-
   rows.forEach(row => {
-    const dotRaw = row.dataset.dot || '';
-    let dotOk = true;
-    if (minDot > 0) {
-      const m = dotRaw.match(/20\d{2}/);
-      if (m) dotOk = parseInt(m[0]) >= minDot;
+    const {boy, stok, fiyat, toptanci, marka} = row.dataset;
+    if (aktifBoy && boy !== aktifBoy) {
+      row.classList.add('hidden');
+      return;
     }
+    if (!sayilar.has(toptanci)) sayilar.set(toptanci, 0);
+    if (!markaSayilari.has(marka)) markaSayilari.set(marka, 0);
+    const dotOk = Number(row.dataset.dot) >= minDot;
 
     const toptanciOk = !toptanciAktif || activeToptanci.includes(row.dataset.toptanci);
     const markaOk    = !markaAktif    || activeMarka.includes(row.dataset.marka);
     const mevsimOk   = !mevsimAktif   || activeMevsim.includes(row.dataset.mevsim);
-    const modelOk    = modelQ === '' || row.dataset.model.includes(modelQ);
+    const modelOk    = modelQ === '' || aramaMetni(row.dataset.model).includes(modelQ);
 
-    const ok = toptanciOk && markaOk && mevsimOk && modelOk && dotOk;
+    const ortak = mevsimOk && modelOk && dotOk && Number(row.dataset.stok) >= minAdet;
+    // Her seçenek, kendi grubundaki seçimi hariç tutarak diğer filtreleri sayar.
+    if (ortak && markaOk) sayilar.set(toptanci, (sayilar.get(toptanci) || 0) + 1);
+    if (ortak && toptanciOk) markaSayilari.set(marka, (markaSayilari.get(marka) || 0) + 1);
+    const ok = ortak && toptanciOk && markaOk;
 
     row.classList.toggle('hidden', !ok);
-    if (ok) visible++;
+    if (!ok) return;
+    row.querySelector('.sira').textContent = ++visible;
+    if (+stok > 0) enIyi = Math.min(enIyi, +fiyat);
+  });
+  if (aktifSekme) {
+    aktifSekme.querySelector('small').textContent = visible + ' ürün';
+    document.getElementById('bos-mesaj').textContent = sayilar.size
+      ? aktifBoy + ' için filtrelere uyan ürün bulunamadı.'
+      : aktifBoy + ' için toptancı teklifi bulunamadı.';
+  }
+  document.querySelectorAll('#filter-toptanci .filter-cb, #filter-marka .filter-cb').forEach(cb => {
+    const adetler = cb.dataset.filter === 'marka' ? markaSayilari : sayilar;
+    const item = cb.closest('.filter-item');
+    item.classList.toggle('ebat-disi', !adetler.has(cb.dataset.value));
+    item.querySelector('.count').textContent = adetler.get(cb.dataset.value) || 0;
   });
 
   document.getElementById('visible-count').textContent = visible;
@@ -778,28 +919,44 @@ function applyFilters() {
   const tw = document.querySelector('.tablo-wrap');
   if (tw) tw.classList.toggle('hidden', visible === 0);
 
-  let idx = 1;
-  rows.forEach(row => {
-    if (!row.classList.contains('hidden')) row.querySelector('.sira').textContent = idx++;
-  });
+  if (aktifSekme) filterMarkalar(document.getElementById('marka-ara').value);
 
-  // Mobil kartları masaüstü satırlarla senkronize et
-  const mCards = document.querySelectorAll('.m-card');
-  rows.forEach((row, i) => {
-    if (mCards[i]) mCards[i].classList.toggle('hidden', row.classList.contains('hidden'));
+  rows.forEach(row => {
+    const {idx, fiyat, stok} = row.dataset;
+    const card = document.getElementById('mc-' + idx);
+    const best = !row.classList.contains('hidden') && +stok > 0 && +fiyat === enIyi;
+    card.classList.toggle('hidden', row.classList.contains('hidden'));
+    const miktar = minAdet > 1 && +stok >= minAdet ? minAdet : 0;
+    const toplam = miktar ? miktar + ' adet · ' + (Math.round(+fiyat*100) * miktar / 100)
+      .toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₺' : '';
+    row.querySelector('.adet-tutar').textContent = toplam;
+    card.querySelector('.adet-tutar').textContent = toplam;
+    row.classList.toggle('en-ucuz', best);
+    card.classList.toggle('en-ucuz', best);
+    row.querySelector('.fiyat-ana').classList.toggle('cheapest', best);
+    card.querySelector('.m-card-fiyat').classList.toggle('cheapest', best);
+    card.querySelector('.mb-cheapest').classList.toggle('hidden', !best);
   });
 }
 
 function clearFilter(name) {
+  if (name === 'marka') {
+    document.getElementById('marka-ara').value = '';
+    filterMarkalar('');
+  }
   document.querySelectorAll(`.filter-cb[data-filter="${name}"]`).forEach(cb => cb.checked = false);
   applyFilters();
 }
 
 function filterMarkalar(q) {
-  const lower = q.toLowerCase();
+  const aranan = aramaMetni(q).trim();
+  let eslesen = false;
   document.querySelectorAll('.marka-filter-item').forEach(item => {
-    item.style.display = item.querySelector('label').textContent.toLowerCase().includes(lower) ? '' : 'none';
+    const uygun = aramaMetni(item.querySelector('input').dataset.value).includes(aranan);
+    item.classList.toggle('hidden', !uygun);
+    if (uygun && !item.classList.contains('ebat-disi')) eslesen = true;
   });
+  document.getElementById('marka-bos').hidden = eslesen;
 }
 
 function sortByPrice() {
@@ -828,9 +985,13 @@ if (initialMevsim) {
 const initialDot = "{{ min_dot }}";
 if (initialDot) {
   const ds = document.getElementById('dot-filter');
-  if (ds) ds.value = initialDot;
+  if (ds) {
+    if (![...ds.options].some(o => o.value === initialDot)) ds.add(new Option(initialDot + ' ve üzeri', initialDot));
+    ds.value = initialDot;
+  }
 }
-// Sayfa yüklenince filtreleri uygula
+// Her iki sekme de arama formundaki seçimlerle başlar.
+if (aktifSekme) filtreler.set(sekmeler[1], filtreKaydi());
 applyFilters();
 
 // Mobil drawer
@@ -888,6 +1049,7 @@ function _showTip(el, text) {
 
     let html = `<div style="font-size:.625rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#475569;margin-bottom:.5rem">İskontolu Fiyatlar</div>`;
     satirListesi.forEach(({ etiket, oran }) => {
+      etiket = etiket.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
       const tutar    = fiyat * (1 - oran / 100);
       const tutarStr = tutar.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2});
       html += `<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.25rem 0;border-bottom:1px solid rgba(255,255,255,.05);last-child:border:none">
@@ -897,7 +1059,7 @@ function _showTip(el, text) {
     });
     _tip.innerHTML = html;
   } else {
-    _tip.innerHTML = `<div style="font-size:.8125rem">${text}</div>`;
+    _tip.textContent = text;
   }
 
   _tip.style.opacity = '1';
@@ -942,7 +1104,7 @@ document.addEventListener('touchstart', function(e) {
 }, {passive: true});
 
 // ── Satır bazlı hızlı not ekleme ─────────────────────────────────────────────
-function satirNotAc(toptanci, marka, model, dot) {
+function satirNotAc(toptanci, marka, model, dot, boy) {
   // Not panelini aç
   const overlay = document.getElementById('not-overlay');
   const panel   = document.getElementById('not-panel');
@@ -950,7 +1112,7 @@ function satirNotAc(toptanci, marka, model, dot) {
   overlay.style.display = 'block';
   panel.style.display   = 'flex';
 
-  // Ebat alanı — sayfanın mevcut ebatını koru
+  // Takım aramasında ilgili aksın ebadını kullan.
   const ebatEl  = document.getElementById('not-ebat');
   const markaEl = document.getElementById('not-marka');
   const icerikEl= document.getElementById('not-icerik');
@@ -960,6 +1122,7 @@ function satirNotAc(toptanci, marka, model, dot) {
   icerikEl.value = toptanci + ' ' + marka + ' ' + model + dotStr + '\nFiyat: ';
 
   // Marka alanını doldur
+  if (ebatEl) ebatEl.value = boy;
   if (markaEl) markaEl.value = marka;
 
   // Notları yükle ve imleci fiyat kısmına konumlandır

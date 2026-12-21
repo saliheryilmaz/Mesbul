@@ -5,11 +5,12 @@ import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .ebat import ebat_eslesir, standart_ebat
+from .degerler import atla, fiyat_oku, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 CACHE_KEY        = "yocar_tum_urunler_v1_m1"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
@@ -43,11 +44,6 @@ class LastikUrun:
         return f"{self.miktar} adet"
 
 
-def _fiyat_parse(raw: str) -> float:
-    """'6184,8' veya '6184.8' → 6184.8"""
-    return float(raw.strip().replace(",", "."))
-
-
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def lastsis_verileri_getir() -> list[LastikUrun]:
     """
@@ -74,12 +70,14 @@ def lastsis_verileri_getir() -> list[LastikUrun]:
             if yocar and urun.findtext("ParaBirimi", "").strip().upper() not in ("TRY", "TL"):
                 continue
             fiyat_raw = urun.findtext("KdvDahilFiyat" if yocar else "price", "0")
-            fiyat = _fiyat_parse(fiyat_raw)
+            fiyat = fiyat_oku(fiyat_raw)
             if not isfinite(fiyat) or fiyat <= 0:
+                atla("fiyat")
                 continue
 
-            miktar = int(urun.findtext("Stok" if yocar else "quantity", "0") or "0")
+            miktar = stok_oku(urun.findtext("Stok" if yocar else "quantity", "0") or "0")
             if miktar <= 0:
+                atla("stoksuz")
                 continue
             title = urun.findtext("UrunAdi" if yocar else "title", "").strip()
             brand = urun.findtext("Marka" if yocar else "brand", "").strip().title()
@@ -100,8 +98,7 @@ def lastsis_verileri_getir() -> list[LastikUrun]:
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[Yocar] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -115,16 +112,15 @@ def lastsis_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun
     """
     tum_urunler = lastsis_verileri_getir()
 
-    ebat_temiz   = ebat.strip().upper().replace(" ", "")
+    ebat_temiz = standart_ebat(ebat)
     marka_upper  = marka.strip().upper()
     mevsim_temiz = mevsim.strip().lower()
 
     sonuclar = []
     for u in tum_urunler:
-        urun_upper = (u.ebat or u.urun_adi).upper().replace(" ", "")
 
         # Ebat eşleşmesi
-        if ebat_temiz and ebat_temiz not in urun_upper:
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, u.ebat or u.urun_adi):
             continue
 
         # Marka filtresi

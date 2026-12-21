@@ -23,13 +23,15 @@ NOT: Adet = 0 veya Aktiflik_Durumu = 0 olanlar atlanır.
 import re
 import requests
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
+from copy import copy
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .ebat import BOYUT, ebat_eslesir, standart_ebat
+from .degerler import atla, fiyat_oku, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 
 CACHE_KEY       = "oltay_tum_urunler_m1"
@@ -65,20 +67,6 @@ class LastikUrun:
         return f"{self.miktar} adet"
 
 
-def _para(s: str) -> float:
-    """'15000,000000' veya '15000.00' → float"""
-    raw = (s or "0").strip()
-    return float(raw.replace(".", "").replace(",", ".") if "," in raw else raw)
-
-
-def _adet(s: str) -> int:
-    """'4,00' veya '4' → int"""
-    try:
-        return int(float((s or "0").strip().replace(",", ".")))
-    except ValueError:
-        return 0
-
-
 @katalog_onbellek(CACHE_KEY, CACHE_KEY_STALE)
 def oltay_verileri_getir() -> list[LastikUrun]:
     try:
@@ -106,12 +94,14 @@ def oltay_verileri_getir() -> list[LastikUrun]:
             if aktif == "0":
                 continue
 
-            miktar = _adet(stok.findtext("Adet", "0"))
+            miktar = stok_oku(stok.findtext("Adet", "0"))
             if miktar <= 0:
+                atla("stoksuz")
                 continue
 
-            fiyat = _para(stok.findtext("Fiyat", "0"))
+            fiyat = fiyat_oku(stok.findtext("Fiyat", "0"))
             if fiyat < 100:
+                atla("fiyat")
                 continue
 
             name  = (stok.findtext("Urun_Adi", "") or "").strip()
@@ -119,7 +109,7 @@ def oltay_verileri_getir() -> list[LastikUrun]:
             sku   = (stok.findtext("Urun_Kodu", "") or "").strip()
             dot   = (stok.findtext("DOT", "") or "").strip()
 
-            if not _EBAT_RE.search(name):
+            if not (BOYUT.search(name) or _EBAT_RE.search(name)):
                 continue
 
             urunler.append(LastikUrun(
@@ -130,13 +120,12 @@ def oltay_verileri_getir() -> list[LastikUrun]:
                 fiyat     = fiyat,
                 miktar    = miktar,
                 dot       = _DOT_RE.search(dot).group() if _DOT_RE.search(dot) else "",
-                mevsim    = mevsim_bul(stok.findtext("Mevsim"), stok.findtext("Season")),
+                mevsim    = mevsim_bul(stok.findtext("Mevsim"), stok.findtext("Season"), model=name),
             ))
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[Oltay] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -144,20 +133,21 @@ def oltay_verileri_getir() -> list[LastikUrun]:
 def oltay_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]:
     tum = oltay_verileri_getir()
 
-    ebat_temiz   = ebat.strip().upper().replace(" ", "").replace("/", "").replace("ZR", "R")
+    ebat_temiz = standart_ebat(ebat)
     marka_temiz  = marka.strip().upper()
     mevsim_temiz = mevsim.strip()
 
     sonuclar = []
     for u in tum:
-        urun_norm = u.urun_adi.upper().replace(" ", "").replace("/", "").replace("ZR", "R")
 
-        if ebat_temiz and ebat_temiz not in urun_norm:
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, u.urun_adi):
             continue
         if marka_temiz and marka_temiz not in u.marka.upper() and marka_temiz not in u.urun_adi.upper():
             continue
         # Sorgu sınırı sırasında önceki katalogdaki ürünleri de sınıflandır.
-        u = replace(u, mevsim=mevsim_bul(u.mevsim, model=u.urun_adi))
+        if not hasattr(u, "zaman"):
+            u = copy(u)
+            u.mevsim = mevsim_bul(u.mevsim, model=u.urun_adi)
         if mevsim_temiz and mevsim_temiz.lower() not in u.mevsim.lower():
             continue
 

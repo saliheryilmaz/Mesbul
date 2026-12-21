@@ -1,0 +1,63 @@
+{% load static %}
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <path id="t-belge" d="M14 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h9M14 3v6h6l-6-6Zm6 6v3M8 12h5m-5 4h3m5 2h6m-3-3v6"/>
+    <path id="t-arti" d="M5 12h14M12 5v14"/>
+    <path id="t-tik" d="m4 12 5 5L20 6"/>
+    <path id="t-cop" d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>
+    <path id="t-cizgi" d="M5 12h14"/>
+  </defs>
+</svg>
+<dialog id="teklif" aria-labelledby="teklif-title">
+  <header class="t-ust">
+    <span class="t-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M9 12h6m-6 4h4"/></svg></span>
+    <h2 id="teklif-title">Müşteri teklifi</h2>
+    <button type="button" aria-label="Kapat" id="teklif-kapat" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <section id="t-secici" hidden>
+    <h3>Teklife ürün seçin</h3>
+    <input type="search" id="t-ara" placeholder="Marka veya model ara" aria-label="Teklif için ürün ara">
+    <div id="t-urunler"></div>
+    <button type="button" id="t-geri">Sonuçlara dön</button>
+  </section>
+  <div class="t-icerik">
+    <form id="teklif-form" action="{% url 'teklif_ayari' %}" method="post">
+      {% csrf_token %}
+      <div class="t-satir-bas"><h3>Ürünler</h3><button type="button" id="t-ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#t-arti"/></svg>Alternatif ekle</button></div>
+      <div id="teklif-satir"></div>
+      <h3>Fiyatlandırma</h3>
+      <div class="t-alan">
+        <label>Kâr oranı<span><input name="yuzde" type="number" inputmode="decimal" min="0" step=".01" max="9999.99" value="0" required>%</span></label>
+        <label>Adet başı ek tutar<span><input name="sabit" type="number" inputmode="decimal" min="0" step=".01" max="99999999.99" value="0" required>₺</span></label>
+        <label>Toplam montaj<span><input name="montaj" type="number" inputmode="decimal" min="0" step=".01" max="99999999.99" value="0" required>₺</span></label>
+        <label>Geçerlilik<span><input name="saat" type="number" inputmode="numeric" min="1" max="8760" value="24" required>saat</span></label>
+      </div>
+      <p>Yüzde ve ek tutar alış fiyatına eklenir. İskontolar otomatik uygulanmaz.</p>
+      <label>Müşteri adı<input id="teklif-musteri" placeholder="İsteğe bağlı" maxlength="100" autocomplete="off"></label>
+      <details id="t-firma">
+        <summary>Firma bilgileri ve logo</summary>
+        <div class="t-alan">
+          <label>Firma adı<input name="firma" maxlength="100" placeholder="Firma adı"></label>
+          <label>Telefon<input name="telefon" maxlength="40" type="tel" placeholder="05…"></label>
+        </div>
+        <label>Teklif logosu · PDF ve baskı<input id="teklif-logo" type="file" accept="image/png,image/jpeg"></label>
+      </details>
+      {% if not demo_mod %}<button id="t-kaydet" type="submit">Firma ve fiyat ayarlarını kaydet</button>{% endif %}
+    </form>
+    <section class="t-onizleme">
+      <div class="t-satir-bas"><h3>Müşteri önizlemesi</h3><button type="button" id="t-duzenle">Düzenle</button></div>
+      <div id="t-kagit"><img hidden alt="Firma logosu"><div id="t-metin"></div></div>
+      <p id="t-uyari" hidden></p>
+      <div class="t-islemler">
+        <button type="button" id="t-kopya"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></svg>Kopyala</button>
+        <button type="button" id="t-pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg>PDF / Yazdır</button>
+        <button type="button" id="t-paylas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4Z"/><path d="M8 8c0 4 4 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>WhatsApp</button>
+      </div>
+    </section>
+  </div>
+  <output id="t-durum" role="status"></output>
+  <button type="button" id="t-goster">Önizle ve paylaş <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+</dialog>
+{{ teklif_urunleri|json_script:"teklif-urunleri" }}
+{{ teklif_ayari|json_script:"teklif-ayar" }}
+<script src="{% static 'karsilastirma/teklif.js' %}?v=3" defer></script>

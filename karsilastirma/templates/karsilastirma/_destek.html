@@ -24,9 +24,15 @@
 .auth-contact .destek-ac{display:flex;margin:0 auto}
 .destek-pencere [hidden]{display:none}
 .destek-pencere a{color:#913a13;font-size:.9rem;font-weight:600;display:inline-block;padding:.5rem 0;overflow-wrap:anywhere}
+.destek-pencere a.destek-whatsapp,.destek-kanallari a.destek-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;box-sizing:border-box;padding:10px 16px;border-radius:10px;background:#08795b;color:white;text-decoration:none;font-size:.92rem;font-weight:600;line-height:1.4}
+.destek-pencere a.destek-whatsapp{width:100%;margin-bottom:8px}
+.destek-pencere a.destek-whatsapp:hover,.destek-kanallari a.destek-whatsapp:hover{background:#056249}
+.destek-ayrac{display:flex;align-items:center;gap:10px;color:#586980;font-size:.8rem;margin:12px 0}
+.destek-ayrac::before,.destek-ayrac::after{content:"";flex:1;height:1px;background:#e2e8f0}
 </style>
 <dialog class="destek-pencere" id="teknik-destek" aria-labelledby="destek-baslik">
   <h2 id="destek-baslik">Teknik destek</h2>
+  {% include "karsilastirma/_destek_whatsapp.html" %}
   {% if request.resolver_match.url_name != 'destek_merkezi' %}
   {% if request.user.is_authenticated and request.user.abonelik.plan != "demo" or request.user.is_staff %}
     <a href="{% url 'destek_merkezi' %}">{% if request.user.is_staff %}Destek merkezini aç{% else %}Taleplerim ve yanıtlar{% endif %} →</a>
@@ -34,8 +40,9 @@
   {% endif %}
   <form method="post" action="{% url 'teknik_destek' %}">
     {% csrf_token %}
+    {% if destek_whatsapp %}<div class="destek-ayrac">veya destek talebi oluşturun</div>{% endif %}
     <label>Telefon veya e-posta
-      <input name="iletisim" maxlength="254" required autocomplete="off" value="{{ request.user.email|default:'' }}">
+      <input name="iletisim" maxlength="254" required autocomplete="off" value="{% if not demo_mod %}{{ request.user.email|default:'' }}{% endif %}">
     </label>
     <label>Nasıl yardımcı olabiliriz?
       <textarea name="mesaj" rows="4" maxlength="2000" required placeholder="Sorunu ve hangi adımda yaşadığınızı yazın."></textarea>

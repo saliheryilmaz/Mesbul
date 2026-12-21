@@ -25,11 +25,12 @@ import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .ebat import ebat_eslesir, standart_ebat
+from .degerler import atla, fiyat_oku, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 CACHE_KEY       = "ayko_tum_urunler_m1"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
@@ -79,12 +80,14 @@ def ayko_verileri_getir() -> list[LastikUrun]:
     urunler = []
     for urun in root.findall("Urun"):
         try:
-            miktar = int(urun.findtext("Miktar", "0") or "0")
+            miktar = stok_oku(urun.findtext("Miktar", "0") or "0")
             if miktar <= 0:
+                atla("stoksuz")
                 continue
 
-            fiyat = float(urun.findtext("Fiyat", "0") or "0")
+            fiyat = fiyat_oku(urun.findtext("Fiyat", "0") or "0")
             if fiyat < 100:
+                atla("fiyat")
                 continue
 
             mevsim_raw = (urun.findtext("Mevsim", "") or "").strip()
@@ -105,8 +108,7 @@ def ayko_verileri_getir() -> list[LastikUrun]:
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[Ayko] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -121,15 +123,14 @@ def ayko_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]:
     """
     tum_urunler = ayko_verileri_getir()
 
-    ebat_temiz   = ebat.strip().upper().replace(" ", "")
+    ebat_temiz = standart_ebat(ebat)
     marka_temiz  = marka.strip().upper()
     mevsim_temiz = mevsim.strip()
 
     sonuclar = []
     for u in tum_urunler:
-        urun_adi_upper = u.urun_adi.upper().replace(" ", "")
 
-        if ebat_temiz and ebat_temiz not in urun_adi_upper:
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, u.urun_adi):
             continue
 
         if marka_temiz and (marka_temiz not in u.marka.upper() and marka_temiz not in u.urun_adi.upper()):

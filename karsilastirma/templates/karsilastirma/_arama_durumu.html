@@ -38,7 +38,7 @@
   const form = document.querySelector('[data-ebat-arama]');
   const durum = document.querySelector('.arama-durumu');
   form.addEventListener('submit', () => {
-    durum.textContent = form.elements.ebat.value.trim() + ' için fiyatlar aranıyor…';
+    durum.textContent = [form.elements.ebat.value.trim(), form.elements.arka?.value.trim()].filter(Boolean).join(' + ') + ' için fiyatlar aranıyor…';
   });
   window.addEventListener('pageshow', () => { durum.textContent = ''; });
   form.addEventListener('input', () => { durum.textContent = ''; });

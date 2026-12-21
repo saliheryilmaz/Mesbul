@@ -22,7 +22,7 @@
   <div style="padding:1.25rem 1.5rem;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#FAFAFA">
     <div>
       <div style="font-size:1rem;font-weight:700;color:#0F172A;letter-spacing:-.02em">📋 Notlarım</div>
-      <div style="font-size:.75rem;color:#94A3B8;font-weight:500;margin-top:2px">Notlar 7 gün sonra otomatik silinir</div>
+      <div style="font-size:.75rem;color:#94A3B8;font-weight:500;margin-top:2px">{% if demo_mod %}Notlar bu demo oturumuna özeldir{% else %}Notlar 7 gün sonra otomatik silinir{% endif %}</div>
     </div>
     <button onclick="notPanelKapat()" style="background:none;border:none;cursor:pointer;color:#94A3B8;padding:.25rem;border-radius:6px;transition:all .2s;display:flex;align-items:center;justify-content:center" onmouseover="this.style.background='#F1F5F9';this.style.color='#475569'" onmouseout="this.style.background='none';this.style.color='#94A3B8'">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -233,13 +233,13 @@ function notlariRender(notlar) {
 
   liste.innerHTML = notlar.map(n => `
     <div class="not-kart" id="not-${n.id}">
-      ${n.ebat ? `<div class="not-kart-ebat">${n.ebat}${n.marka ? ' · '+n.marka : ''}</div>` : ''}
+      ${n.ebat ? `<div class="not-kart-ebat">${escHtml(n.ebat)}${n.marka ? ' · '+escHtml(n.marka) : ''}</div>` : ''}
       ${n.musteri ? `<div class="not-kart-musteri">👤 ${escHtml(n.musteri)}</div>` : ''}
       <div class="not-kart-icerik">${escHtml(n.icerik)}</div>
       <div class="not-kart-meta">
         <div>
           <div class="not-kart-tarih">🕐 ${n.tarih}</div>
-          <div class="not-kart-kalan">${n.kalan_gun === 0 ? '⚠️ Bugün siliniyor' : '⏳ '+n.kalan_gun+' gün kaldı'}</div>
+          <div class="not-kart-kalan">{% if demo_mod %}Bu oturum{% else %}${n.kalan_gun === 0 ? '⚠️ Bugün siliniyor' : '⏳ '+n.kalan_gun+' gün kaldı'}{% endif %}</div>
         </div>
         <button class="not-sil-btn" onclick="notSil(${n.id})" title="Notu sil">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>

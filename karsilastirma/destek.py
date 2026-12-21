@@ -1,5 +1,6 @@
 import logging
 import re
+from urllib.parse import urlencode
 
 from django import forms
 from django.conf import settings
@@ -119,4 +120,10 @@ def destek_merkezi(request):
 
 
 def destek_bilgileri(request):
-    return {"destek_email": settings.DESTEK_ALICI_EMAIL}
+    bilgiler = {"destek_email": settings.DESTEK_ALICI_EMAIL}
+    numara = re.sub(r"[\s()-]", "", settings.DESTEK_WHATSAPP)
+    eslesme = re.fullmatch(r"(?:\+?90|0)?([2-5][0-9]{9})", numara)
+    if eslesme:
+        mesaj = urlencode({"text": "Merhaba, MesBul için teknik destek almak istiyorum."})
+        bilgiler["destek_whatsapp"] = f"https://wa.me/90{eslesme[1]}?{mesaj}"
+    return bilgiler

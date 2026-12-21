@@ -30,11 +30,12 @@ import requests
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from django.core.cache import cache
 
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
-from .katalog_onbellek import ToptanciAramaHatasi, katalog_onbellek
+from .ebat import BOYUT, ebat_eslesir, standart_ebat
+from .degerler import atla, fiyat_oku, stok_oku
+from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
 
 
 CACHE_KEY       = "asoto_tum_urunler_v4_m1"
@@ -103,14 +104,16 @@ def asoto_verileri_getir() -> list[LastikUrun]:
             if tip and "lastik" not in tip:
                 continue
 
-            miktar = int(float(_txt(p, "StockNumber") or "0"))
+            miktar = stok_oku(_txt(p, "StockNumber") or "0")
             if miktar <= 0:
+                atla("stoksuz")
                 continue
 
             # KDV dahil fiyat tercih edilir
             fiyat_str = _txt(p, "pricePlusTax") or _txt(p, "Price") or "0"
-            fiyat = float(fiyat_str.replace(",", "."))
+            fiyat = fiyat_oku(fiyat_str)
             if fiyat < 100:
+                atla("fiyat")
                 continue
 
             name     = _txt(p, "ProductName")
@@ -121,7 +124,7 @@ def asoto_verileri_getir() -> list[LastikUrun]:
             category = _txt(p, "Category1")
 
             # Ebat kontrolü
-            if not _EBAT_RE.search(name):
+            if not (BOYUT.search(name) or _EBAT_RE.search(name)):
                 continue
 
             # Marka capitalize
@@ -141,8 +144,7 @@ def asoto_verileri_getir() -> list[LastikUrun]:
         except (ValueError, TypeError):
             continue
 
-    cache.set(CACHE_KEY, urunler, CACHE_TTL)
-    cache.set(CACHE_KEY_STALE, urunler, CACHE_TTL_STALE)
+    katalog_kaydet(urunler, CACHE_KEY, CACHE_TTL, CACHE_KEY_STALE, CACHE_TTL_STALE)
     print(f"[AS Oto] {len(urunler)} ürün DB cache'e yazıldı ({CACHE_TTL // 60} dk)")
     return urunler
 
@@ -150,15 +152,14 @@ def asoto_verileri_getir() -> list[LastikUrun]:
 def asoto_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun]:
     tum = asoto_verileri_getir()
 
-    ebat_temiz   = ebat.strip().upper().replace(" ", "").replace("/", "")
+    ebat_temiz = standart_ebat(ebat)
     marka_temiz  = marka.strip().upper()
     mevsim_temiz = mevsim.strip()
 
     sonuclar = []
     for u in tum:
-        urun_norm = u.urun_adi.upper().replace(" ", "").replace("/", "")
 
-        if ebat_temiz and ebat_temiz not in urun_norm:
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, u.urun_adi):
             continue
         if marka_temiz and marka_temiz not in u.marka.upper() and marka_temiz not in u.urun_adi.upper():
             continue

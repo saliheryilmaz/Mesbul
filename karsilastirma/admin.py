@@ -14,7 +14,7 @@ class AbonelikInline(admin.StackedInline):
     can_delete      = False
     verbose_name    = "Abonelik Bilgisi"
     extra           = 1
-    fields          = ("plan", "baslangic", "bitis", "aktif", "not_alani")
+    fields          = ("plan", "baslangic", "bitis", "aktif", "meslas_stok", "not_alani")
 
 
 class KullaniciAdmin(UserAdmin):

@@ -37,6 +37,7 @@ class Abonelik(models.Model):
     bitis       = models.DateField()
     aktif       = models.BooleanField(default=True)
     not_alani   = models.TextField(blank=True, help_text="Müşteri notları")
+    meslas_stok = models.BooleanField("Meslas stok erişimi", default=False)
     session_key = models.CharField(max_length=40, blank=True, default="",
                                    help_text="Aktif session key — tek oturum kontrolü için")
 
@@ -219,3 +220,19 @@ class DestekTalebi(models.Model):
 
     def __str__(self):
         return f"Destek #{self.pk} · {self.iletisim}"
+
+
+class ToptanciDurumu(models.Model):
+    ad = models.CharField(max_length=60, primary_key=True)
+    aktif = models.BooleanField(default=True)
+    degisim = models.DateTimeField(auto_now=True)
+
+
+class TeklifAyari(models.Model):
+    kullanici = models.OneToOneField(User, on_delete=models.CASCADE)
+    firma = models.CharField(max_length=100, blank=True)
+    telefon = models.CharField(max_length=40, blank=True)
+    yuzde = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    sabit = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    montaj = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    saat = models.PositiveSmallIntegerField(default=24)

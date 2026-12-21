@@ -29,6 +29,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 
+from .ebat import BOYUT, ebat_eslesir, standart_ebat
 from .mevsim import mevsim_bul
 from .tedarikci_ayarlari import tedarikci_ayari
 from .katalog_onbellek import ToptanciAramaHatasi, katalog_kaydet, katalog_onbellek
@@ -58,7 +59,7 @@ def _xml_indir():
         raise ToptanciAramaHatasi(f"Simetri HTTP {response.status_code}")
 
 
-CACHE_KEY       = "simetri_tum_urunler_v2_m1"
+CACHE_KEY       = "simetri_tum_urunler_v3_m1"
 CACHE_KEY_STALE = f"{CACHE_KEY}_stale"
 CACHE_TTL       = 55 * 60        # 55 dakika
 CACHE_TTL_STALE = 24 * 60 * 60   # 24 saat fallback
@@ -138,12 +139,7 @@ def simetri_verileri_getir() -> list[LastikUrun]:
             dot    = txt("dot")
             season = txt("season")
 
-            # Ebat kontrolü — boşluklu format da kabul et: "255 30 R19" veya "205/55R16"
-            ebat_pattern = re.compile(
-                r'\d{3}[\s/]\d{2}[\s/]?R\d{2}|\d{3}/\d{2}R\d{2}',
-                re.IGNORECASE
-            )
-            if not ebat_pattern.search(name):
+            if not BOYUT.search(name):
                 continue
 
             if not marka:
@@ -177,7 +173,7 @@ def simetri_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun
     """
     tum_urunler = simetri_verileri_getir()
 
-    ebat_temiz   = ebat.strip().upper().replace(" ", "")
+    ebat_temiz   = standart_ebat(ebat)
     marka_temiz  = marka.strip().upper()
     mevsim_temiz = mevsim.strip()
 
@@ -186,7 +182,7 @@ def simetri_ara(ebat: str, marka: str = "", mevsim: str = "") -> list[LastikUrun
         # Hem ürün adını hem ebat arama terimini normalize et (boşluk/slash kaldır)
         urun_normalize = u.urun_adi.upper().replace(" ", "").replace("/", "")
 
-        if ebat_temiz and ebat_temiz.replace("/", "") not in urun_normalize:
+        if ebat_temiz and not ebat_eslesir(ebat_temiz, u.urun_adi):
             continue
 
         if marka_temiz and (marka_temiz not in u.marka.upper() and marka_temiz not in urun_normalize):

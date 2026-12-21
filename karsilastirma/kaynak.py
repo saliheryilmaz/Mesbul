@@ -16,9 +16,14 @@ from .models import ToptanciDurumu
 logger = logging.getLogger(__name__)
 
 
+def kaynak_aktif(ad, ayar):
+    # Simetri erişimi sunucunun çıkış IP’sine bağlı. İlk açılışta katalog testi gerekir.
+    return ayar.aktif if ayar is not None else ad != "Simetri"
+
+
 def acik_kaynaklar(kaynaklar):
-    kapali = set(ToptanciDurumu.objects.filter(aktif=False).values_list("ad", flat=True))
-    return [ad for ad in kaynaklar if ad not in kapali]
+    ayarlar = ToptanciDurumu.objects.in_bulk()
+    return [ad for ad in kaynaklar if kaynak_aktif(ad, ayarlar.get(ad))]
 
 
 def fiyat_gecerli(u):

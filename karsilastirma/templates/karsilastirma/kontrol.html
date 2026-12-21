@@ -42,7 +42,7 @@ form button{flex:auto;font-size:13px}
   </dl>
   <form method="post">{% csrf_token %}<input type="hidden" name="ad" value="{{ s.ad }}">
     <button class="primary" name="islem" value="yenile">{% if s.ad == 'NetLastik' %}205/55R16 test et{% else %}Test et ve yenile{% endif %}</button>
-    {% if s.aktif %}<button name="islem" value="kapat">Aramaya kapat</button>{% else %}<button name="islem" value="ac">Aramaya aç</button>{% endif %}
+    {% if s.aktif %}<button name="islem" value="kapat">Aramaya kapat</button>{% else %}<button name="islem" value="ac">{% if s.ad == "Simetri" %}Test et ve aramaya aç{% else %}Aramaya aç{% endif %}</button>{% endif %}
   </form>
 </section>
 {% endfor %}

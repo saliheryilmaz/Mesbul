@@ -141,6 +141,28 @@ class BayiTestleri(TestCase):
         self.client.post("/sonuclar/", {"ebat":"2055516"})
         self.assertEqual(stok.call_count, 2)
 
+    @patch("karsilastirma.simetri_servis._xml_indir")
+    def test_simetri_acmadan_once_katalog_dogrulanir(self, indir):
+        self.client.force_login(self.admin)
+        veri = {"ad": "Simetri", "islem": "ac"}
+        with patch.dict(views.TOPTANCI_ARAMALARI, {"Simetri": views.simetri_ara}, clear=True):
+            self.assertContains(self.client.get("/toptancilar/"), "Test et ve aramaya aç")
+            indir.return_value = b"<error/>"
+            self.client.post("/toptancilar/", veri)
+            self.assertEqual(views._tum_toptancilarda_ara("2055516"), ([], []))
+            indir.return_value = b"""<products xmlns="http://tempuri.org/"><product>
+                <name>205 55 R16 91V</name><brand>Continental</brand>
+                <price>4200</price><quantity>4</quantity></product></products>"""
+            self.client.post("/toptancilar/", dict(veri, islem="yenile"))
+            self.assertNotIn("Simetri", views.acik_kaynaklar(views.TOPTANCI_ARAMALARI))
+            self.client.post("/toptancilar/", veri)
+            urunler, hatalar = views._tum_toptancilarda_ara("2055516")
+            self.assertEqual([u.toptanci for u in urunler], ["Simetri"])
+            self.assertFalse(hatalar)
+            self.client.post("/toptancilar/", dict(veri, islem="kapat"))
+            self.assertEqual(views._tum_toptancilarda_ara("2055516"), ([], []))
+            self.assertEqual(indir.call_count, 3)
+
     def test_kontrol_merkezi_ve_aktif_kaynaklar(self):
         self.assertEqual(self.client.post("/toptancilar/", {"ad":"Oltay","islem":"kapat"}).status_code, 302)
         self.assertFalse(ToptanciDurumu.objects.exists())

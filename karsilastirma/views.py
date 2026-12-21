@@ -28,7 +28,7 @@ from copy import copy
 from secrets import SystemRandom
 from .bayi import demo
 from .ebat import ebat_gecerli, standart_ebat
-from .kaynak import acik_kaynaklar, dot_yili, fiyat_gecerli
+from .kaynak import acik_kaynaklar, dot_yili, fiyat_gecerli, kaynak_aktif
 from .models import ToptanciDurumu, TeklifAyari
 from .middleware import OTURUM_SURESI, abonelik_engeli
 from .uspa_servis        import uspa_ara
@@ -38,6 +38,7 @@ from .netlastik_servis   import netlastik_ara
 from .lastsis_servis     import lastsis_ara
 from .dincbay_servis     import dincbay_ara
 from .art4_servis        import art4_ara
+from .simetri_servis     import simetri_ara
 from .yilkarlas_servis   import yilkarlas_ara
 from .oltay_servis       import oltay_ara
 from .asoto_servis       import asoto_ara
@@ -345,6 +346,7 @@ TOPTANCI_ARAMALARI = {
     "Yocar": lastsis_ara,
     "Dinçbay": dincbay_ara,
     "Art4": art4_ara,
+    "Simetri": simetri_ara,
     "Yılkarlas": yilkarlas_ara,
     "Oltay": oltay_ara,
     "AS Oto": asoto_ara,
@@ -385,7 +387,7 @@ def _tum_toptancilarda_ara(ebat: str) -> tuple[list, list]:
     anahtarlar = {}
     for isim in TOPTANCI_ARAMALARI:
         ayar = ayarlar.get(isim)
-        if ayar and not ayar.aktif:
+        if not kaynak_aktif(isim, ayar):
             continue
         surum = ayar.degisim.isoformat() if ayar else ""
         anahtarlar[isim] = "arama:v3:" + sha256(f"{isim}:{ebat}:{surum}".encode()).hexdigest()

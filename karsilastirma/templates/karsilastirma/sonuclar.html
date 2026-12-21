@@ -557,7 +557,13 @@ button.m-card-fiyat{
     </ul>
   </section>
   {% elif sekme.stok_hatasi %}
-  <p role="status">Meslas Otomotiv stok bilgisi şu anda alınamadı.</p>
+  <p class="hata-banner" role="status">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 11v5m0-9v.01"/>
+    </svg>
+    <span><strong>Meslas Otomotiv</strong> stok bilgisi şu anda alınamadı.</span>
+  </p>
   {% endif %}
 
   {% if sekme.hatalar and not demo_mod %}

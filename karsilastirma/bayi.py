@@ -9,7 +9,7 @@ from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST, require_http_methods
 
-from .kaynak import durumlar
+from .kaynak import durumlar, kaynak_aktif
 from .katalog_onbellek import yenileyiciler
 from .models import TeklifAyari, ToptanciDurumu
 
@@ -55,7 +55,7 @@ def kontrol(request):
         islem = request.POST.get("islem")
         if ad not in TOPTANCI_ARAMALARI or islem not in ("ac", "kapat", "yenile"):
             return HttpResponseBadRequest()
-        if islem == "yenile":
+        if islem == "yenile" or (ad == "Simetri" and islem == "ac"):
             ara = TOPTANCI_ARAMALARI[ad]
             try:
                 if ad == "NetLastik":
@@ -65,7 +65,13 @@ def kontrol(request):
             except Exception:
                 messages.error(request, f"{ad} bağlantısı kontrol edilemedi. Son başarılı veri korunuyor.")
             else:
-                kayit, _ = ToptanciDurumu.objects.get_or_create(ad=ad)
+                if islem == "ac":
+                    ToptanciDurumu.objects.update_or_create(ad=ad, defaults={"aktif": True})
+                    messages.success(request, f"{ad} kataloğu yenilendi ve aramaya açıldı.")
+                    return redirect("kontrol")
+                kayit, _ = ToptanciDurumu.objects.get_or_create(
+                    ad=ad, defaults={"aktif": kaynak_aktif(ad, None)}
+                )
                 kayit.save(update_fields=["degisim"])
                 messages.success(request, f"{ad} sorgusu tamamlandı.")
         else:
@@ -76,7 +82,7 @@ def kontrol(request):
     ayarlar = ToptanciDurumu.objects.in_bulk()
     satirlar = []
     for ad, veri in durumlar(TOPTANCI_ARAMALARI).items():
-        satirlar.append({"ad": ad, "aktif": ad not in ayarlar or ayarlar[ad].aktif, **veri})
+        satirlar.append({"ad": ad, "aktif": kaynak_aktif(ad, ayarlar.get(ad)), **veri})
     return render(request, "karsilastirma/kontrol.html", {
         "satirlar": satirlar,
         "eposta": bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD),

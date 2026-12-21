@@ -1,5 +1,4 @@
 <small class="veri-zamani{% if u.yedek %} eski{% endif %}">
-  {% if arka %}{% if u.boy == ebat %}Ön{% else %}Arka{% endif %} · {{ u.boy }} · {% endif %}
   {% if u.yedek %}Yedek katalog · {% endif %}{{ u.zaman|date:"d.m H:i"|default:"Güncelleme saati bilinmiyor" }}
   {% if u.yedek %}· Stok ve fiyatı doğrulayın{% endif %}
 </small>

@@ -13,6 +13,7 @@ from .degerler import fiyat_oku, stok_oku
 from .katalog_onbellek import yenileyiciler
 from .models import Abonelik, AramaGecmisi, Notlar, TeklifAyari, ToptanciDurumu, ToptanciIskonto
 from .takim import desen
+from .sozluk import run_flat_mi
 
 
 def lastik(ad="Pilot Sport 5", fiyat=1500, stok=4, yil="2026"):
@@ -32,6 +33,20 @@ class BayiTestleri(TestCase):
         self.user = get_user_model().objects.create_user("test")
         self.abone = Abonelik.objects.create(kullanici=self.user, plan="aylik", bitis=timezone.localdate())
         self.client.force_login(self.user)
+
+    def test_run_flat_urun_kodlari(self):
+        for kod in ["RFT", "R-F", "R.F.T.", "SSR*", "(ZP)", "ZPS", "ROF", "HRS",
+                    "DSST", "EMT", "XRP", "TRF", "MOE", "RSC", "RunOnFlat", "Run-Flat",
+                    "DriveGuard", "Zero Pressure", "P-RFT", "Hankook K127B", "Nokian FRT"]:
+            with self.subTest(kod=kod):
+                self.assertTrue(run_flat_mi("225/40R19 " + kod))
+        self.assertTrue(run_flat_mi("Ventus K117B", "Hankook"))
+        self.assertTrue(run_flat_mi("225/40RF19 93Y XL"))
+        self.assertTrue(ebat_eslesir("225/40R19", "225/40RF19 93Y XL"))
+        for ad in ["XL RF", "NRFTGEN", "PORSCHE", "ContiSeal", "MO", "Hankook RF11",
+                   "Non-RFT", "Run Flat: Hayır", "RFT değil", "K127B", "FRT", ""]:
+            with self.subTest(ad=ad):
+                self.assertFalse(run_flat_mi(ad))
 
     def test_ebat_sinirlari(self):
         for boy in ["2055516", "205/55/16", "205 55 16", "205/55 ZR16", "205-55-16"]:

@@ -47,7 +47,7 @@ from .ayko_servis        import ayko_ara
 from .halilyilmaz_servis import halilyilmaz_ara
 from .mollaoglu_servis   import mollaoglu_ara
 from .katalog_onbellek import toptanci_sorgula
-from .sozluk import LastikKodlari
+from .sozluk import LastikKodlari, run_flat_mi
 from .models import LastikTerimi, AramaGecmisi, Abonelik, Odeme, Notlar, ToptanciIskonto, ToptanciTemsilci
 
 
@@ -569,6 +569,7 @@ class SonuclarView(AbonelikGerekli, View):
         teklif_urunleri = []
         for no, u in enumerate(sonuclar):
             u.no = no
+            u.rft = run_flat_mi(u.urun_adi, u.marka)
             u.kod_parcalari = kodlar.parcala(u.urun_adi or "")
             teklif_urunleri.append({
                 "ad": u.urun_adi, "marka": u.marka, "ebat": u.boy, "dot": u.dot,
@@ -581,7 +582,10 @@ class SonuclarView(AbonelikGerekli, View):
             sekme["sayi"] = sayilar[boy]
             if stok_izni:
                 stok, sekme["stok_hatasi"] = _meslas_stok(boy, marka, mevsim, min_dot)
-                sekme["stok"] = [urun for urun in stok if urun["adet"] >= int(adet or 1)]
+                for urun in stok:
+                    if urun["adet"] >= int(adet or 1):
+                        urun["rft"] = run_flat_mi(urun.get("model"), urun.get("marka"))
+                        sekme["stok"].append(urun)
         ayar = None if demo_mod else TeklifAyari.objects.filter(kullanici=request.user).values(
             "firma", "telefon", "yuzde", "sabit", "montaj", "saat").first()
         return render(request, self.template_name, {

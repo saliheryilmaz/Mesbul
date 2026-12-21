@@ -32,9 +32,8 @@
 .ekle:hover{background:#17263d;color:white;border-color:#17263d}
 .ekle[aria-pressed=true]{background:#e6f8f0;color:#006848;border-color:#a5deca}
 .teklif-bar button:focus-visible,.ekle:focus-visible,#teklif :focus-visible{outline:3px solid #ffad80;outline-offset:2px}
-.veri-zamani,.adet-tutar:not(:empty){display:block;font-size:11px;color:#58677b;margin-top:4px;line-height:1.45;font-weight:500}
+.veri-zamani{display:block;font-size:11px;color:#58677b;margin-top:4px;line-height:1.45;font-weight:500}
 .veri-zamani.eski{color:#a5430c;font-weight:700}
-.adet-tutar:not(:empty){text-align:right;font-size:12px;white-space:nowrap}
 .tablo-wrap{overflow-x:auto}
 .m-card-details{margin:6px 0 10px;align-items:center}
 .m-card-details .ekle{margin-left:auto;min-height:44px}

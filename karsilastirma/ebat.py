@@ -2,7 +2,7 @@
 import re
 from functools import lru_cache
 
-BOYUT = re.compile(r"(\d{3})[ /-]*(\d{2})[ /-]*(?:Z?R)?[ /-]*(\d{2})(C|LT)?", re.I)
+BOYUT = re.compile(r"(\d{3})[ /-]*(\d{2})[ /-]*(?:Z?RF?)?[ /-]*(\d{2})(C|LT)?", re.I)
 
 
 def standart_ebat(deger):
@@ -20,7 +20,7 @@ def urun_kalibi(ebat):
         return None
     ek = m[4] or r"(?!C\b|LT\b)"
     return re.compile(
-        rf"(?<!\d){m[1]}[ /-]*{m[2]}[ /-]*(?:Z?R)?[ /-]*{m[3]}{ek}(?!\d|[.,]\d)", re.I
+        rf"(?<!\d){m[1]}[ /-]*{m[2]}[ /-]*(?:Z?RF?)?[ /-]*{m[3]}{ek}(?!\d|[.,]\d)", re.I
     )
 
 

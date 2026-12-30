@@ -361,20 +361,29 @@ TOPTANCI_ARAMALARI = {
 def _meslas_stok(ebat, marka, mevsim, min_dot):
     token = os.getenv("MESBUL_STOK_TOKEN", "").strip()
     if not token:
-        return [], False
+        logger.warning("Meslas stok bağlantısı için MESBUL_STOK_TOKEN tanımlanmamış")
+        return [], True
+    host = "https://meslas.mesdia.com.tr"
+    if os.getenv("MESBUL_YEREL_STOK") == "1":
+        host = "http://127.0.0.1:8918"
     try:
         response = requests.get(
-            "https://mesdia.com.tr/mesbul/api/stok/",
+            host + "/mesbul/api/stok/",
             headers={"Authorization": f"Bearer {token}"},
             params={"ebat": ebat, "marka": marka, "mevsim": mevsim, "min_dot": min_dot},
             timeout=(2, 4), allow_redirects=False,
         )
-        response.raise_for_status()
+        if response.status_code != 200:
+            logger.warning("Meslas stok servisi HTTP %s döndürdü", response.status_code)
+            return [], True
         urunler = response.json()["urunler"]
         for urun in urunler:
             urun["adet"] = Decimal(urun["adet"])
+            if not urun["adet"].is_finite() or urun["adet"] <= 0:
+                raise ValueError
             if urun["satis_fiyati"] is not None:
-                urun["satis_fiyati"] = Decimal(urun["satis_fiyati"])
+                fiyat = Decimal(urun["satis_fiyati"])
+                urun["satis_fiyati"] = fiyat if fiyat.is_finite() and fiyat > 0 else None
         return urunler, False
     except (requests.RequestException, ValueError, KeyError, TypeError, InvalidOperation):
         logger.warning("MesDia stok sorgusu tamamlanamadı")

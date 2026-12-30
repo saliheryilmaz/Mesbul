@@ -532,12 +532,13 @@ button.m-card-fiyat{
   <section class="meslas-stock" aria-labelledby="meslas-stock-title-{{ forloop.counter }}">
     <header class="meslas-stock-header">
       <h2 id="meslas-stock-title-{{ forloop.counter }}">Meslas Otomotiv</h2>
-      <p>{{ sekme.boy }} · Mağazada hazır</p>
+      <p>{{ sekme.boy }} · Satılabilir stok · Nakit satış</p>
     </header>
     <ul class="meslas-stock-list">
       {% for u in sekme.stok %}
       <li class="meslas-stock-row" data-rft="{{ u.rft|yesno:'1,0' }}">
         <div class="meslas-stock-product">
+          {% if u.marka or u.kod %}<small>{{ u.marka }}{% if u.marka and u.kod %} · {% endif %}{{ u.kod }}</small>{% endif %}
           <strong>{{ u.model }}</strong>
           {% if u.mevsim or u.dot %}
           <small>{{ u.mevsim }}{% if u.mevsim and u.dot %} · {% endif %}{% if u.dot %}DOT {{ u.dot }}{% endif %}</small>

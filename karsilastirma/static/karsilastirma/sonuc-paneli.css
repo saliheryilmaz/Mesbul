@@ -265,9 +265,7 @@ table {width:100%;border-spacing:0}
 .stok-yok,.mb-stock.out {color:#b03232;background:#fff0ee}
 #main-table td.fiyat-cell {text-align:right;white-space:nowrap}
 .fiyat-ana,.m-card-fiyat {font-weight:750;font-size:17px;letter-spacing:-.035em;white-space:nowrap}
-.cheapest,.en-ucuz .spread,.mb-cheapest {color:var(--best)}
-.batch,.spread {display:block;font-size:12px;text-align:right;color:var(--dim);font-weight:550}
-.batch {color:#035b55;font-weight:700}
+.cheapest {color:var(--best)}
 .order-actions {justify-content:flex-end;gap:6px}
 .order-actions .ekle,.m-card-badges .ekle {color:var(--brand);background:#fff;border:1px solid #b5d6ce;border-radius:9px;box-shadow:none;padding:0 9px}
 .order-actions .ekle:hover,.m-card-badges .ekle:hover,.ekle[aria-pressed=true] {background:var(--brand);color:white}
@@ -293,9 +291,7 @@ table {width:100%;border-spacing:0}
   .m-card-row1 {display:contents}
   .m-card-marka {grid-area:1/1}
   .m-card-fiyat {grid-area:1/2;justify-self:end}
-  .m-card-model {grid-area:2/1}
-  .m-card .batch {grid-area:2/2}
-  .m-card :is(.spread,.mb-cheapest) {grid-area:3/2;justify-self:end}
+  .m-card-model {grid-area:2/1/3/-1}
   .m-card .veri-zamani {grid-area:3/1}
   .m-card-details,.m-card-badges {flex-wrap:wrap;grid-column:1/-1;gap:8px}
   .m-card-details {margin:4px 0}

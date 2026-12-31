@@ -9,7 +9,7 @@
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'karsilastirma/favicon1.png' %}">
 <link rel="stylesheet" href="{% static 'karsilastirma/teklif.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'karsilastirma/sonuc-paneli.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'karsilastirma/sonuc-paneli.css' %}?v=6">
 </head>
 <body class="mb-sonuclar">
 
@@ -360,8 +360,6 @@
                  data-fiyat="{{ u.fiyat|unlocalize }}">
               {{ u.fiyat|floatformat:"2g" }} ₺
             </div>
-            <small class="batch"></small>
-            <small class="spread" title="En düşük stoklu birim fiyata göre fark"></small>
           </td>
           <td><div class="order-actions">
             {% if u.miktar > 0 %}{% include "karsilastirma/_teklif_dugme.html" %}{% endif %}
@@ -418,9 +416,6 @@
         {% endif %}
       </div>
 
-      <small class="batch"></small>
-      <small class="spread"></small>
-      <span class="mb mb-cheapest hidden">En uygun</span>
       <div class="m-card-model">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
 
       {% include "karsilastirma/_kaynak_zamani.html" %}
@@ -652,15 +647,6 @@ function applyFilters() {
     card.classList.toggle('en-ucuz', best);
     row.querySelector('.fiyat-ana').classList.toggle('cheapest', best);
     card.querySelector('.m-card-fiyat').classList.toggle('cheapest', best);
-    card.querySelector('.mb-cheapest').classList.toggle('hidden', !best);
-    if (!row.classList.contains('hidden')) {
-      const batch = minAdet > 1 ? minAdet + ' adet · ' + batchPrice(fiyat, minAdet) : '';
-      row.querySelector('.batch').textContent = batch;
-      card.querySelector('.batch').textContent = batch;
-      const diff = +stok <= 0 ? '' : best ? 'En uygun' : '+' + money.format(+fiyat - enIyi) + ' ₺ / adet';
-      row.querySelector('.spread').textContent = diff;
-      card.querySelector('.spread').textContent = best ? '' : diff;
-    }
   });
 }
 

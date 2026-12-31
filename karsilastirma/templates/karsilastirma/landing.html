@@ -8,298 +8,12 @@
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'karsilastirma/favicon1.png' %}">
 <link rel="stylesheet" href="{% static 'karsilastirma/giris-alanlari.css' %}">
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-body {
-  font-family: 'Inter', sans-serif;
-  min-height: 100vh;
-  min-height: 100svh;
-  background: #070e1c;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  padding: 1rem;
-}
-
-/* Tam ekran arka plan */
-.bg {
-  position: fixed;
-  inset: 0;
-  background: url("{% static 'karsilastirma/mesbul-giris.jpg' %}") 70% top / cover no-repeat;
-  z-index: 0;
-}
-.bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(5,11,23,.55), transparent 65%),
-              linear-gradient(0deg, rgba(5,11,23,.7), transparent 35%);
-}
-
-/* Frosted glass kart */
-.auth-card {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 460px;
-  background: rgba(18, 29, 47, .82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  border-radius: 24px;
-  padding: 2rem 2.25rem;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
-}
-
-/* Logo */
-.auth-logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 1.75rem;
-}
-.auth-logo img {
-  width: 60px;
-  height: 60px;
-  border-radius: 14px;
-  box-shadow: 0 4px 20px rgba(0,0,0,.4);
-  margin-bottom: .75rem;
-}
-.auth-logo-name {
-  font-size: 1.375rem;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: -.03em;
-}
-.auth-logo-sub {
-  font-size: .75rem;
-  color: #bbc6d6;
-  font-weight: 500;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  margin-top: 3px;
-}
-
-.auth-subtitle {
-  text-align: center;
-  font-size: .9375rem;
-  color: rgba(255,255,255,.75);
-  margin-bottom: 1.75rem;
-  font-weight: 400;
-}
-
-/* Hata */
-.auth-error {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  background: rgba(239,68,68,.15);
-  border: 1px solid rgba(239,68,68,.35);
-  border-radius: 8px;
-  padding: .75rem 1rem;
-  color: #FCA5A5;
-  font-size: .875rem;
-  font-weight: 500;
-  margin-bottom: 1.25rem;
-}
-
-/* Giriş butonu */
-.auth-btn {
-  width: 100%;
-  background: linear-gradient(135deg, #E85D26 0%, #C94D1A 100%);
-  border: none;
-  border-radius: 8px;
-  padding: .9375rem;
-  color: #fff;
-  font-family: 'Inter', sans-serif;
-  font-size: .9375rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  cursor: pointer;
-  transition: opacity .2s, transform .1s;
-  margin-top: .375rem;
-  box-shadow: 0 4px 20px rgba(232,93,38,.45);
-}
-.auth-btn:hover { opacity: .9; }
-.auth-btn:active { transform: translateY(1px); }
-
-/* Ayırıcı */
-.auth-divider {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  margin: 1.25rem 0;
-  color: #b8c3d4;
-  font-size: .8125rem;
-  font-weight: 500;
-}
-.auth-divider::before,
-.auth-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: rgba(255,255,255,.15);
-}
-
-/* Üyelik butonu */
-.auth-uyelik-btn {
-  width: 100%;
-  background: transparent;
-  border: 1.5px solid rgba(232,93,38,.6);
-  border-radius: 8px;
-  padding: .875rem;
-  color: #ff9c6a;
-  font-family: 'Inter', sans-serif;
-  font-size: .9375rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  cursor: pointer;
-  transition: all .2s;
-}
-.auth-uyelik-btn:hover {
-  background: rgba(232,93,38,.12);
-  border-color: #E85D26;
-}
-
-/* Demo */
-.auth-demo {
-  margin-top: 1.25rem;
-  background: rgba(255,255,255,.07);
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 10px;
-  padding: .875rem 1rem;
-  text-align: center;
-}
-.auth-demo-title {
-  font-size: .6875rem;
-  font-weight: 700;
-  color: #ff9c6a;
-  text-transform: uppercase;
-  letter-spacing: .1em;
-  margin-bottom: .375rem;
-}
-.auth-demo-info {
-  font-size: .875rem;
-  color: rgba(255,255,255,.65);
-  font-weight: 500;
-}
-.auth-demo-info b {
-  color: #fff;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-/* Alt link */
-.auth-contact {
-  margin-top: 1.25rem;
-  font-size: .8125rem;
-  color: #c1ccdb;
-  text-align: center;
-}
-
-/* Alt copyright */
-.page-footer {
-  position: relative;
-  margin-top: 1rem;
-  text-align: center;
-  font-size: .6875rem;
-  color: #b7c1d1;
-  z-index: 1;
-}
-
-.welcome-layout {
-  position: relative;
-  z-index: 1;
-  width: min(92%, 1300px);
-  min-height: calc(100svh - 5rem);
-  display: grid;
-  grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
-  align-items: center;
-  gap: 5%;
-}
-.comparison {
-  color: #fff;
-  width: min(100%, 510px);
-  margin-left: 5%;
-  text-shadow: 0 2px 15px #020918;
-}
-.comparison h1 {
-  font-size: clamp(2rem, 3.6vw, 3.4rem);
-  line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -.045em;
-}
-.comparison h1 span { display: block; color: #ff955c; }
-.price-sample {
-  margin-top: 2rem;
-  max-width: 380px;
-  padding: 1.25rem;
-  background: rgba(7, 15, 30, .87);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid #ffffff35;
-  border-radius: 18px;
-  box-shadow: 0 20px 48px #0004;
-  font-variant-numeric: tabular-nums;
-  text-shadow: none;
-}
-.price-sample figcaption, .offers li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-}
-.price-sample figcaption { margin-bottom: 1rem; }
-.price-sample small { font-size: .75rem; color: #c4cfdd; }
-.offers { list-style: none; }
-.offers li { padding: .8rem .875rem; font-size: .875rem; color: #c4cfdd; }
-.offers li:last-child { border-top: 1px solid #ffffff20; padding-bottom: .125rem; }
-.offers strong { font-size: 1.125rem; color: #fff; }
-.offers .best {
-  color: #89f3c8;
-  background: #0d3934;
-  border: 1px solid #329577;
-  border-radius: 10px;
-  font-weight: 600;
-}
-.best strong { color: inherit; font-size: 1.375rem; }
-@media (max-width: 1050px) {
-  .welcome-layout { width: 100%; grid-template-columns: 42% 1fr; gap: 3%; }
-  .auth-card { padding: 1.75rem 1.25rem; }
-  .comparison { margin-left: 0; }
-}
-@media (max-width: 760px) {
-  body { justify-content: flex-start; }
-  .bg {
-    position: absolute;
-    height: clamp(220px, 38svh, 380px);
-    background-position: 55% top;
-  }
-  .bg::after { background: linear-gradient(transparent 45%, #070e1c 98%); }
-  .welcome-layout { max-width: 460px; min-height: auto; grid-template-columns: minmax(0,1fr); gap: 1rem; }
-  .auth-card { border-radius: 18px; background: rgba(18,29,47,.94); }
-  .auth-logo, .auth-subtitle { margin-bottom: 1.125rem; }
-  .auth-logo img { width: 48px; height: 48px; }
-  .auth-logo-sub { font-size: .6875rem; }
-  .comparison { grid-row: 1; padding-top: .5rem; }
-  .comparison h1 { font-size: clamp(1.45rem, 6vw, 1.9rem); }
-  .price-sample { margin-top: .85rem; padding: .75rem; max-width: none; border-radius: 14px; }
-  .price-sample figcaption { font-size: .875rem; margin-bottom: .5rem; }
-  .price-sample small { font-size: .6875rem; }
-  .offers { display: grid; grid-template-columns: 1.2fr 1fr 1fr; }
-  .offers li, .offers li:last-child { flex-direction: column; justify-content: center; gap: .2rem; padding: .4rem 0; font-size: .6875rem; border-top: 0; }
-  .offers strong, .best strong { font-size: .9375rem; }
-  .offers li:last-child { border-left: 1px solid #ffffff20; }
-}
-</style>
-
+<link rel="stylesheet" href="{% static 'karsilastirma/mesbul-ui.css' %}?v=1">
 </head>
-<body>
+<body class="mb-landing">
 
-<div class="bg"></div>
 
 <main class="welcome-layout">
 <div class="auth-card">
@@ -327,7 +41,7 @@ body {
     {% csrf_token %}
     <input type="hidden" name="next" value="/">
 
-    {% include "karsilastirma/_giris_alanlari.html" %}
+    {% include "karsilastirma/_giris_alanlari.html" with modal=True %}
 
     <button type="submit" class="auth-btn">Giriş Yap</button>
   </form>
@@ -348,13 +62,14 @@ body {
   <div class="auth-contact">
     Hesabınız yok mu?
     <a href="#" onclick="uyelikModalAc();return false;"
-      style="color:#ff9c6a;font-weight:600;text-decoration:none">Üyelik alın</a>
+      style="color:#a33c11;font-weight:600;text-decoration:none">Üyelik alın</a>
     <button type="button" class="destek-ac" aria-haspopup="dialog" aria-controls="teknik-destek">Teknik destek</button>
   </div>
 
 </div>
 
 <section class="comparison" aria-labelledby="comparison-heading">
+  <p class="eyebrow">MesBul &nbsp; / &nbsp; Lastik fiyat karşılaştırma</p>
   <h1 id="comparison-heading">En uygun fiyatı <span>tek bakışta bulun.</span></h1>
   <figure class="price-sample">
     <figcaption><b>205/55 R16</b><small>Örnek karşılaştırma</small></figcaption>
@@ -366,7 +81,7 @@ body {
   </figure>
 </section>
 </main>
-<div class="page-footer">© 2026 MesBul. Tüm hakları saklıdır.</div>
+<div class="page-footer">© {% now "Y" %} MesBul. Tüm hakları saklıdır.</div>
 
 {% include "karsilastirma/_uyelik_modal.html" %}
 

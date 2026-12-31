@@ -1,31 +1,14 @@
 {% extends "karsilastirma/_hesap.html" %}
 {% block title %}Ödeme Geçmişi{% endblock %}
-{% block css %}
-.wrap{max-width:960px}
-.balance{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:center;gap:20px;padding:30px;background:linear-gradient(110deg,#172338,#283952);color:#dbe4f1;border-radius:18px;margin-bottom:24px}
-.balance div+div{border-left:1px solid #ffffff30;padding-left:24px}
-.balance strong{display:block;font-size:20px;letter-spacing:-.035em;color:white;margin-top:6px}
-.balance .total{font-size:clamp(24px,3vw,32px);color:#ffb28d}
-td:first-child{font-weight:600;white-space:nowrap}
-.note{color:var(--muted);overflow-wrap:anywhere;max-width:330px}
-.money{font-size:16px}
-@media(max-width:760px){
-  .balance{grid-template-columns:1fr 1fr;padding:20px;gap:14px;font-size:13px;margin-bottom:16px}
-  .balance div:first-child{grid-column:1/-1;border-bottom:1px solid #ffffff30;padding-bottom:14px}
-  .balance div+div{padding:0;border:0}
-  .balance strong{font-size:16px}
-  .money{grid-area:1/2}
-  .note{grid-column:1/-1;max-width:none}
-  .note:empty{display:none}
-  .bar select{width:100%}
-}
-{% endblock %}
+{% block page %}payments{% endblock %}
 {% block content %}
 <div class="heading">
-  <div><h1>Ödeme Geçmişi</h1><p class="sub">{{ request.user.username }}</p></div>
+  <div class="intro"><span class="emblem"><svg class="ico" aria-hidden="true"><use href="#mb-icon-card"/></svg></span>
+    <div><h1>Ödeme geçmişim</h1><p>{{ request.user.username }} · Abonelik ödemeleri</p></div>
+  </div>
 </div>
 <section class="balance" aria-label="Tüm ödemelerin özeti">
-  <div>Toplam ödenen<strong class="total">{{ toplam|floatformat:"2g" }} ₺</strong></div>
+  <div>Toplam ödenen · Tüm zamanlar<strong class="total">{{ toplam|floatformat:"2g" }} ₺</strong></div>
   <div>Ödeme sayısı<strong>{{ odemeler|length }}</strong></div>
   <div>Son ödeme<strong>{{ odemeler.0.tarih|date:"d M Y"|default:"—" }}</strong></div>
 </section>
@@ -33,10 +16,16 @@ td:first-child{font-weight:600;white-space:nowrap}
   <div class="bar">
     <h2>Ödeme kayıtları</h2>
     {% if odemeler %}
+    <div class="actions">
+    {% regroup odemeler by tarih.year as years %}
+    <select id="year" aria-label="Ödeme yılı">
+      <option value="">Tüm yıllar</option>
+      {% for y in years %}<option value="{{ y.grouper|stringformat:'d' }}">{{ y.grouper|stringformat:'d' }}</option>{% endfor %}
+    </select>
     <select id="method" aria-label="Ödeme yöntemine göre filtrele">
       <option value="">Tüm yöntemler</option>
       {% for kod, ad in yontemler %}<option value="{{ kod }}">{{ ad }}</option>{% endfor %}
-    </select>
+    </select></div>
     {% endif %}
   </div>
   {% if odemeler %}
@@ -44,21 +33,38 @@ td:first-child{font-weight:600;white-space:nowrap}
     <thead><tr><th>Tarih</th><th>Yöntem</th><th>Açıklama</th><th>Tutar</th></tr></thead>
     <tbody>
       {% for odeme in odemeler %}
-      <tr data-method="{{ odeme.yontem }}">
+      <tr data-year="{{ odeme.tarih|date:'Y' }}" data-amount="{{ odeme.tutar|floatformat:'2u' }}" data-method="{{ odeme.yontem }}">
         <td>{{ odeme.tarih|date:"d M Y" }}</td>
-        <td><span class="pill">{{ odeme.get_yontem_display }}</span></td>
-        <td class="note">{{ odeme.aciklama }}</td>
+        <td><span class="pill"><svg class="ico" aria-hidden="true"><use href="#mb-icon-card"/></svg>{{ odeme.get_yontem_display }}</span></td>
+        <td class="note">{{ odeme.aciklama|default:"—" }}</td>
         <td class="money">{{ odeme.tutar|floatformat:"2g" }} ₺</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  <p class="empty" hidden>Bu dönemde seçilen yönteme ait ödeme bulunamadı.</p>
+  <div class="subtotal" aria-live="polite" hidden></div>
   <script>
-    document.getElementById('method').onchange = function () {
+    const method = document.getElementById('method');
+    const year = document.getElementById('year');
+    const subtotal = document.querySelector('.subtotal');
+    const format = new Intl.NumberFormat('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    function filterPayments() {
+      let cents = 0, count = 0;
       for (const row of document.querySelectorAll('[data-method]')) {
-        row.hidden = this.value !== '' && row.dataset.method !== this.value;
+        row.hidden = (method.value && row.dataset.method !== method.value) ||
+                     (year.value && row.dataset.year !== year.value);
+        if (!row.hidden) {
+          cents += Math.round(Number(row.dataset.amount) * 100);
+          count++;
+        }
       }
-    };
+      document.querySelector('.empty').hidden = count > 0;
+      subtotal.hidden = !count || (!method.value && !year.value);
+      subtotal.textContent = count + ' ödeme · ' + format.format(cents / 100) + ' ₺';
+    }
+    method.onchange = year.onchange = filterPayments;
+    filterPayments();
   </script>
   {% else %}
   <p class="empty">Henüz ödeme kaydınız yok.</p>

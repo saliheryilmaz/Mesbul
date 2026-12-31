@@ -8,164 +8,11 @@
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'karsilastirma/favicon1.png' %}">
 <link rel="stylesheet" href="{% static 'karsilastirma/giris-alanlari.css' %}">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    overflow: hidden;
-  }
-
-  /* Tam ekran arka plan görseli */
-  .bg {
-    position: fixed;
-    inset: 0;
-    background: url("{% static 'karsilastirma/mesbul-giris.jpg' %}") 60% top / cover no-repeat;
-    z-index: 0;
-  }
-  /* Hafif karartma katmanı — formu öne çıkarır */
-  .bg::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(10, 15, 30, 0.45);
-  }
-
-  /* Kart */
-  .card-wrap {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 420px;
-    margin: 1rem;
-    background: rgba(255, 255, 255, 0.13);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 20px;
-    padding: 2.5rem 2rem 2rem;
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
-  }
-
-  /* Logo */
-  .logo-area {
-    text-align: center;
-    margin-bottom: 1.75rem;
-  }
-  .logo-img {
-    width: 56px;
-    height: 56px;
-    border-radius: 14px;
-    object-fit: cover;
-    box-shadow: 0 4px 16px rgba(0,0,0,.35);
-    margin-bottom: .75rem;
-  }
-  .logo-name {
-    display: block;
-    font-size: 1.375rem;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: -.02em;
-    line-height: 1.2;
-  }
-  .logo-sub {
-    display: block;
-    font-size: .75rem;
-    font-weight: 500;
-    color: rgba(255,255,255,.6);
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    margin-top: 3px;
-  }
-
-  .card-title {
-    text-align: center;
-    font-size: .9375rem;
-    font-weight: 500;
-    color: rgba(255,255,255,.85);
-    margin-bottom: 1.75rem;
-  }
-
-  /* Hata */
-  .error {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    background: rgba(239,68,68,.15);
-    border: 1px solid rgba(239,68,68,.4);
-    border-radius: 8px;
-    padding: .75rem 1rem;
-    color: #FCA5A5;
-    font-size: .875rem;
-    font-weight: 500;
-    margin-bottom: 1.25rem;
-  }
-
-  /* Giriş butonu */
-  .btn-primary {
-    width: 100%;
-    background: #E85D26;
-    border: none;
-    border-radius: 8px;
-    padding: .9rem 1.5rem;
-    color: #fff;
-    font-family: 'Inter', sans-serif;
-    font-size: .9375rem;
-    font-weight: 700;
-    letter-spacing: .03em;
-    cursor: pointer;
-    transition: background .2s, transform .1s, box-shadow .2s;
-    margin-top: .75rem;
-    box-shadow: 0 4px 16px rgba(232,93,38,.4);
-  }
-  .btn-primary:hover {
-    background: #C94D1A;
-    box-shadow: 0 6px 20px rgba(232,93,38,.5);
-  }
-  .btn-primary:active { transform: translateY(1px); }
-
-  /* Footer */
-  .footer-note {
-    text-align: center;
-    margin-top: 1.5rem;
-    font-size: .8125rem;
-    color: rgba(255,255,255,.5);
-  }
-
-  .security-note {
-    text-align: center;
-    margin-top: 1rem;
-    font-size: .6875rem;
-    color: rgba(255,255,255,.35);
-    font-weight: 500;
-  }
-
-  /* Alt copyright */
-  .page-footer {
-    position: fixed;
-    bottom: 1rem;
-    left: 0; right: 0;
-    text-align: center;
-    font-size: .6875rem;
-    color: rgba(255,255,255,.35);
-    z-index: 1;
-  }
-
-  @media (max-width: 480px) {
-    .card-wrap { padding: 2rem 1.25rem 1.5rem; }
-  }
-</style>
+<link rel="stylesheet" href="{% static 'karsilastirma/mesbul-ui.css' %}?v=1">
 </head>
-<body>
+<body class="mb-giris">
 
-<div class="bg"></div>
 
 <div class="card-wrap">
 
@@ -187,7 +34,7 @@
   <form method="POST" action="{% url 'giris' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
     {% csrf_token %}
 
-    {% include "karsilastirma/_giris_alanlari.html" with autofocus=True %}
+    {% include "karsilastirma/_giris_alanlari.html" with modal=True autofocus=True %}
 
     <button type="submit" class="btn-primary">Giriş Yap</button>
   </form>
@@ -203,7 +50,7 @@
 
 </div>
 
-<div class="page-footer">© 2026 MesBul. Tüm hakları saklıdır.</div>
+<div class="page-footer">© {% now "Y" %} MesBul. Tüm hakları saklıdır.</div>
 
 {% include "karsilastirma/_destek.html" %}
 </body>

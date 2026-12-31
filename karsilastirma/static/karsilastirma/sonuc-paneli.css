@@ -1,0 +1,349 @@
+/* SIDEBAR */
+.filter-section{margin-bottom:1.5rem}
+.filter-title{font-size:.6875rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between}
+.filter-clear{font-size:.6875rem;color:#E85D26;cursor:pointer;font-weight:600;text-transform:uppercase;letter-spacing:.05em;transition:color .2s}
+.filter-clear:hover{color:#C94D1A}
+.filter-list{display:flex;flex-direction:column;gap:.25rem}
+.filter-item{display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:.4rem .5rem;border-radius:8px;transition:background .12s}
+.filter-item:hover{background:#FFF4EE}
+.filter-item input[type=checkbox]{accent-color:#E85D26;width:16px;height:16px;cursor:pointer}
+.filter-item label{font-size:.875rem;cursor:pointer;flex:1;color:#334155;font-weight:500}
+.filter-item .count{font-size:.6875rem;color:#94A3B8;background:#F1F5F9;border-radius:100px;padding:.1rem .5rem;font-weight:600}
+.filter-divider{border:none;border-top:1px solid #F1F5F9;margin:.875rem 0}
+.filter-search{width:100%;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:8px;padding:.5rem .75rem;color:#0F172A;font-size:.875rem;font-weight:500;outline:none;margin-bottom:.75rem;transition:border-color .2s,box-shadow .2s}
+.filter-search:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
+.filter-search::placeholder{color:#64748b;font-weight:400}
+.marka-arama{position:relative;display:block}
+.marka-arama svg{position:absolute;top:12px;left:11px;color:#64748b;pointer-events:none}
+.marka-arama input{padding-left:35px;min-height:40px;border-radius:10px;margin-bottom:.45rem}
+.marka-temizle{font-family:inherit;border:0;background:none;padding:5px 0;color:var(--brand)}
+.marka-filter-item{font-size:.875rem;color:#334155;font-weight:500;min-height:34px}
+.marka-filter-item .marka-adi{flex:1;overflow-wrap:anywhere}
+.marka-filter-item .count{color:#52627a;font-variant-numeric:tabular-nums}
+.marka-filter-item:has(:checked){background:#fff2e9;color:#9a360a;font-weight:700}
+.marka-filter-item:has(:checked) .count{background:#fff;color:#9a360a}
+#marka-bos{color:#64748b;font-size:.85rem;padding:.5rem}
+.rft-filter{border:0;min-width:0}
+.rft-options{display:flex;gap:3px;padding:4px;border-radius:11px;background:#f1f5f9}
+.rft-options label{flex:1;position:relative;cursor:pointer}
+.rft-options label:last-child{flex:1.4}
+.rft-options input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
+.rft-options span{display:grid;place-items:center;min-height:38px;font-size:13px;color:#475569;font-weight:600;border-radius:8px;white-space:nowrap}
+.rft-options input:checked+span{background:#fff;color:var(--brand);box-shadow:0 1px 4px #17203321}
+.rft-options input:focus-visible+span{outline:2px solid var(--brand)}
+@media(max-width:768px){.rft-options span{min-height:44px}}
+.dot-select{width:100%;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:8px;padding:.5rem .75rem;color:#0F172A;font-size:.875rem;font-weight:500;outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2394A3B8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;padding-right:2.5rem}
+.dot-select:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
+.dot-select option{background:#fff;color:#0F172A}
+/* EMPTY */
+.empty{text-align:center;padding:4rem 2rem;color:#64748B}
+.empty .icon{font-size:2.5rem;margin-bottom:1rem}
+
+/* HIDDEN */
+.hidden,.ebat-disi{display:none!important}
+
+/* HATA BANNER */
+.hata-banner{
+  display:flex;
+  align-items:flex-start;
+  gap:.625rem;
+  background:#FFFBEB;
+  border:1px solid #FDE68A;
+  border-radius:8px;
+  padding:.75rem 1rem;
+  margin-bottom:1rem;
+  font-size:.875rem;
+  color:#92400E;
+  line-height:1.5;
+}
+
+.ebat-sekmeleri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:#e5ebf2;border:1px solid #dbe3ed;border-radius:14px;padding:4px;margin-bottom:1rem}
+.ebat-sekmeleri button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;background:none;color:#475569;border:1px solid transparent;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}
+.ebat-sekmeleri button[aria-selected=true]{background:white;border-color:#ef9e76;color:#9a380e;box-shadow:0 2px 5px #14253c0e}
+.ebat-sekmeleri button:focus-visible{outline:3px solid #f98a51;outline-offset:1px}
+.ebat-sekmeleri span{font-size:13px;font-weight:600}
+.ebat-sekmeleri strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ebat-sekmeleri small{font-size:12px;font-weight:600;border-radius:12px;padding:3px 8px;background:#ffffffa8}
+.ebat-sekmeleri [aria-selected=true] small{background:#fff0e6}
+@media(max-width:600px){
+  .ebat-sekmeleri button{display:grid;grid-template-columns:auto auto;gap:2px 6px;padding:7px 0;font-size:14px}
+  .ebat-sekmeleri span,.ebat-sekmeleri small{font-size:11px}
+  .ebat-sekmeleri strong{grid-row:2;grid-column:1/-1}
+}
+.meslas-stock {
+  margin-bottom:1.25rem;
+  overflow:hidden;
+  border:1px solid #b6d7cc;
+  border-radius:16px;
+  background:var(--white);
+  box-shadow:0 4px 16px rgba(15, 74, 58, .08);
+}
+.meslas-stock-header {
+  padding:1rem clamp(.85rem, 3vw, 1.5rem);
+  background:#123f35;
+  color:#fff;
+}
+.meslas-stock-header h2 { font-size:clamp(1.15rem, 3vw, 1.45rem); }
+.meslas-stock-header p { font-size:.84rem; color:#d1e7df; margin-top:.2rem; }
+.meslas-stock-list { list-style:none; }
+.meslas-stock-row {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto minmax(8rem, auto);
+  gap:.5rem 1.25rem;
+  align-items:center;
+  padding:.85rem clamp(.85rem, 3vw, 1.5rem);
+  border-top:1px solid #dce8e3;
+}
+.meslas-stock-product { overflow-wrap:anywhere; }
+.meslas-stock-row small { display:block; margin-top:.2rem; color:#475569; }
+.meslas-stock-qty {
+  justify-self:start;
+  padding:.25rem .5rem;
+  border-radius:6px;
+  background:#e2f3eb;
+  color:#164e3d;
+  white-space:nowrap;
+}
+.meslas-stock-price { text-align:right; font-variant-numeric:tabular-nums; }
+@media (max-width:600px) {
+  .meslas-stock-row { grid-template-columns:auto minmax(0, 1fr); }
+  .meslas-stock-product { grid-column:1 / -1; }
+}
+#compare-tray:not([hidden]) {
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:max-content;max-width:96%;background:#143f3d;color:white;
+  border:1px solid #235852;border-radius:16px;padding:11px 12px 11px 22px;z-index:75;
+  font:600 14px system-ui;box-shadow:0 9px 26px #13233936
+}
+#compare-tray button,#comparison button,.reset-empty {border:0;border-radius:9px;background:var(--brand);color:white;font:650 14px system-ui;padding:11px 15px;cursor:pointer}
+#compare-tray #selection-clear {color:#dbefeb;background:none;font-size:13px}
+#compare-tray #compare-open {background:#fff;color:#143f3d}
+#compare-tray button:disabled {opacity:.5;cursor:default}
+#comparison {margin:auto;padding:0;border:1px solid var(--rule);border-radius:19px;background:var(--surface);color:var(--text);width:min(900px,96vw);max-width:96vw}
+#comparison::backdrop {background:#06142b9c;backdrop-filter:blur(4px)}
+body:has(#comparison[open]) {overflow:hidden}
+#comparison header {display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+#comparison h2 {font:750 20px system-ui;letter-spacing:-.03em}
+#comparison header button {font-size:24px;padding:3px 12px;color:var(--text);background:var(--canvas)}
+.compare-scroll {overflow:auto}
+#compare-grid {table-layout:fixed;border-collapse:separate;border-spacing:0}
+#compare-grid :is(th,td) {border-top:1px solid var(--rule);padding:12px 16px;text-align:left;font:550 14px system-ui;overflow-wrap:anywhere;vertical-align:top}
+#compare-grid th {width:140px;color:var(--dim);background:var(--canvas);position:sticky;left:0}
+#compare-grid tr:first-child td {font-weight:750}
+#compare-grid tr:hover {background:var(--hover)}
+#compare-grid tr:nth-child(7) td {color:var(--best);font-weight:750;font-size:17px}
+
+/* MesBul sonuç ekranı */
+:root {
+  color-scheme:light;
+  --text:#132f32; --dim:#53696d; --canvas:#f2f5f4; --surface:#fff; --rule:#dde6e3;
+  --brand:#086959; --wash:#e0f4eb; --hover:#f1f9f6; --best:#007454;
+  --orange:#c45024; --orange-dark:#a63913; --white:white;
+}
+*,*::before,*::after {box-sizing:border-box;margin:0;padding:0}
+body {background:var(--canvas);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input {font:inherit;color:inherit;min-width:0}
+button,select {cursor:pointer}
+button {background:none;border:0}
+:focus-visible {outline:3px solid #d58238;outline-offset:2px}
+.line-icon {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.topbar,.topbar-left,.topbar-right,.topbar a,.topbar-search,.tools,.lookup,.quantity,.seasons,.overview,.summary,.order-actions,.pick,.m-card-details,.m-card-badges {display:flex;align-items:center}
+.topbar {justify-content:space-between;gap:20px;padding:12px max(2vw,(100% - 1540px)/2);background:white;border-bottom:1px solid var(--rule)}
+.topbar a {color:var(--text);gap:7px;text-decoration:none}
+.topbar-left,.topbar-right {gap:18px;font-size:13px;font-weight:600}
+.logo-link {font-size:22px;font-weight:800;letter-spacing:-.05em}
+.logo-img-sm {width:42px;border-radius:10px}
+.topbar-sep {height:26px;border-left:1px solid var(--rule)}
+.topbar-center {width:min(38vw,440px)}
+.topbar-search {border-radius:11px;background:var(--canvas);gap:9px;padding:4px 4px 4px 14px;border:1px solid var(--rule)}
+.topbar-search input,.lookup input {flex:1;border:none;background:none;outline:none;font-size:15px}
+.topbar-search input {font-weight:700}
+.topbar-search button {font-weight:650;font-size:14px;color:white;background:#173d3e;border-radius:8px;padding:8px 22px}
+.topbar-search:focus-within,.lookup:focus-within {box-shadow:0 0 0 2px var(--brand)}
+.topbar-right svg {width:17px;height:17px}
+.topbar-right .destek-ac {color:var(--brand);font-weight:650}
+.btn-logout-sm {padding:8px 12px;border:1px solid var(--rule);border-radius:9px}
+
+/* Geniş ekranda sabit filtreler */
+.layout {display:grid;grid-template-columns:248px minmax(0,1fr);gap:24px;width:min(96%,1540px);margin:24px auto 110px}
+.main {min-width:0}
+#rail,.tablo-wrap,.m-card,.empty {background:white;border:1px solid var(--rule);border-radius:17px;box-shadow:0 3px 8px #12353404}
+#rail {position:sticky;top:16px;align-self:start;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin}
+#rail header,#filters header {display:flex;align-items:center;gap:10px;background:white;border-bottom:1px solid var(--rule);padding:16px;position:sticky;top:0;z-index:2}
+#rail header button:last-child,#filter-fab {display:none}
+#filters-title {display:flex;align-items:center;gap:8px;font-size:17px;margin-right:auto;letter-spacing:-.03em}
+:is(#filters,#rail) header button {color:var(--brand);font-weight:650;font-size:13px}
+.filter-body {padding:0 16px 16px}
+.filter-divider {display:none}
+.filter-section {padding:16px 0;margin:0}
+.filter-section+.filter-section,.filter-section~.filter-section {border-top:1px solid var(--rule)}
+.filter-title {margin-bottom:10px;color:var(--text);text-transform:none;letter-spacing:0;font-size:14px}
+.filter-title button {text-transform:none;letter-spacing:0;color:var(--brand);font-size:12px}
+.filter-list {max-height:204px;overflow:auto;scrollbar-width:thin;gap:1px}
+.filter-item {min-height:36px;padding:5px;gap:8px}
+.filter-item input[type=checkbox],.pick input {accent-color:var(--brand);width:17px;height:17px;cursor:pointer;flex:none}
+.filter-item label,.marka-adi {overflow-wrap:anywhere;font-size:13px;color:var(--text)}
+.filter-item .count {color:var(--dim);background:var(--canvas);font-size:12px}
+.filter-item:hover,.filter-item:has(:checked) {background:var(--wash)}
+.supplier-logo {width:34px;height:22px;object-fit:contain}
+.filter-search,.dot-select {background:var(--canvas);border:1px solid var(--rule)}
+.filter-section.rft-filter {padding-top:0}
+.rft-filter legend {padding-top:16px}
+#filters {border:0;inset:0 0 0 auto;width:min(400px,100vw);height:100dvh;max-width:100vw;max-height:none;color:var(--text)}
+#filters[open] {display:flex;flex-direction:column}
+#filters::backdrop {background:#0a232580}
+body:has(#filters[open]) {overflow:hidden}
+#filters .filter-body {overflow:auto;flex:1}
+#filters .filter-item {min-height:44px}
+#filters footer {padding:12px 18px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
+#filters footer button {width:100%;background:var(--brand);color:white;min-height:46px;border-radius:10px;font-weight:700}
+#filters header button:last-child {background:var(--canvas);font-size:24px;line-height:38px;width:38px;border-radius:10px}
+
+/* Ebat ve arama */
+.teklif-bar {position:sticky;top:0;margin:0 0 14px;padding:0 0 8px;background:var(--canvas);z-index:6}
+.t-baslik {gap:14px}
+.tire-photo {width:72px;height:64px;background:#183c3c url(mesbul-giris.jpg) right center/cover;border-radius:15px}
+.t-baslik .eyeline {background:none;color:var(--dim);padding:0;font-size:14px}
+#aktif-ebat {font-size:clamp(24px,2.3vw,32px);line-height:1.17;letter-spacing:-.04em}
+.teklif-bar #teklif-ac {background:var(--brand);border-color:var(--brand);box-shadow:none}
+.teklif-bar #teklif-ac:hover,.topbar-search button:hover {background:#0a5147}
+.teklif-bar :is(#sozluk-ac,#not-fab) {border-color:var(--rule);color:var(--text)}
+.tools {flex-wrap:wrap;gap:10px;background:white;padding:12px;border:1px solid var(--rule);border-radius:15px}
+.lookup,.quantity,.seasons,#filter-fab {background:var(--canvas);border-radius:10px;gap:3px;padding:4px;font-weight:600}
+.lookup {flex:1 1 210px;min-height:46px;gap:9px;padding-inline:12px;color:var(--dim)}
+.lookup input {font-weight:450;font-size:14px;color:var(--text)}
+.tools button,#sort-order {min-height:38px;border-radius:8px;font-size:13px;font-weight:600;padding:0 10px;white-space:nowrap}
+.tools button:hover {background:#e2ebe8}
+.tools button[aria-pressed=true] {background:white;color:var(--brand);box-shadow:0 1px 4px #16362e24}
+.quantity span {font-size:13px;color:var(--dim);padding-left:6px}
+.quantity button {min-width:34px}
+.quantity button[aria-pressed=true] {background:#143f3d;color:white}
+#applied {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#applied:empty {display:none}
+#applied button {background:var(--wash);color:var(--brand);padding:6px 10px;font-size:13px;border-radius:8px;font-weight:600}
+#applied button:last-child {background:none;text-decoration:underline}
+.overview {justify-content:space-between;gap:8px;margin:10px 0}
+.summary {gap:12px;font-weight:550;color:var(--dim)}
+#visible-count {color:var(--text)}
+#low-price:not(:empty) {border-left:1px solid #c5d1cf;padding-left:12px;color:var(--brand);font-weight:650}
+#sort-order {background:transparent;border:none;color:var(--text)}
+/* Fiyat listesi */
+.tablo-wrap {overflow:auto}
+table {width:100%;border-spacing:0}
+#main-table th {background:#e6edeb;color:#48605f;font-size:12px;font-weight:650;white-space:nowrap}
+#main-table :is(th,td) {text-align:left;padding:14px 9px;vertical-align:middle}
+#main-table td {border-top:1px solid #e7eceb}
+#main-table :is(th,td):first-child,#main-table .orders {text-align:center}
+#main-table td:first-child {width:58px;padding:0}
+#main-table td:nth-child(2) {width:26%}
+#main-table td:nth-child(3) {width:16%}
+#main-table td:last-child {width:1%}
+#main-table tr:hover {background:var(--hover)}
+#main-table tr.en-ucuz,.m-card.en-ucuz {background:#f0fbf6;box-shadow:inset 3px 0 #0d996e}
+#main-table tr.picked,.m-card.picked {background:#e6f5f2;box-shadow:inset 3px 0 var(--brand)}
+.pick {display:inline-flex;align-items:center;gap:6px;font-size:12px;min-height:40px;cursor:pointer}
+.pick:has(:disabled) {opacity:.4}
+#main-table .pick span {display:none}
+.marka-name,.m-card-marka {font-weight:750;font-size:16px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.model-name,.m-card-model {font-size:13px;font-weight:500;color:var(--dim);overflow-wrap:anywhere}
+.mb-sonuclar .lastik-kodu {color:#3b5759}
+.toptanci-name {font-weight:650;overflow-wrap:anywhere}
+.veri-zamani {margin-top:2px}
+.mevsim-badge,.stok,.stok-yok,.mb {display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:650;white-space:nowrap}
+.mv-dort svg {width:15px;height:15px}
+.dot-val {display:block;font-size:12px;color:var(--dim);margin-top:4px}
+.stok,.stok-yok,.mb-stock,.mb-stock-low {color:#07674b;background:#ddf5e9;border-radius:7px;padding:5px 8px}
+.few,.mb-stock-low {background:#fff2db;color:#955006}
+.stok-yok,.mb-stock.out {color:#b03232;background:#fff0ee}
+#main-table td.fiyat-cell {text-align:right;white-space:nowrap}
+.fiyat-ana,.m-card-fiyat {font-weight:750;font-size:17px;letter-spacing:-.035em;white-space:nowrap}
+.cheapest,.en-ucuz .spread,.mb-cheapest {color:var(--best)}
+.batch,.spread {display:block;font-size:12px;text-align:right;color:var(--dim);font-weight:550}
+.batch {color:#035b55;font-weight:700}
+.order-actions {justify-content:flex-end;gap:6px}
+.order-actions .ekle,.m-card-badges .ekle {color:var(--brand);background:#fff;border:1px solid #b5d6ce;border-radius:9px;box-shadow:none;padding:0 9px}
+.order-actions .ekle:hover,.m-card-badges .ekle:hover,.ekle[aria-pressed=true] {background:var(--brand);color:white}
+.satir-not-btn,.satir-not-btn-mobil,.b2b-btn,.mb-b2b {display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:35px;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none;color:#496466;background:#f0f4f3}
+.b2b-btn,.mb-b2b {color:#274b85;background:#edf3fc;padding:0 7px}
+.order-actions :is(button,a):hover,.m-card-badges :is(button,a):hover {box-shadow:0 0 0 1px var(--brand)}
+.mobile-cards {display:none}
+@media(min-width:1180px) and (max-width:1320px){
+  .layout {grid-template-columns:222px minmax(0,1fr);gap:16px}
+  #main-table :is(th,td) {padding-inline:6px}
+  .tools button {padding-inline:7px}
+}
+@media(max-width:1179px) {
+  .layout {display:block}
+  #rail {display:none}
+  #filter-fab {display:flex;align-items:center;color:var(--brand);background:var(--wash);min-height:44px}
+  .tools button {padding-inline:7px}
+}
+@media(max-width:960px) {
+  .tablo-wrap {display:none}
+  .mobile-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .m-card {padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:5px 10px}
+  .m-card-row1 {display:contents}
+  .m-card-marka {grid-area:1/1}
+  .m-card-fiyat {grid-area:1/2;justify-self:end}
+  .m-card-model {grid-area:2/1}
+  .m-card .batch {grid-area:2/2}
+  .m-card :is(.spread,.mb-cheapest) {grid-area:3/2;justify-self:end}
+  .m-card .veri-zamani {grid-area:3/1}
+  .m-card-details,.m-card-badges {flex-wrap:wrap;grid-column:1/-1;gap:8px}
+  .m-card-details {margin:4px 0}
+  .mb-seller {order:-1;color:#375757;white-space:normal;overflow-wrap:anywhere}
+  .m-card-badges {border-top:1px solid var(--rule);padding-top:9px}
+  .m-card-badges .pick {margin-right:auto}
+  .m-card-badges :is(a,button) {min-width:36px;min-height:40px}
+  .lookup {flex-basis:100%}
+  .seasons {flex:1}
+  .seasons button {flex:1}
+}
+@media(max-width:760px) {
+  .topbar {flex-wrap:wrap;gap:8px;padding:7px 12px 10px}
+  .topbar-center {order:3;width:100%}
+  .topbar-left,.topbar-right {gap:10px}
+  .topbar .logo-name,.topbar-right button span,.topbar-sep {display:none}
+  .topbar-center input,.lookup input {font-size:16px}
+  .layout {margin-top:8px;width:calc(100% - 20px)}
+  .teklif-bar {padding:8px 0;margin-bottom:3px;gap:4px}
+  .tire-photo {display:none}
+  .t-baslik .eyeline {font-size:12px}
+  #aktif-ebat {font-size:19px}
+  .tools {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:8px}
+  .lookup,.seasons {grid-column:1/-1;min-width:0}
+  .quantity {grid-row:3}
+  .quantity button {flex:1;min-width:0}
+  .tools button {font-size:12px;padding:0 4px}
+  .quantity span {font-size:12px}
+  #filter-fab {padding-inline:10px}
+  .overview {margin:6px 0}
+  .summary {display:block;font-size:12px}
+  #low-price:not(:empty) {display:block;border:0;padding:0}
+  #sort-order {font-size:12px;padding-inline:0}
+  #compare-tray:not([hidden]) {font-size:12px;padding:8px 10px;gap:5px}
+  #compare-tray button {font-size:12px;padding-inline:8px}
+}
+@media(max-width:680px){
+  .mobile-cards {grid-template-columns:minmax(0,1fr)}
+  #compare-grid tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #compare-grid tr:has(td:nth-child(4)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #compare-grid th {grid-column:1/-1;width:auto;padding:5px 12px;font-size:11px}
+  #compare-grid td {padding:8px 7px;border:0;font-size:12px}
+  #compare-grid td+td {border-left:1px solid var(--rule)}
+  #compare-grid tr:nth-child(7) td {font-size:14px}
+  #comparison h2 {font-size:17px}
+}
+@media(max-width:365px){
+  .m-card .pick span,.quantity span {display:none}
+  .teklif-bar #teklif-ac {padding:0 6px}
+  #aktif-ebat {font-size:16px}
+}
+#filters header button:first-of-type,#rail header button:first-of-type {min-height:34px}
+#filters .filter-list {max-height:264px}
+#filters header button:focus-visible {outline-color:var(--brand)}
+@media(max-width:760px) {
+  .topbar-right .btn-logout-sm {padding:7px 10px}
+  .topbar-right .btn-logout-sm svg {display:none}
+}

@@ -1,77 +1,25 @@
 {% extends "karsilastirma/_hesap.html" %}
 {% block title %}Abonelik Yönetimi{% endblock %}
-{% block css %}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
-.stats button{text-align:left;border:1px solid var(--line);border-radius:16px;padding:18px 22px;color:var(--muted);font-size:13px}
-.stats strong{display:block;color:var(--ink);font-size:29px;letter-spacing:-.04em;margin-top:6px}
-.stats [aria-pressed=true]{border-color:#e85d26;box-shadow:inset 0 0 0 1px #e85d26;background:#fff9f5}
-.stats .active strong{color:#087354}
-.stats .due strong{color:#ad510c}
-.bar input{flex:1;max-width:360px}
-.profile{overflow-wrap:anywhere;max-width:310px}
-.profile small{display:block;color:var(--muted);font-size:12px}
-.avatar{flex:none;display:grid;place-items:center;border-radius:12px;width:40px;height:40px;background:#edf1fa;color:#42567c;font-weight:700}
-.pill:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
-.ok{color:#087354;background:#e6f7f1}
-.closed{color:#aa3737;background:#fff0f0}
-.soon{color:#9e4b0c;font-weight:650}
-.edit{min-height:38px;font-size:13px}
-.last-login{font-size:13px;color:var(--muted)}
-.last-login time{color:var(--ink)}
-.last-login span{display:none}
-.notice{padding:14px;border-radius:12px;margin-bottom:16px}
-dialog{border:0;border-radius:20px;width:min(460px,94vw);max-height:92dvh;color:inherit;padding:24px;margin:auto}
-dialog::backdrop{background:#10192b80;backdrop-filter:blur(4px)}
-body:has(dialog[open]){overflow:hidden}
-dialog .bar{padding:0 0 18px}
-dialog .bar button{border:0;font-size:20px;padding:4px 12px;background:#f4f6fa}
-dialog form{display:grid;gap:14px}
-dialog label{display:grid;gap:5px;font-weight:600;font-size:13px}
-dialog input,dialog select{width:100%;font-size:16px;font-weight:400}
-dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
-.check input{width:20px;accent-color:var(--accent)}
-#account{overflow-wrap:anywhere;font-weight:650}
-@media(max-width:880px){
-  td,th{padding-inline:12px}
-}
-@media(max-width:760px){
-  .actions{width:100%;gap:8px}
-  .actions button{flex:1;padding-inline:5px;font-size:13px}
-  .stats{gap:6px;margin-bottom:14px}
-  .stats button{display:flex;flex-direction:column;justify-content:space-between;padding:12px 9px;border-radius:12px;font-size:12px}
-  .stats strong{font-size:23px}
-  .bar input{max-width:none;flex-basis:100%}
-  .surface .bar select{width:100%}
-  .profile{gap:8px}
-  .avatar{width:32px;height:32px;font-size:12px}
-  td{padding:0}
-  td:nth-child(2){justify-self:end}
-  td:nth-child(3),td:nth-child(4){font-size:13px}
-  td:nth-child(4){text-align:right}
-  td:nth-child(4):before{content:'Bitiş ';color:var(--muted)}
-  .last-login{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px}
-  .last-login span{display:inline}
-  td:last-child{grid-column:1/-1}
-  .edit{width:100%;min-height:44px}
-}
-{% endblock %}
+{% block page %}accounts{% endblock %}
 {% block content %}
 <div class="heading">
-  <h1>Abonelik Yönetimi</h1>
+  <div class="intro"><span class="emblem"><svg class="ico" aria-hidden="true"><use href="#mb-icon-people"/></svg></span>
+    <div><h1>Abonelik yönetimi</h1><p>Kullanıcılar, planlar ve yenileme tarihleri</p></div>
+  </div>
   <div class="actions">
-    <button onclick="document.getElementById('payment').showModal()">Ödeme ekle</button>
-    <button class="primary" onclick="document.getElementById('create').showModal()">+ Yeni kullanıcı</button>
+    <button onclick="document.getElementById('payment').showModal()"><svg class="ico" aria-hidden="true"><use href="#mb-icon-card"/></svg>Ödeme ekle</button>
+    <button class="primary" onclick="document.getElementById('create').showModal()"><svg class="ico" aria-hidden="true"><use href="#mb-icon-plus"/></svg>Yeni kullanıcı</button>
   </div>
 </div>
 {% for message in messages %}<p class="notice {% if message.tags == 'error' %}closed{% else %}ok{% endif %}" role="status">{{ message }}</p>{% endfor %}
 <div class="stats" aria-label="Abonelik filtreleri">
-  <button data-filter="" aria-pressed="true">Tüm kullanıcılar<strong>{{ kullanicilar|length }}</strong></button>
-  <button data-filter="active" class="active" aria-pressed="false">Aktif abonelikler<strong>{{ aktif_sayisi }}</strong></button>
-  <button data-filter="due" class="due" aria-pressed="false">7 gün içinde bitenler<strong>{{ bu_hafta_biten }}</strong></button>
+  <button data-filter="" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#mb-icon-people"/></svg>Tüm kullanıcılar<strong>{{ kullanicilar|length }}</strong></button>
+  <button data-filter="active" class="active" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#mb-icon-check"/></svg>Aktif abonelikler<strong>{{ aktif_sayisi }}</strong></button>
+  <button data-filter="due" class="due" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#mb-icon-calendar"/></svg>7 gün içinde bitenler<strong>{{ bu_hafta_biten }}</strong></button>
 </div>
 <section class="surface">
   <div class="bar">
-    <input id="search" type="search" aria-label="Kullanıcı ara" placeholder="Kullanıcı adı veya e-posta ara…">
+    <label class="lookup"><svg class="ico" aria-hidden="true"><use href="#mb-icon-lens"/></svg><input id="search" type="search" aria-label="Kullanıcı ara" placeholder="Kullanıcı adı veya e-posta ara…"></label>
     {% if request.user.is_superuser %}
     <select id="login-order" aria-label="Kullanıcıları sırala">
       <option value="">Kullanıcı adı (A–Z)</option>
@@ -85,6 +33,7 @@ dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
       <option value="none">Aboneliği yok</option>
     </select>
   </div>
+  <p class="count" aria-live="polite"></p>
   <table>
     <thead><tr>
       <th>Kullanıcı</th><th>Durum</th><th>Plan</th><th>Bitiş tarihi</th>
@@ -117,7 +66,7 @@ dialog .check{display:flex;align-items:center;gap:9px;font-size:15px}
         {% endif %}
         <td><button class="edit" data-url="{% url 'abonelik_kaydet' u.id %}"
                     data-end="{{ a.bitis|date:'Y-m-d' }}" data-stok="{{ a.meslas_stok|yesno:'1,0,0' }}" data-enabled="{% if not a or a.erisim_var_mi %}1{% endif %}"
-                    aria-label="{{ u.username }} aboneliğini düzenle">Düzenle</button></td>
+                    aria-label="{{ u.username }} aboneliğini düzenle"><svg class="ico" aria-hidden="true"><use href="#mb-icon-edit"/></svg>Düzenle</button></td>
       </tr>
       {% endwith %}
     {% endfor %}
@@ -207,6 +156,7 @@ function filterRows() {
       || !normalize(row.querySelector('.identity').textContent).includes(query);
     if (!row.hidden) visible++;
   }
+  document.querySelector('.count').textContent = visible + ' kullanıcı gösteriliyor';
   document.getElementById('empty').hidden = visible > 0;
 }
 search.oninput = plan.onchange = filterRows;

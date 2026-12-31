@@ -25,6 +25,7 @@ wheels/
 
 # Virtual environments
 venv/
+venv_mac/
 env/
 ENV/
 .venv/

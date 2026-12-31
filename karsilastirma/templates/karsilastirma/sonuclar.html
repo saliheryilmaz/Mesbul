@@ -8,368 +8,10 @@
 <title>{{ ebat }}{% if arka %} / {{ arka }}{% endif %} — MesBul</title>
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'karsilastirma/favicon1.png' %}">
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-:root {
-  --slate-50:#F8FAFC; --slate-100:#F1F5F9; --slate-200:#E2E8F0;
-  --slate-300:#CBD5E1; --slate-400:#94A3B8; --slate-600:#475569;
-  --slate-700:#334155; --slate-900:#0F172A; --white:#FFFFFF;
-  --orange:#E85D26; --orange-dark:#C94D1A;
-  --green:#10B981; --blue:#3B82F6; --red:#EF4444;
-  --header-bg:#2D2D2D; --header-border:#3D3D3D;
-  --sidebar-w:260px;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:#F4F6F9;color:#0F172A;font-family:'Inter',sans-serif;min-height:100vh;display:flex;flex-direction:column}
-
-/* TOPBAR */
-.topbar{background:rgba(20,20,24,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.06),0 4px 24px rgba(0,0,0,.35);height:72px;display:flex;align-items:center;padding:0 2rem;position:sticky;top:0;z-index:100}
-.topbar-left{display:flex;align-items:center;gap:1rem;flex-shrink:0}
-.logo-link{display:flex;align-items:center;gap:.875rem;text-decoration:none}
-.logo-img-sm{width:38px;height:38px;border-radius:9px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.4);flex-shrink:0}
-.logo-name{color:#F1F5F9;font-size:1.0625rem;font-weight:700;letter-spacing:-0.02em}
-.topbar-sep{width:1px;height:24px;background:rgba(255,255,255,.08);flex-shrink:0}
-.back-btn{display:inline-flex;align-items:center;gap:.4rem;color:#94A3B8;font-size:.8125rem;font-weight:500;text-decoration:none;padding:.375rem .75rem;border:1px solid rgba(255,255,255,.08);border-radius:7px;transition:all .2s;white-space:nowrap}
-.back-btn:hover{color:#F1F5F9;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
-.topbar-center{flex:1;display:flex;justify-content:center;padding:0 1.5rem}
-.topbar-search{display:flex;align-items:center;gap:0;max-width:480px;width:100%}
-.topbar-search input{flex:1;background:#F1F5F9;border:1.5px solid #E2E8F0;border-right:none;border-radius:8px 0 0 8px;padding:.5rem .875rem;color:#0F172A;font-family:'JetBrains Mono',monospace;font-size:.9375rem;font-weight:600;outline:none;transition:border-color .2s}
-.topbar-search input::placeholder{color:#94A3B8;font-weight:500}
-.topbar-search input:focus{border-color:#E85D26}
-.topbar-search button{background:#E85D26;border:none;border-radius:0 8px 8px 0;padding:.5rem 1rem;color:#fff;font-size:.875rem;font-weight:600;cursor:pointer;transition:background .2s;white-space:nowrap}
-.topbar-search button:hover{background:#C94D1A}
-.topbar-right{display:flex;align-items:center;gap:.625rem;flex-shrink:0}
-.meta-pill{background:#fff;border:1px solid #E2E8F0;border-radius:7px;padding:.3rem .75rem;font-size:.8125rem;color:#64748B;font-weight:500;box-shadow:0 1px 3px rgba(15,23,42,.06)}
-.meta-pill span{color:#0F172A;font-weight:700}
-.btn-logout-sm{display:inline-flex;align-items:center;gap:.375rem;background:transparent;border:1px solid #E2E8F0;border-radius:7px;padding:.375rem .75rem;color:#64748B;font-family:'Inter',sans-serif;font-size:.8125rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all .2s;white-space:nowrap}
-.btn-logout-sm:hover{background:#FEF2F2;border-color:#FECACA;color:#EF4444}
-.btn-logout-sm svg{width:13px;height:13px;opacity:.7;flex-shrink:0}
-.btn-logout-sm:hover svg{opacity:1}
-
-/* LAYOUT */
-.layout{display:flex;flex:1;min-height:0}
-
-/* SIDEBAR */
-.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:#fff;border-right:1px solid #E2E8F0;padding:1.25rem;overflow-y:auto;position:sticky;top:72px;height:calc(100vh - 72px)}
-.filter-section{margin-bottom:1.5rem}
-.filter-title{font-size:.6875rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between}
-.filter-clear{font-size:.6875rem;color:#E85D26;cursor:pointer;font-weight:600;text-transform:uppercase;letter-spacing:.05em;transition:color .2s}
-.filter-clear:hover{color:#C94D1A}
-.filter-list{display:flex;flex-direction:column;gap:.25rem}
-.filter-item{display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:.4rem .5rem;border-radius:8px;transition:background .12s}
-.filter-item:hover{background:#FFF4EE}
-.filter-item input[type=checkbox]{accent-color:#E85D26;width:16px;height:16px;cursor:pointer}
-.filter-item label{font-size:.875rem;cursor:pointer;flex:1;color:#334155;font-weight:500}
-.filter-item .count{font-size:.6875rem;color:#94A3B8;background:#F1F5F9;border-radius:100px;padding:.1rem .5rem;font-weight:600}
-.filter-divider{border:none;border-top:1px solid #F1F5F9;margin:.875rem 0}
-.filter-search{width:100%;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:8px;padding:.5rem .75rem;color:#0F172A;font-size:.875rem;font-weight:500;outline:none;margin-bottom:.75rem;transition:border-color .2s,box-shadow .2s}
-.filter-search:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
-.filter-search::placeholder{color:#64748b;font-weight:400}
-.marka-arama{position:relative;display:block}
-.marka-arama svg{position:absolute;top:12px;left:11px;color:#64748b;pointer-events:none}
-.marka-arama input{padding-left:35px;min-height:40px;border-radius:10px;margin-bottom:.45rem}
-.marka-temizle{font-family:inherit;border:0;background:none;padding:5px 0;color:#ae410f}
-.marka-filter-item{font-size:.875rem;color:#334155;font-weight:500;min-height:34px}
-.marka-filter-item .marka-adi{flex:1;overflow-wrap:anywhere}
-.marka-filter-item .count{color:#52627a;font-variant-numeric:tabular-nums}
-.marka-filter-item:has(:checked){background:#fff2e9;color:#9a360a;font-weight:700}
-.marka-filter-item:has(:checked) .count{background:#fff;color:#9a360a}
-#marka-bos{color:#64748b;font-size:.85rem;padding:.5rem}
-.rft-filter{border:0;min-width:0}
-.rft-options{display:flex;gap:3px;padding:4px;border-radius:11px;background:#f1f5f9}
-.rft-options label{flex:1;position:relative;cursor:pointer}
-.rft-options label:last-child{flex:1.4}
-.rft-options input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
-.rft-options span{display:grid;place-items:center;min-height:38px;font-size:13px;color:#475569;font-weight:600;border-radius:8px;white-space:nowrap}
-.rft-options input:checked+span{background:#fff;color:#a9390b;box-shadow:0 1px 4px #17203321}
-.rft-options input:focus-visible+span{outline:2px solid #e85d26}
-@media(max-width:768px){.rft-options span{min-height:44px}}
-.dot-select{width:100%;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:8px;padding:.5rem .75rem;color:#0F172A;font-size:.875rem;font-weight:500;outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2394A3B8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;padding-right:2.5rem}
-.dot-select:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
-.dot-select option{background:#fff;color:#0F172A}
-
-/* MAIN */
-.main{flex:1;padding:1rem;min-width:0}
-
-.results-title{margin:0 0 .8rem;font-size:clamp(1.3rem,2.2vw,1.85rem);letter-spacing:-.035em;color:#172033}
-.table-toolbar{background:white;padding:.75rem;border:1px solid #e2e8f0;border-radius:12px}
-@media(min-width:769px){.filter-fab-close{display:none!important}.tablo-wrap{overflow-x:auto}}
-/* TABLE TOOLBAR */
-.table-toolbar{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
-.model-search{flex:1;background:#fff;border:1.5px solid #E2E8F0;border-radius:8px;padding:.5625rem .875rem;color:#0F172A;font-size:.875rem;font-weight:500;outline:none;transition:border-color .2s,box-shadow .2s;box-shadow:0 1px 3px rgba(15,23,42,.05)}
-.model-search:focus{border-color:#E85D26;box-shadow:0 0 0 3px rgba(232,93,38,.08)}
-.model-search::placeholder{color:#CBD5E1;font-weight:400}
-.sort-btn{background:#fff;border:1.5px solid #E2E8F0;border-radius:8px;padding:.5rem 1rem;color:#475569;font-size:.8125rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;box-shadow:0 1px 3px rgba(15,23,42,.05)}
-.sort-btn:hover{border-color:#CBD5E1;color:#0F172A}
-.sort-btn.active{border-color:#E85D26;color:#E85D26;background:#FFF4EE}
-
-/* TABLE */
-.tablo-wrap{background:#fff;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(15,23,42,.06)}
-table{width:100%;border-collapse:collapse}
-thead th{font-size:.6875rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.1em;padding:.875rem 1rem;text-align:left;border-bottom:1.5px solid #F1F5F9;white-space:nowrap;background:#FAFBFC}
-tbody tr{border-bottom:1px solid #F1F5F9;transition:background .12s}
-tbody tr:last-child{border-bottom:none}
-tbody tr:hover{background:#FFF8F5}
-tbody tr.en-ucuz{background:#F0FDF7;border-left:3px solid #059669}
-tbody tr.en-ucuz:hover{background:#DCFCE7}
-td{padding:.875rem 1rem;font-size:.875rem;vertical-align:middle}
-
-.sira{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#CBD5E1;font-weight:600}
-.toptanci-name{font-weight:700;font-size:.875rem;color:#0F172A;white-space:nowrap}
-.marka-name{font-weight:700;font-size:.875rem;color:#0F172A}
-.model-name{color:#64748B;font-size:.8125rem;margin-top:.125rem;max-width:320px;line-height:1.4;font-weight:500}
-.mevsim-badge{display:inline-flex;align-items:center;gap:.25rem;border-radius:6px;padding:.25rem .625rem;font-size:.75rem;font-weight:600;white-space:nowrap}
-.mv-yaz{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA}
-.mv-kis{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
-.mv-dort{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0}
-.mv-dort svg{width:13px;height:13px;display:inline-block;vertical-align:middle}
-.dot-val{font-family:'JetBrains Mono',monospace;font-size:.8125rem;color:#64748B;font-weight:500}
-.dot-empty{color:#E2E8F0}
-.stok{font-size:.8125rem;color:#64748B;font-weight:500}
-.stok-yok{font-size:.8125rem;color:#CBD5E1}
-.fiyat-cell{text-align:right;white-space:nowrap}
-.fiyat-ana{font-family:'JetBrains Mono',monospace;font-size:1.0625rem;font-weight:700;color:#0F172A}
-.fiyat-ana.cheapest{color:#059669}
-
-/* B2B butonu */
-.b2b-btn{display:inline-flex;align-items:center;justify-content:center;background:#1E40AF;color:#fff;font-size:.75rem;font-weight:700;border-radius:4px;padding:.25rem .625rem;text-decoration:none;letter-spacing:.03em;transition:background .2s;white-space:nowrap}
-.b2b-btn:hover{background:#1e3a8a}
-
-/* Satır bazlı not butonu */
-.satir-not-btn{background:none;border:1.5px solid #E2E8F0;border-radius:6px;padding:.25rem .375rem;cursor:pointer;color:#94A3B8;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
-.satir-not-btn:hover{background:#FFF4EE;border-color:#E85D26;color:#E85D26}
-.satir-not-btn-mobil{background:none;border:none;cursor:pointer;font-size:.8rem;padding:.15rem .3rem;border-radius:4px;transition:background .15s;line-height:1}
-
-/* EMPTY */
-.empty{text-align:center;padding:4rem 2rem;color:#64748B}
-.empty .icon{font-size:2.5rem;margin-bottom:1rem}
-
-/* HIDDEN */
-.hidden,.ebat-disi{display:none!important}
-
-/* HATA BANNER */
-.hata-banner{
-  display:flex;
-  align-items:flex-start;
-  gap:.625rem;
-  background:#FFFBEB;
-  border:1px solid #FDE68A;
-  border-radius:8px;
-  padding:.75rem 1rem;
-  margin-bottom:1rem;
-  font-size:.875rem;
-  color:#92400E;
-  line-height:1.5;
-}
-
-/* MOBİL FİLTRE DRAWER */
-.filter-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;backdrop-filter:blur(2px)}
-.filter-overlay.open{display:block}
-.sidebar{transition:transform .3s cubic-bezier(.4,0,.2,1)}
-
-/* MOBİL FAB */
-.filter-fab{display:none;position:fixed;bottom:1.5rem;right:1.5rem;z-index:150;background:var(--orange);color:#fff;border:none;border-radius:100px;padding:.75rem 1.25rem 0.75rem 1rem;font-size:.875rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 4px 20px rgba(232,93,38,.45);align-items:center;gap:.5rem;letter-spacing:.01em}
-.filter-fab::before{content:'⚙️';font-size:.9rem}
-
-/* MOBİL KART LİSTESİ */
-.mobile-cards{display:none;flex-direction:column;gap:12px;padding-bottom:100px}
-
-.m-card{
-  background:#FFFFFF;
-  border:1px solid #E8EDF2;
-  border-radius:12px;
-  padding:1rem 1rem .875rem;
-  box-shadow:0 1px 4px rgba(15,23,42,.07), 0 0 0 0 transparent;
-  transition:box-shadow .2s, transform .15s;
-  cursor:default;
-  font-family:'DM Sans',sans-serif;
-}
-.m-card:active{transform:scale(.99);box-shadow:0 2px 10px rgba(15,23,42,.1)}
-.m-card.en-ucuz{border-color:#BBF7D0;background:linear-gradient(135deg,#F0FDF4 0%,#FFFFFF 60%)}
-
-/* Kart üst satır: Marka + Fiyat */
-.m-card-row1{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  margin-bottom:.375rem;
-  gap:.5rem;
-}
-.m-card-marka{
-  font-size:1rem;
-  font-weight:700;
-  color:#0F172A;
-  letter-spacing:-.015em;
-  line-height:1.25;
-}
-.m-card-fiyat{
-  font-family:'JetBrains Mono',monospace;
-  font-size:1.0625rem;
-  font-weight:700;
-  color:#0F172A;
-  white-space:nowrap;
-  letter-spacing:-.02em;
-}
-button.m-card-fiyat{
-  background:transparent;border:0;padding:0 .125rem;min-height:44px;
-  margin:-.5rem 0;cursor:pointer;text-decoration:underline dotted;
-  text-underline-offset:.24em;text-decoration-color:#94a3b8
-}
-.m-card-fiyat.cheapest{color:#059669}
-
-/* Kart orta satır: Model */
-.m-card-model{
-  font-size:.8125rem;
-  color:#64748B;
-  font-weight:400;
-  line-height:1.4;
-  margin-bottom:.625rem;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:100%;
-}
-
-/* Kart alt satır: Badge'ler */
-.m-card-badges{
-  display:flex;
-  flex-wrap:wrap;
-  gap:.375rem;
-  align-items:center;
-}
-
-/* Base badge */
-.mb{
-  display:inline-flex;
-  align-items:center;
-  gap:.25rem;
-  font-size:.6875rem;
-  font-weight:600;
-  font-family:'DM Sans',sans-serif;
-  padding:.2rem .575rem;
-  border-radius:100px;
-  letter-spacing:.01em;
-  white-space:nowrap;
-  line-height:1.4;
-}
-
-/* Badge türleri */
-.mb-seller{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
-.mb-season{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
-.mb-dot{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0;font-family:'JetBrains Mono',monospace;font-size:.625rem}
-.mb-stock-low{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA}
-.mb-stock{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
-.mb-b2b{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;font-weight:700}
-.mb-cheapest{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0}
-
-.filter-fab-close{display:flex;width:100%;background:var(--orange);color:#fff;border:none;border-radius:8px;padding:.875rem;font-size:.9375rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;justify-content:center;margin-top:1rem;letter-spacing:.01em}
-
-@media(max-width:768px){
-  .topbar{padding:0 1rem;gap:.5rem}
-  .logo-name{display:none}
-  .topbar-sep{display:none}
-  .topbar{height:auto;position:relative;display:grid;grid-template-columns:1fr auto;padding:.65rem .9rem .85rem}
-  .topbar-right{grid-column:2;grid-row:1}
-  .topbar-center{grid-column:1/-1;grid-row:2;padding:0}
-  .topbar-search{max-width:none}
-  .topbar-search input{min-width:0;font-size:1rem}
-  .topbar-search button{min-height:44px}
-  .table-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-  .model-search{grid-column:1/-1;width:100%;font-size:1rem}
-  .table-toolbar button,.model-search{min-height:44px}
-  .table-toolbar .filter-fab{position:static;border-radius:8px;justify-content:center;padding:.5rem;box-shadow:none}
-  .filter-fab::before{content:none}
-  .m-card-model{white-space:normal;overflow-wrap:anywhere;color:#475569;font-size:.9rem}
-  .m-card-details{display:flex;flex-wrap:wrap;gap:.5rem}
-  .m-card-details .mb{font-size:1rem;font-weight:700;line-height:1.35;padding:.35rem .7rem;border-radius:8px;margin-bottom:.7rem;white-space:normal;overflow-wrap:anywhere}
-  .m-card-details .mb-seller{background:#eef2ff;border-color:#d7dffa;color:#334572}
-  .m-card-badges{border-top:1px solid #edf0f4;padding-top:.65rem}
-  .m-card-badges a,.m-card-badges button{min-height:44px;min-width:44px;justify-content:center}
-  .sidebar:not(.open){visibility:hidden}
-  .sidebar{height:100dvh}
-  .filter-item{min-height:44px}
-
-  .topbar-right .meta-pill{font-size:.75rem;padding:.25rem .625rem}
-  .btn-logout-sm span{display:none}
-
-  .layout{flex-direction:column}
-  .sidebar{
-    position:fixed;top:0;left:0;bottom:0;
-    width:85vw;max-width:320px;
-    z-index:250;
-    transform:translateX(-100%);
-    height:100dvh;
-    padding-top:1rem;
-    overflow-y:auto;
-  }
-  .sidebar.open{transform:translateX(0)}
-
-  .filter-fab{display:inline-flex}
-
-  /* Tablo gizle, kart göster */
-  .tablo-wrap{display:none}
-  .mobile-cards{display:flex}
-
-  .main{padding:.75rem}
-  .gizle{display:none}
-}
-.ebat-sekmeleri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:#e5ebf2;border:1px solid #dbe3ed;border-radius:14px;padding:4px;margin-bottom:1rem}
-.ebat-sekmeleri button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;background:none;color:#475569;border:1px solid transparent;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}
-.ebat-sekmeleri button[aria-selected=true]{background:white;border-color:#ef9e76;color:#9a380e;box-shadow:0 2px 5px #14253c0e}
-.ebat-sekmeleri button:focus-visible{outline:3px solid #f98a51;outline-offset:1px}
-.ebat-sekmeleri span{font-size:13px;font-weight:600}
-.ebat-sekmeleri strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.ebat-sekmeleri small{font-size:12px;font-weight:600;border-radius:12px;padding:3px 8px;background:#ffffffa8}
-.ebat-sekmeleri [aria-selected=true] small{background:#fff0e6}
-@media(max-width:600px){
-  .ebat-sekmeleri button{display:grid;grid-template-columns:auto auto;gap:2px 6px;padding:7px 0;font-size:14px}
-  .ebat-sekmeleri span,.ebat-sekmeleri small{font-size:11px}
-  .ebat-sekmeleri strong{grid-row:2;grid-column:1/-1}
-}
-.meslas-stock {
-  margin-bottom:1.25rem;
-  overflow:hidden;
-  border:1px solid #b6d7cc;
-  border-radius:16px;
-  background:var(--white);
-  box-shadow:0 4px 16px rgba(15, 74, 58, .08);
-}
-.meslas-stock-header {
-  padding:1rem clamp(.85rem, 3vw, 1.5rem);
-  background:#123f35;
-  color:#fff;
-}
-.meslas-stock-header h2 { font-size:clamp(1.15rem, 3vw, 1.45rem); }
-.meslas-stock-header p { font-size:.84rem; color:#d1e7df; margin-top:.2rem; }
-.meslas-stock-list { list-style:none; }
-.meslas-stock-row {
-  display:grid;
-  grid-template-columns:minmax(0, 1fr) auto minmax(8rem, auto);
-  gap:.5rem 1.25rem;
-  align-items:center;
-  padding:.85rem clamp(.85rem, 3vw, 1.5rem);
-  border-top:1px solid #dce8e3;
-}
-.meslas-stock-product { overflow-wrap:anywhere; }
-.meslas-stock-row small { display:block; margin-top:.2rem; color:#475569; }
-.meslas-stock-qty {
-  justify-self:start;
-  padding:.25rem .5rem;
-  border-radius:6px;
-  background:#e2f3eb;
-  color:#164e3d;
-  white-space:nowrap;
-}
-.meslas-stock-price { text-align:right; font-variant-numeric:tabular-nums; }
-@media (max-width:600px) {
-  .meslas-stock-row { grid-template-columns:auto minmax(0, 1fr); }
-  .meslas-stock-product { grid-column:1 / -1; }
-}
-</style>
-<style>.sozluk-baslik{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}.sozluk-baslik button{background:white;border:1px solid #e1d6cf;color:#843a17;border-radius:8px;padding:.65rem .9rem;font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer}</style>
 <link rel="stylesheet" href="{% static 'karsilastirma/teklif.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'karsilastirma/sonuc-paneli.css' %}?v=4">
 </head>
-<body>
+<body class="mb-sonuclar">
 
 <!-- TOPBAR -->
 <div class="topbar">
@@ -381,18 +23,18 @@ button.m-card-fiyat{
     <div class="topbar-sep"></div>
     <a href="{% url 'arama' %}" class="back-btn">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-      Geri
+      Yeni arama
     </a>
   </div>
   <div class="topbar-center">
     <form method="POST" action="{% url 'sonuclar' %}" data-ebat-arama class="topbar-search">
       {% csrf_token %}
-      <input type="text" name="ebat" value="{{ ebat }}" placeholder="205/55R16" required>
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg>
+      <input type="text" name="ebat" aria-label="Lastik ebadı" value="{{ ebat }}" placeholder="205/55R16" required>
       <button type="submit">Ara</button>
     </form>
   </div>
   <div class="topbar-right">
-    <div class="meta-pill"><span id="visible-count">{{ sonuc_sayisi }}</span> ürün</div>
     <button type="button" class="destek-ac" aria-haspopup="dialog" aria-controls="teknik-destek"><span>Teknik&nbsp;</span>Destek</button>
     <a href="{% url 'cikis' %}" class="btn-logout-sm">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -401,24 +43,31 @@ button.m-card-fiyat{
   </div>
 </div>
 
-<div class="filter-overlay" id="filter-overlay" onclick="closeFilters()"></div>
+
 
 <div class="layout">
 
-<!-- SIDEBAR -->
-<aside class="sidebar">
-
+<aside id="rail" aria-label="Sonuç filtreleri"></aside>
+<dialog id="filters" aria-labelledby="filters-title">
+  <header><h2 id="filters-title"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg> Filtreler</h2>
+    <button type="button" onclick="resetResults()">Sıfırla</button>
+    <button type="button" aria-label="Kapat" onclick="closeFilters()">×</button>
+  </header>
+  <div class="filter-body">
   {% if not demo_mod %}
   <div class="filter-section">
     <div class="filter-title">
       Toptancı
-      <span class="filter-clear" onclick="clearFilter('toptanci')">Temizle</span>
+      <button type="button" class="filter-clear marka-temizle" onclick="clearFilter('toptanci')">Temizle</button>
     </div>
     <div class="filter-list" id="filter-toptanci">
       {% for t, n in toptanci_sayilari.items %}
       <div class="filter-item">
         <input type="checkbox" id="t-{{ forloop.counter }}" class="filter-cb" data-filter="toptanci" data-value="{{ t }}" onchange="applyFilters()">
         <label for="t-{{ forloop.counter }}">{{ t }}</label>
+        {% for source,info in b2b_linkler.items %}{% if source == t and info.logo %}
+        <img loading="lazy" class="supplier-logo" onerror="this.hidden=true" src="{% static 'karsilastirma/'|add:info.logo %}" alt="">
+        {% endif %}{% endfor %}
         <span class="count">{{ n }}</span>
       </div>
       {% endfor %}
@@ -429,7 +78,7 @@ button.m-card-fiyat{
   {% else %}
   <div class="filter-section">
     <div class="filter-title">Toptancı</div>
-    <a href="/" onclick="uyelikModalAc();return false;"
+    <a href="/" onclick="closeFilters();uyelikModalAc();return false;"
       style="display:flex;align-items:center;gap:.5rem;background:#FFF7F4;border:1px solid #FECACA;border-radius:6px;padding:.625rem .75rem;text-decoration:none;transition:background .2s"
       onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FFF7F4'">
       <span style="font-size:1rem">🔒</span>
@@ -466,7 +115,7 @@ button.m-card-fiyat{
 
   <hr class="filter-divider">
 
-  <div class="filter-section">
+  <div class="filter-section" hidden>
     <div class="filter-title">Mevsim</div>
     <div class="filter-list" id="filter-mevsim">
       <div class="filter-item">
@@ -497,7 +146,7 @@ button.m-card-fiyat{
       <label><input type="radio" name="rft" value="0"><span>Kod yok</span></label>
     </div>
   </fieldset>
-  <div class="filter-section">
+  <div class="filter-section" hidden>
     <label for="adet-filter" class="filter-title">Minimum stok</label>
     <select id="adet-filter" class="dot-select" onchange="applyFilters()">{% include "karsilastirma/_adet.html" %}</select>
   </div>
@@ -509,12 +158,30 @@ button.m-card-fiyat{
     </select>
   </div>
 
-  <button class="filter-fab-close" onclick="closeFilters()">✓ Filtreleri Uygula</button>
-
-</aside>
+  </div>
+  <footer><button type="button" onclick="closeFilters()"><span id="filter-result"></span> sonucu göster</button></footer>
+</dialog>
 
 <!-- MAIN -->
 <main class="main">
+  <div class="teklif-bar">
+    <div class="t-baslik"><div class="tire-photo" aria-hidden="true"></div><div>
+      <span class="eyeline">Lastik teklifleri</span>
+      <h1 id="aktif-ebat">{% if arka %}Ön · {% endif %}{{ ebat }}</h1></div>
+    </div>
+    <div class="t-araclar">
+      <button type="button" id="sozluk-ac" aria-haspopup="dialog" aria-controls="sozluk-pencere" aria-label="Lastik sözlüğü" title="Lastik sözlüğü">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Lastik sözlüğü</span>
+      </button>
+      {% if sonuclar %}
+      <button type="button" id="teklif-ac" aria-haspopup="dialog" aria-controls="teklif">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10M14 3v6h6l-6-6Zm6 6v3M8 12h5m-5 4h3m6 2h6m-3-3v6"/></svg>
+        <span>Teklif hazırla</span><b hidden>0</b>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
   {% if arka %}
   <div class="ebat-sekmeleri" role="tablist" aria-label="Lastik ebatları">
     {% for sekme in sekmeler %}
@@ -577,50 +244,64 @@ button.m-card-fiyat{
   {% if demo_mod and sekme.hatalar %}<div class="hata-banner">Bazı kaynaklar yanıt vermedi. Sonuçlar eksik olabilir.</div>{% endif %}
   </div>
   {% endfor %}
-  <div class="teklif-bar">
-    <div class="t-baslik">
-      <h1 class="results-title">Toptancı teklifleri</h1>
-      <span id="aktif-ebat">{% if arka %}Ön · {% endif %}{{ ebat }}</span>
-    </div>
-    <div class="t-araclar">
-      <button type="button" id="sozluk-ac" aria-haspopup="dialog" aria-controls="sozluk-pencere" aria-label="Lastik sözlüğü" title="Lastik sözlüğü">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Lastik sözlüğü</span>
-      </button>
-      {% if sonuclar %}
-      <button type="button" id="teklif-ac" aria-haspopup="dialog" aria-controls="teklif">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10M14 3v6h6l-6-6Zm6 6v3M8 12h5m-5 4h3m6 2h6m-3-3v6"/></svg>
-        <span>Teklif hazırla</span><b hidden>0</b>
-      </button>
-      {% endif %}
-    </div>
-  </div>
   {% if sonuclar %}
   {% include "karsilastirma/_teklif.html" %}
-  <div class="table-toolbar">
-    <input type="text" class="model-search" aria-label="Tekliflerde model ara" placeholder="Model ara…" oninput="applyFilters()" id="model-search">
-    <button class="filter-fab" id="filter-fab" onclick="openFilters()">Filtreler</button>
-    <button class="sort-btn active" id="sort-fiyat" onclick="sortByPrice()">Fiyat ↑</button>
+  <div class="tools">
+    <label class="lookup"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input type="search" aria-label="Marka, model, toptancı ara" placeholder="Marka, model, toptancı ara" oninput="applyFilters()" id="model-search"></label>
+    <div class="quantity" role="group" aria-label="İstenen lastik adedi">
+      <span>Adet</span>
+      <button type="button" data-qty="" title="Stok sınırı yok">Tümü</button>
+      <button type="button" data-qty="1">1</button>
+      <button type="button" data-qty="2">2</button>
+      <button type="button" data-qty="4">4</button>
+    </div>
+    <div class="seasons" role="group" aria-label="Mevsim">
+      <button type="button" data-season="">Tümü</button>
+      <button type="button" data-season="mv-yaz">☀️ Yaz</button>
+      <button type="button" data-season="mv-kis">❄️ Kış</button>
+      <button type="button" data-season="mv-dort">🌤️ 4 Mevsim</button>
+    </div>
+    <button type="button" id="filter-fab" aria-haspopup="dialog" aria-controls="filters" onclick="openFilters()"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg>Filtreler</button>
   </div>
-
+  <div id="applied"></div>
+  <div class="overview">
+    <div class="summary" aria-live="polite">
+      <span><b id="visible-count">0</b> ürün</span>
+      <span id="low-price"></span>
+    </div>
+    <select id="sort-order" aria-label="Sıralama" onchange="sortOffers(this.value)">
+      <option value="cheap">En düşük fiyat</option><option value="expensive">En yüksek fiyat</option>
+      <option value="stock">En çok stok</option><option value="year">En yeni DOT</option>
+    </select>
+  </div>
+  <div id="compare-tray" hidden>
+    <span id="selection-info" role="status"></span>
+    <button type="button" id="selection-clear">Temizle</button>
+    <button type="button" id="compare-open" aria-haspopup="dialog">Karşılaştır</button>
+  </div>
+  <dialog id="comparison" aria-labelledby="compare-title">
+    <header><h2 id="compare-title">Ürün karşılaştırması</h2>
+      <button type="button" aria-label="Kapat" onclick="this.closest('dialog').close()">×</button>
+    </header>
+    <div class="compare-scroll"><table id="compare-grid"></table></div>
+  </dialog>
+  <script src="{% static 'karsilastirma/karsilastir.js' %}?v=1" defer></script>
   <div class="tablo-wrap">
     <table id="main-table">
       <thead>
         <tr>
-          <th>#</th>
+          <th class="choice-head" title="Karşılaştırmak için seçin">Kıyasla</th>
+          <th>Lastik</th>
           {% if not demo_mod %}
             <th>Toptancı</th>
           {% else %}
             <th>Toptancı <span style="font-size:.6rem;font-weight:600;color:#E85D26;background:#FFF7F4;border:1px solid #FECACA;border-radius:4px;padding:.1rem .35rem;vertical-align:middle;white-space:nowrap">🔒 Üye</span></th>
           {% endif %}
-          <th>Marka</th>
-          <th>Model</th>
-          <th class="gizle">Mevsim</th>
-          <th class="gizle">DOT</th>
+
+          <th>Mevsim / DOT</th>
           <th class="gizle">Stok</th>
           <th style="text-align:right">Birim fiyat</th>
-          <th class="t-sutun">Teklif</th>
-          {% if not demo_mod %}<th class="gizle">B2B</th>{% endif %}
-          {% if request.user.is_authenticated %}<th class="gizle"></th>{% endif %}
+          <th class="orders">İşlemler</th>
         </tr>
       </thead>
       <tbody id="table-body">
@@ -636,21 +317,21 @@ button.m-card-fiyat{
             data-no="{{ u.no|unlocalize }}" data-stok="{{ u.miktar|unlocalize }}" data-boy="{{ u.boy }}"
             data-idx="{{ forloop.counter|unlocalize }}">
 
-          <td><span class="sira">{{ forloop.counter }}</span></td>
+          <td><label class="pick"><input type="checkbox" data-pick="{{ u.no|unlocalize }}" aria-label="{{ u.marka }} {{ u.urun_adi }} {{ u.toptanci }} karşılaştır"><span>Karşılaştır</span></label></td>
+          <td><div class="marka-name">{{ u.marka }}</div>
+            <div class="model-name">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
+</td>
           {% if not demo_mod %}
             <td>
               <div class="toptanci-name" data-toptanci-key="{{ u.toptanci }}">{{ u.toptanci }}</div>
+              {% include "karsilastirma/_kaynak_zamani.html" %}
             </td>
           {% else %}
-            <td><a href="/" onclick="uyelikModalAc();return false;"
+            <td><a href="/" onclick="closeFilters();uyelikModalAc();return false;"
               style="display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;font-weight:600;color:#E85D26;background:#FFF7F4;border:1px solid #FECACA;border-radius:4px;padding:.2rem .5rem;text-decoration:none;white-space:nowrap">
               🔒 {{ u.toptanci }}
-            </a></td>
+            </a>{% include "karsilastirma/_kaynak_zamani.html" %}</td>
           {% endif %}
-          <td><div class="marka-name">{{ u.marka }}</div></td>
-          <td><div class="model-name">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
-            {% include "karsilastirma/_kaynak_zamani.html" %}</td>
-
           <td class="gizle">
             {% if u.mevsim == "Kış" %}
               <span class="mevsim-badge mv-kis">❄️ Kış</span>
@@ -659,11 +340,8 @@ button.m-card-fiyat{
             {% elif u.mevsim == "Yaz" %}
               <span class="mevsim-badge mv-yaz">☀️ Yaz</span>
             {% endif %}
-          </td>
-
-          <td class="gizle">
             <span class="dot-val {% if not u.dot or u.dot == '0' %}dot-empty{% endif %}">
-              {% if u.dot and u.dot != "0" %}{{ u.dot }}{% else %}—{% endif %}
+              {% if u.dot and u.dot != "0" %}DOT {{ u.dot }}{% else %}—{% endif %}
             </span>
           </td>
 
@@ -671,7 +349,7 @@ button.m-card-fiyat{
             {% if u.miktar <= 0 %}
               <span class="stok-yok">Yok</span>
             {% elif u.miktar <= 4 %}
-              <span class="stok">Son {{ u.miktar }}</span>
+              <span class="stok few">{{ u.miktar }} adet</span>
             {% else %}
               <span class="stok">{{ u.miktar }} adet</span>
             {% endif %}
@@ -683,23 +361,23 @@ button.m-card-fiyat{
                  data-fiyat="{{ u.fiyat|unlocalize }}">
               {{ u.fiyat|floatformat:"2g" }} ₺
             </div>
+            <small class="batch"></small>
+            <small class="spread" title="En düşük stoklu birim fiyata göre fark"></small>
           </td>
-          <td class="t-sutun">
+          <td><div class="order-actions">
             {% if u.miktar > 0 %}{% include "karsilastirma/_teklif_dugme.html" %}{% endif %}
-          </td>
-
           {% if not demo_mod %}
-          <td class="gizle" style="text-align:right">
+
             {% for toptanci_adi, bilgi in b2b_linkler.items %}
               {% if toptanci_adi == u.toptanci and bilgi.url %}
                 <a href="{{ bilgi.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ u.toptanci }} B2B" class="b2b-btn">B2B</a>
               {% endif %}
             {% endfor %}
-          </td>
+
           {% endif %}
 
           {% if request.user.is_authenticated %}
-          <td class="gizle" style="text-align:center;white-space:nowrap">
+
             <div style="display:inline-flex;gap:.375rem;align-items:center">
               <button class="satir-not-btn"
                 onclick="satirNotAc('{{ u.toptanci|escapejs }}','{{ u.marka|escapejs }}','{{ u.urun_adi|escapejs }}','{{ u.dot|escapejs }}','{{ u.boy|escapejs }}')"
@@ -708,9 +386,9 @@ button.m-card-fiyat{
               </button>
               {% include "karsilastirma/_temsilci_dugme.html" %}
             </div>
-          </td>
-          {% endif %}
 
+          {% endif %}
+          </div></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -741,33 +419,18 @@ button.m-card-fiyat{
         {% endif %}
       </div>
 
-      <!-- Orta satır: Model -->
+      <small class="batch"></small>
+      <small class="spread"></small>
+      <span class="mb mb-cheapest hidden">En uygun</span>
       <div class="m-card-model">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
 
       {% include "karsilastirma/_kaynak_zamani.html" %}
       <div class="m-card-details">
-        {% if u.toptanci %}
-          <span class="mb mb-seller" data-toptanci-key="{{ u.toptanci }}">{{ u.toptanci }}</span>
-        {% endif %}
-        {% if u.miktar > 0 and u.miktar <= 4 %}
-          <span class="mb mb-stock-low">Son {{ u.miktar }} adet</span>
-        {% elif u.miktar > 4 %}
-          <span class="mb mb-stock">{{ u.miktar }} adet</span>
-        {% elif u.miktar <= 0 %}
-          <span class="mb mb-stock">Stok yok</span>
-        {% endif %}
-        {% if u.miktar > 0 %}
-          {% include "karsilastirma/_teklif_dugme.html" %}
-        {% endif %}
-      </div>
-
-      <!-- Alt satır: Badge'ler -->
-      <div class="m-card-badges">
         {% if u.dot and u.dot != "0" %}
           <span class="mb mb-dot">DOT {{ u.dot }}</span>
         {% endif %}
         {% if demo_mod %}
-          <a href="/" onclick="uyelikModalAc();return false;"
+          <a href="/" onclick="closeFilters();uyelikModalAc();return false;"
             class="mb" style="background:#FFF7F4;color:#E85D26;border:1px solid #FECACA;font-weight:700;text-decoration:none">🔒 Üyelik Al</a>
         {% endif %}
 
@@ -779,8 +442,24 @@ button.m-card-fiyat{
           <span class="mb mb-season">☀️ Yaz</span>
         {% endif %}
 
-        <span class="mb mb-cheapest hidden">En uygun</span>
 
+
+
+        {% if u.toptanci %}
+          <span class="mb mb-seller" data-toptanci-key="{{ u.toptanci }}">{{ u.toptanci }}</span>
+        {% endif %}
+        {% if u.miktar > 0 and u.miktar <= 4 %}
+          <span class="mb mb-stock-low">Son {{ u.miktar }} adet</span>
+        {% elif u.miktar > 4 %}
+          <span class="mb mb-stock">{{ u.miktar }} adet</span>
+        {% elif u.miktar <= 0 %}
+          <span class="mb mb-stock out">Stok yok</span>
+        {% endif %}
+      </div>
+
+      <!-- Alt satır: Badge'ler -->
+      <div class="m-card-badges">
+        <label class="pick"><input type="checkbox" data-pick="{{ u.no|unlocalize }}" aria-label="{{ u.marka }} {{ u.urun_adi }} {{ u.toptanci }} karşılaştır"><span>Karşılaştır</span></label>
         {% if not demo_mod %}
         {% for toptanci_adi, bilgi in b2b_linkler.items %}
           {% if toptanci_adi == u.toptanci and bilgi.url %}
@@ -797,6 +476,9 @@ button.m-card-fiyat{
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#52647f" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19 13v7H4V5h8m5 0 3 3M8 16l1-4L19 2l3 3-10 10z"/></svg>
         </button>
         {% endif %}
+        {% if u.miktar > 0 %}
+          {% include "karsilastirma/_teklif_dugme.html" %}
+        {% endif %}
       </div>
 
     </div>
@@ -806,6 +488,7 @@ button.m-card-fiyat{
   <div class="empty hidden" id="empty-state">
     <div class="icon">🔍</div>
     <p role="status" id="bos-mesaj">Filtrelere uyan ürün bulunamadı</p>
+    <button class="reset-empty" onclick="resetResults()">Filtreleri temizle</button>
   </div>
 
   {% else %}
@@ -822,7 +505,6 @@ button.m-card-fiyat{
 
 {{ iskontolar|json_script:"iskonto-verileri" }}
 <script>
-let sortDir = 1;
 const sekmeler = [...document.querySelectorAll('.ebat-sekmeleri [role=tab]')];
 let aktifSekme = sekmeler[0];
 const filtreler = new Map();
@@ -836,6 +518,7 @@ function sekmeAc(sekme) {
   if (sekme === aktifSekme) return;
   filtreler.set(aktifSekme, filtreKaydi());
   aktifSekme = sekme;
+  document.dispatchEvent(new Event("offer-axis-changed"));
   const boy = sekme.dataset.boy;
   sekmeler.forEach(el => {
     el.setAttribute('aria-selected', String(el === sekme));
@@ -888,7 +571,7 @@ function applyFilters() {
   const markaAktif    = activeMarka.length > 0;
   const mevsimAktif   = activeMevsim.length > 0;
 
-  const modelQ = aramaMetni(document.getElementById('model-search')?.value || '').trim();
+  const words = aramaMetni(document.getElementById('model-search')?.value || '').trim().split(/\s+/);
   const minDot = parseInt(document.getElementById('dot-filter').value) || 0;
 
   const rows = document.querySelectorAll('.data-row');
@@ -902,6 +585,7 @@ function applyFilters() {
     section.classList.toggle('hidden', !section.querySelector('.meslas-stock-row:not(.hidden)'));
   });
   let enIyi = Infinity;
+
   const sayilar = new Map();
   const markaSayilari = new Map();
   let visible = 0;
@@ -918,7 +602,8 @@ function applyFilters() {
     const toptanciOk = !toptanciAktif || activeToptanci.includes(row.dataset.toptanci);
     const markaOk    = !markaAktif    || activeMarka.includes(row.dataset.marka);
     const mevsimOk   = !mevsimAktif   || activeMevsim.includes(row.dataset.mevsim);
-    const modelOk    = modelQ === '' || aramaMetni(row.dataset.model).includes(modelQ);
+    const searchText = aramaMetni([marka, row.dataset.model, toptanci].join(' '));
+    const modelOk = words.every(word => searchText.includes(word));
 
     const rftOk = rft === '' || row.dataset.rft === rft;
     const ortak = rftOk && mevsimOk && modelOk && dotOk && Number(row.dataset.stok) >= minAdet;
@@ -929,7 +614,7 @@ function applyFilters() {
 
     row.classList.toggle('hidden', !ok);
     if (!ok) return;
-    row.querySelector('.sira').textContent = ++visible;
+    visible++;
     if (+stok > 0) enIyi = Math.min(enIyi, +fiyat);
   });
   if (aktifSekme) {
@@ -945,7 +630,14 @@ function applyFilters() {
     item.querySelector('.count').textContent = adetler.get(cb.dataset.value) || 0;
   });
 
-  document.getElementById('visible-count').textContent = visible;
+  const count = document.getElementById('visible-count');
+  if (count) count.textContent = visible;
+  document.getElementById('filter-result').textContent = visible;
+  updateControls();
+  const low = document.getElementById('low-price');
+  if (low) low.textContent = Number.isFinite(enIyi)
+    ? 'En düşük ' + (minAdet > 1 ? minAdet + ' adet fiyatı ' : 'birim fiyat ') + batchPrice(enIyi, minAdet || 1)
+    : '';
   document.getElementById('empty-state')?.classList.toggle('hidden', visible > 0);
   const tw = document.querySelector('.tablo-wrap');
   if (tw) tw.classList.toggle('hidden', visible === 0);
@@ -962,6 +654,14 @@ function applyFilters() {
     row.querySelector('.fiyat-ana').classList.toggle('cheapest', best);
     card.querySelector('.m-card-fiyat').classList.toggle('cheapest', best);
     card.querySelector('.mb-cheapest').classList.toggle('hidden', !best);
+    if (!row.classList.contains('hidden')) {
+      const batch = minAdet > 1 ? minAdet + ' adet · ' + batchPrice(fiyat, minAdet) : '';
+      row.querySelector('.batch').textContent = batch;
+      card.querySelector('.batch').textContent = batch;
+      const diff = +stok <= 0 ? '' : best ? 'En uygun' : '+' + money.format(+fiyat - enIyi) + ' ₺ / adet';
+      row.querySelector('.spread').textContent = diff;
+      card.querySelector('.spread').textContent = best ? '' : diff;
+    }
   });
 }
 
@@ -985,17 +685,23 @@ function filterMarkalar(q) {
   document.getElementById('marka-bos').hidden = eslesen;
 }
 
-function sortByPrice() {
-  sortDir *= -1;
+function batchPrice(price, qty) {
+  return money.format(Math.round(Number(price) * 100) * qty / 100) + ' ₺';
+}
+const money = new Intl.NumberFormat('tr-TR', {maximumFractionDigits:2});
+function sortOffers(order) {
   const tbody = document.getElementById('table-body');
   const rows = [...tbody.querySelectorAll('.data-row')];
-  rows.sort((a, b) => (Number(a.dataset.fiyat) - Number(b.dataset.fiyat)) * sortDir);
+  rows.sort(({dataset:a}, {dataset:b}) => {
+    if (order === 'stock' && a.stok !== b.stok) return b.stok - a.stok;
+    if (order === 'year' && a.dot !== b.dot) return b.dot - a.dot;
+    return order === 'expensive' ? b.fiyat - a.fiyat : a.fiyat - b.fiyat;
+  });
   const cards = document.getElementById('mobile-cards');
   rows.forEach(row => {
     tbody.appendChild(row);
     cards.appendChild(document.getElementById('mc-' + row.dataset.idx));
   });
-  document.getElementById('sort-fiyat').textContent = sortDir > 0 ? 'Fiyat ↑' : 'Fiyat ↓';
   applyFilters();
 }
 
@@ -1020,16 +726,80 @@ if (initialDot) {
 if (aktifSekme) filtreler.set(sekmeler[1], filtreKaydi());
 applyFilters();
 
-// Mobil drawer
-function openFilters() {
-  document.querySelector('.sidebar').classList.add('open');
-  document.getElementById('filter-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
+const filters = document.getElementById('filters');
+const wide = matchMedia('(min-width: 1180px)');
+const rail = document.getElementById('rail');
+function placeFilters() {
+  if (filters.open && wide.matches) filters.close();
+  if (wide.matches && !rail.childElementCount) {
+    rail.append(filters.querySelector('header'), filters.querySelector('.filter-body'));
+  } else if (!wide.matches && rail.childElementCount) {
+    filters.prepend(...rail.children);
+  }
 }
-function closeFilters() {
-  document.querySelector('.sidebar').classList.remove('open');
-  document.getElementById('filter-overlay').classList.remove('open');
-  document.body.style.overflow = '';
+placeFilters();
+wide.addEventListener('change', placeFilters);
+function openFilters() {
+  if (wide.matches) return;
+  placeFilters();
+  filters.showModal();
+}
+function closeFilters() { filters.close(); }
+filters.onclick = event => { if (event.target === filters) closeFilters(); };
+
+document.querySelectorAll('[data-season]').forEach(button => {
+  button.onclick = () => {
+    const id = button.dataset.season;
+    if (!id) return clearFilter('mevsim');
+    document.getElementById(id).click();
+  };
+});
+function resetResults() {
+  filtreAlanlari.forEach(el => {
+    if (el.type === 'checkbox') el.checked = false;
+    else if (el.type === 'radio') el.checked = !el.value;
+    else el.value = '';
+  });
+  filterMarkalar('');
+  applyFilters();
+}
+document.querySelectorAll('[data-qty]').forEach(btn => {
+  btn.onclick = () => {
+    document.getElementById('adet-filter').value = btn.dataset.qty;
+    applyFilters();
+  };
+});
+function updateControls() {
+  const qty = document.getElementById('adet-filter').value;
+  document.querySelectorAll('[data-qty]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.qty === qty));
+  });
+  const panel = document.getElementById('applied');
+  if (!panel) return;
+  document.querySelectorAll('[data-season]').forEach(btn => {
+    const id = btn.dataset.season;
+    const on = id ? document.getElementById(id).checked : !document.querySelector('#filter-mevsim :checked');
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  panel.replaceChildren();
+  const add = (name, click) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = name;
+    btn.onclick = click;
+    panel.appendChild(btn);
+  };
+  for (const el of document.querySelectorAll('.filter-body :checked')) {
+    if (el.matches('option') && el.value && el.parentElement.id !== 'adet-filter') {
+      add(el.text + ' ×', () => { el.parentElement.value = ''; applyFilters(); });
+    } else if (el.type === 'radio' && el.value) {
+      add(el.value === '1' ? 'RFT ×' : 'RFT kodu yok ×', () => document.querySelector('.rft-options input').click());
+    } else if (el.type === 'checkbox' && el.dataset.filter !== 'mevsim') {
+      add(el.dataset.value + ' ×', () => el.click());
+    }
+  }
+  if (panel.childElementCount)
+    add('Tümünü temizle', resetResults);
 }
 
 // ── İskonto Tooltip ──────────────────────────────────────────────────────────

@@ -81,10 +81,11 @@
   }
   .logout-link:hover { color: #475569; }
 </style>
+<link rel="stylesheet" href="{% static 'karsilastirma/mesbul-ui.css' %}?v=1">
 </head>
-<body>
+<body class="mb-abonelik_bitti">
 <div class="card">
-  <div class="icon">🔒</div>
+  <div class="icon"><img width="62" src="{% static 'karsilastirma/favicon1.png' %}" alt="MesBul"></div>
   <h1>Erişim Sınırlı</h1>
 
   {% if pasif %}
@@ -92,16 +93,16 @@
   {% elif bitis %}
     <p>Aboneliğinizin süresi <strong>{{ bitis }}</strong> tarihinde dolmuştur. Sistemi kullanmaya devam etmek için aboneliğinizi yenileyin.</p>
     <div class="info-box">
-      📞 Abonelik yenileme için yöneticinizle iletişime geçin.
+      Abonelik yenileme için yöneticinizle iletişime geçin.
     </div>
   {% else %}
     <p>Hesabınıza henüz bir abonelik tanımlanmamış. Yöneticinizden abonelik aktivasyonu talep edin.</p>
     <div class="info-box">
-      📞 Abonelik aktivasyonu için yöneticinizle iletişime geçin.
+      Abonelik aktivasyonu için yöneticinizle iletişime geçin.
     </div>
   {% endif %}
 
-  <a href="/" class="btn">🔄 Tekrar Dene</a>
+  <a href="/" class="btn">Tekrar Dene</a>
     <button type="button" class="destek-ac acik-zemin" aria-haspopup="dialog" aria-controls="teknik-destek">Teknik destek</button>
   <a href="{% url 'cikis' %}" class="logout-link">Çıkış Yap</a>
 </div>

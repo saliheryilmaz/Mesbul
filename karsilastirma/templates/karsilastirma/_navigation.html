@@ -1,0 +1,18 @@
+{% load static %}
+<header class="mb-head">
+  <a class="mb-home" href="{% url 'arama' %}"><img src="{% static 'karsilastirma/favicon1.png' %}" alt="">MesBul</a>
+  {% with page=request.resolver_match.url_name %}
+  <nav aria-label="MesBul menüsü">
+    <a href="{% url 'arama' %}">Aramaya dön</a>
+    <a href="{% url 'lastik_sozlugu' %}" {% if page == 'lastik_sozlugu' %}aria-current="page"{% endif %}>Sözlük</a>
+    {% if request.user.is_staff %}
+    <a href="{% url 'kontrol' %}" {% if page == 'kontrol' %}aria-current="page"{% endif %}>Toptancılar</a>
+    <a href="{% url 'abonelik_yonetim' %}" {% if page == 'abonelik_yonetim' %}aria-current="page"{% endif %}>Abonelikler</a>
+    {% endif %}
+    {% if request.user.is_staff or request.user.is_authenticated and request.user.abonelik.plan != "demo" %}
+    <a href="{% url 'odeme_gecmisi' %}" {% if page == 'odeme_gecmisi' %}aria-current="page"{% endif %}>Ödemeler</a>
+    <a href="{% url 'destek_merkezi' %}" {% if page == 'destek_merkezi' %}aria-current="page"{% endif %}>Destek</a>
+    {% endif %}
+  </nav>
+  {% endwith %}
+</header>

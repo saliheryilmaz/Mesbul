@@ -9,7 +9,7 @@
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'karsilastirma/favicon1.png' %}">
 <link rel="stylesheet" href="{% static 'karsilastirma/teklif.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'karsilastirma/sonuc-paneli.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'karsilastirma/sonuc-paneli.css' %}?v=5">
 </head>
 <body class="mb-sonuclar">
 
@@ -291,14 +291,13 @@
       <thead>
         <tr>
           <th class="choice-head" title="Karşılaştırmak için seçin">Kıyasla</th>
-          <th>Lastik</th>
           {% if not demo_mod %}
             <th>Toptancı</th>
           {% else %}
             <th>Toptancı <span style="font-size:.6rem;font-weight:600;color:#E85D26;background:#FFF7F4;border:1px solid #FECACA;border-radius:4px;padding:.1rem .35rem;vertical-align:middle;white-space:nowrap">🔒 Üye</span></th>
           {% endif %}
-
-          <th>Mevsim / DOT</th>
+          <th>Lastik</th>
+          <th>Mevsim / <strong class="dot-label">DOT</strong></th>
           <th class="gizle">Stok</th>
           <th style="text-align:right">Birim fiyat</th>
           <th class="orders">İşlemler</th>
@@ -318,9 +317,6 @@
             data-idx="{{ forloop.counter|unlocalize }}">
 
           <td><label class="pick"><input type="checkbox" data-pick="{{ u.no|unlocalize }}" aria-label="{{ u.marka }} {{ u.urun_adi }} {{ u.toptanci }} karşılaştır"><span>Karşılaştır</span></label></td>
-          <td><div class="marka-name">{{ u.marka }}</div>
-            <div class="model-name">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
-</td>
           {% if not demo_mod %}
             <td>
               <div class="toptanci-name" data-toptanci-key="{{ u.toptanci }}">{{ u.toptanci }}</div>
@@ -332,6 +328,9 @@
               🔒 {{ u.toptanci }}
             </a>{% include "karsilastirma/_kaynak_zamani.html" %}</td>
           {% endif %}
+          <td><div class="marka-name">{{ u.marka }}</div>
+            <div class="model-name">{% include "karsilastirma/_kod_parcalari.html" with parcalar=u.kod_parcalari only %}</div>
+          </td>
           <td class="gizle">
             {% if u.mevsim == "Kış" %}
               <span class="mevsim-badge mv-kis">❄️ Kış</span>
@@ -341,7 +340,7 @@
               <span class="mevsim-badge mv-yaz">☀️ Yaz</span>
             {% endif %}
             <span class="dot-val {% if not u.dot or u.dot == '0' %}dot-empty{% endif %}">
-              {% if u.dot and u.dot != "0" %}DOT {{ u.dot }}{% else %}—{% endif %}
+              {% if u.dot and u.dot != "0" %}<span>DOT</span> {{ u.dot }}{% else %}—{% endif %}
             </span>
           </td>
 
@@ -427,7 +426,7 @@
       {% include "karsilastirma/_kaynak_zamani.html" %}
       <div class="m-card-details">
         {% if u.dot and u.dot != "0" %}
-          <span class="mb mb-dot">DOT {{ u.dot }}</span>
+          <span class="mb mb-dot"><span>DOT</span> {{ u.dot }}</span>
         {% endif %}
         {% if demo_mod %}
           <a href="/" onclick="closeFilters();uyelikModalAc();return false;"
